@@ -930,6 +930,18 @@
 
     <div class="divider"></div>
     <section class="section">
+      <div class="sec-title" style="margin-bottom:8px;">서비스 안내 · 공유</div>
+      <div style="border-top:1px solid var(--line);">
+        <button type="button" class="uni-row" id="shareAppBtn" style="padding:12px 2px;"><div><div class="uni-name">현재 학교 화면 링크 공유</div><div class="uni-area">친구에게 이 주소로 바로 열리게 보내기</div></div>${ICON_CHEVRON_R}</button>
+        <button type="button" class="uni-row" id="openTermsBtn" style="padding:12px 2px;"><div><div class="uni-name">이용약관 · 커뮤니티 원칙</div><div class="uni-area">허위·비방·광고 게시 제한 안내</div></div>${ICON_CHEVRON_R}</button>
+        <button type="button" class="uni-row" id="openPrivacyBtn" style="padding:12px 2px;"><div><div class="uni-name">개인정보처리방침</div><div class="uni-area">저장 항목 및 기기 내 처리 안내</div></div>${ICON_CHEVRON_R}</button>
+        <button type="button" class="uni-row" id="openLocPolicyBtn" style="padding:12px 2px;"><div><div class="uni-name">위치정보 이용 안내</div><div class="uni-area">GPS 캠퍼스 인증 · 내 위치 검색 용도</div></div>${ICON_CHEVRON_R}</button>
+      </div>
+      <div class="muted" id="myAnonInfo" style="margin-top:10px;font-size:11.5px;"></div>
+    </section>
+
+    <div class="divider"></div>
+    <section class="section">
       <div class="sec-title" style="margin-bottom:4px;">환경 설정</div>
       <div class="set-row">
         <div><div class="set-label">화면 테마</div><div class="muted" id="themeStatusLbl">라이트 모드</div></div>
@@ -1457,9 +1469,13 @@
           </tbody>
         </table>
       </div>
-      <button type="button" class="btn-outline" id="cmpAddMore" style="width:100%;margin-top:6px;">+ 다른 대학 추가</button>
+      <div class="search-row">
+        <button type="button" class="btn-outline" id="cmpShareBtn" style="flex:1;">비교 링크 복사</button>
+        <button type="button" class="btn-primary" id="cmpAddMore" style="flex:1;">+ 대학 추가</button>
+      </div>
     `);
     document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('cmpShareBtn').onclick = () => shareDeepLink({ campus: currentCampusId, tab: currentTab }, '집톡 대학별 월세 비교 링크를 복사했어요.');
     document.getElementById('cmpAddMore').onclick = openCampusModal;
     document.querySelectorAll('[data-cmppick]').forEach(tr => {
       tr.onclick = () => {
@@ -2537,7 +2553,9 @@
       const text = document.getElementById('cmInput').value.trim(); if (!text) return;
       const cd = checkCooldown('cmt', 2000); if (cd) return toast(cd);
       const pii = detectPII(text); if (pii) return toast(pii);
-      (comments[pid] = comments[pid] || []).push({ text, ts: Date.now() });
+      const cmObj = { id: uid(), text, author: getAnonTag(), ts: Date.now() };
+      (comments[pid] = comments[pid] || []).push(cmObj);
+      sbPushComment(pid, cmObj);
       save('jt_c_comments', comments); openCommentModal(pid); renderPosts();
     };
   }
@@ -2580,7 +2598,7 @@
       <div class="feed-body">${esc(l.body)}</div>
       <div class="feed-foot"><button type="button" class="act-btn ${l.resolved ? 'on' : ''}" data-res="${esc(l.id)}">${l.resolved ? '해결 상태 해제' : '해결됨 표시'}</button></div>
     </article>`).join('');
-    el.querySelectorAll('[data-res]').forEach(b => { b.onclick = () => { const l = liveReports.find(x => x.id === b.dataset.res); if (l) { l.resolved = !l.resolved; save('jt_c_live', liveReports); renderLive(); } }; });
+    el.querySelectorAll('[data-res]').forEach(b => { b.onclick = () => { const l = liveReports.find(x => x.id === b.dataset.res); if (l) { l.resolved = !l.resolved; save('jt_c_live', liveReports); sbUpdateLiveResolved(l.id, l.resolved); renderLive(); } }; });
   }
   function openLiveModal() {
     openModal(`<div class="sheet-head"><div class="sheet-title">실시간 제보 작성</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
@@ -2596,7 +2614,9 @@
       if (!body) return toast('내용을 입력해 주세요.');
       const cd = checkCooldown('live', 4000); if (cd) return toast(cd);
       const pii = detectPII(`${spot} ${body}`); if (pii) return toast(pii);
-      liveReports.unshift({ id: uid(), campusId: currentCampusId, cat, spot, body, resolved: false, ts: Date.now() });
+      const lvObj = { id: uid(), campusId: currentCampusId, cat, spot, body, resolved: false, ts: Date.now() };
+      liveReports.unshift(lvObj);
+      sbPushLive(lvObj);
       save('jt_c_live', liveReports); closeModal(); switchTab('live'); toast('제보가 등록되었습니다.');
     };
   }
@@ -2612,7 +2632,79 @@
     document.getElementById('myBldgCnt').textContent = buildings.length;
     document.getElementById('myRevCnt').textContent = reviews.length;
     document.getElementById('myPartyCnt').textContent = Object.keys(joinedParties).length;
+    const anonEl = document.getElementById('myAnonInfo');
+    if (anonEl) anonEl.textContent = `내 익명 식별자: ${getAnonTag()} · 집톡 v33`;
+    const sBtn = document.getElementById('shareAppBtn');
+    if (sBtn) sBtn.onclick = () => shareDeepLink({ campus: currentCampusId, tab: currentTab }, '현재 학교 링크를 복사했어요.');
+    const tBtn = document.getElementById('openTermsBtn');
+    if (tBtn) tBtn.onclick = () => openPolicyModal('terms');
+    const pBtn = document.getElementById('openPrivacyBtn');
+    if (pBtn) pBtn.onclick = () => openPolicyModal('privacy');
+    const lBtn = document.getElementById('openLocPolicyBtn');
+    if (lBtn) lBtn.onclick = () => openPolicyModal('location');
     renderChecklist();
+  }
+  function getAnonTag() {
+    let tag = load('jt_anon_id', '');
+    if (!tag || typeof tag !== 'string') {
+      tag = '익명 ' + Math.random().toString(36).slice(2, 6).toUpperCase();
+      save('jt_anon_id', tag);
+    }
+    return tag;
+  }
+  function shareDeepLink(params, okMsg) {
+    try {
+      const u = new URL(location.href);
+      u.search = '';
+      if (params.campus && params.campus !== 'all') u.searchParams.set('campus', params.campus);
+      if (params.tab && params.tab !== 'community') u.searchParams.set('tab', params.tab);
+      const url = u.toString();
+      if (navigator.share) {
+        navigator.share({ title: '집톡', text: '대학가 원룸 시세 · 실거주 후기', url }).catch(() => {});
+        return;
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => toast(okMsg || '링크를 복사했어요.')).catch(() => toast(url));
+        return;
+      }
+      toast(url);
+    } catch { toast('웹 버전에서 공유할 수 있습니다.'); }
+  }
+  function openPolicyModal(kind) {
+    const map = {
+      terms: {
+        title: '이용약관 · 커뮤니티 원칙',
+        items: [
+          '허위 후기, 특정인·건물 비방, 도배, 외부 광고(오픈채팅·전화번호·계좌 유도)는 삭제 및 제한될 수 있습니다.',
+          '실거래가·시세 정보는 국토교통부 실거래가 및 공개 통계 기반 참고 자료이며 실제 계약 조건과 다를 수 있습니다.',
+          '최종 임대차 계약 전 등기부등본, 건축물대장, 현장 상태를 직접 확인해 주세요.'
+        ]
+      },
+      privacy: {
+        title: '개인정보처리방침',
+        items: [
+          '별도 회원가입 없이 익명 식별자와 기기 저장소(localStorage)를 사용합니다.',
+          '작성한 글·후기·댓글·실시간 제보·공동 배달 내용은 서비스 공유를 위해 Supabase DB에 저장되며, 개인정보(전화번호·주민번호·계좌·호수)는 등록 전 자동 차단됩니다.',
+          '작성한 글은 본인 기기에서 즉시 삭제할 수 있고, 부적절한 글은 신고 시 화면에서 즉시 가려집니다.'
+        ]
+      },
+      location: {
+        title: '위치정보 이용 안내',
+        items: [
+          '위치 권한은 사용자가 [내 위치로 찾기] 또는 [GPS 캠퍼스 인증] 버튼을 직접 눌렀을 때만 1회 요청합니다.',
+          '수집된 좌표는 주소 변환과 캠퍼스 인증 확인에만 사용되며 서버에 이동 경로로 누적 저장하지 않습니다.',
+          '비정상 정확도 및 급격한 좌표 이동은 위치 조작 방어를 위해 차단될 수 있습니다.'
+        ]
+      }
+    };
+    const d = map[kind]; if (!d) return;
+    openModal(`<div class="sheet-head"><div class="sheet-title">${esc(d.title)}</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <div style="display:flex;flex-direction:column;gap:10px;padding:4px 0 8px;">
+        ${d.items.map(t => `<div style="font-size:13.5px;line-height:1.55;color:var(--ink-2);padding:10px 12px;border-radius:10px;background:var(--surface-subtle);">${esc(t)}</div>`).join('')}
+      </div>
+      <button type="button" class="btn-primary" id="polOk" style="width:100%;">확인</button>`);
+    document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('polOk').onclick = closeModal;
   }
   function runGpsVerify() {
     const msg = document.getElementById('gpsMsg');
@@ -2731,12 +2823,23 @@
   function sbPushParty(pt) {
     sbReq('jt_parties', { method: 'POST', body: JSON.stringify({ id: pt.id, campus_id: pt.campusId, menu: pt.menu, price: Number(pt.price)||0, max_people: Number(pt.max)||2, joined: Number(pt.joined)||1, note: pt.spot || '', ts: pt.ts }) });
   }
+  function sbPushComment(postId, c) {
+    sbReq('jt_comments', { method: 'POST', body: JSON.stringify({ id: c.id || uid(), post_id: postId, author_tag: c.author || '익명', body: c.text, ts: c.ts }) });
+  }
+  function sbPushLive(lv) {
+    sbReq('jt_live_reports', { method: 'POST', body: JSON.stringify({ id: lv.id, campus_id: lv.campusId, cat: lv.cat, spot: lv.spot || '', body: lv.body, resolved: !!lv.resolved, ts: lv.ts }) });
+  }
+  function sbUpdateLiveResolved(id, resolved) {
+    sbReq(`jt_live_reports?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify({ resolved: !!resolved }) });
+  }
   async function syncFromSupabase() {
     if (!IS_WEB) return;
-    const [sp, sr, spt] = await Promise.all([
+    const [sp, sr, spt, scm, slv] = await Promise.all([
       sbReq('jt_posts?select=*&order=ts.desc&limit=100'),
       sbReq('jt_reviews?select=*&order=ts.desc&limit=100'),
-      sbReq('jt_parties?select=*&order=ts.desc&limit=50')
+      sbReq('jt_parties?select=*&order=ts.desc&limit=50'),
+      sbReq('jt_comments?select=*&order=ts.asc&limit=300'),
+      sbReq('jt_live_reports?select=*&order=ts.desc&limit=100')
     ]);
     let changed = false;
     if (Array.isArray(sp)) {
@@ -2775,11 +2878,45 @@
       }
       if (changed) save('jt_c_parties', parties);
     }
+    if (Array.isArray(scm)) {
+      for (const cm of scm) {
+        const arr = comments[cm.post_id] = comments[cm.post_id] || [];
+        if (!arr.some(x => x.id === cm.id || (x.ts === Number(cm.ts) && x.text === cm.body))) {
+          arr.push({ id: cm.id, author: cm.author_tag || '익명', text: cm.body, ts: Number(cm.ts) || Date.now() });
+          changed = true;
+        }
+      }
+      if (changed) save('jt_c_comments', comments);
+    }
+    if (Array.isArray(slv)) {
+      const lids = new Set(liveReports.map(x => x.id));
+      for (const lv of slv) {
+        if (!lids.has(lv.id)) {
+          liveReports.push({ id: lv.id, campusId: lv.campus_id, cat: lv.cat, spot: lv.spot || '', body: lv.body, resolved: !!lv.resolved, ts: Number(lv.ts) || Date.now() });
+          changed = true;
+        }
+      }
+      if (changed) { liveReports.sort((a,b) => b.ts - a.ts); save('jt_c_live', liveReports); }
+    }
     if (changed) renderAll();
   }
 
+  // Deep-link support (?campus=ajou&tab=reviews)
+  try {
+    const qp = new URLSearchParams(location.search);
+    const qc = qp.get('campus');
+    const qt = qp.get('tab');
+    if (qc && allCampuses().some(u => u.id === qc)) {
+      currentCampusId = qc; save('jt_campus_v2', qc);
+      const rec = load('jt_recent_campuses', []).filter(x => x !== qc);
+      save('jt_recent_campuses', [qc, ...rec].slice(0, 6));
+    }
+    if (qt && ['community', 'reviews', 'live', 'my'].includes(qt)) currentTab = qt;
+  } catch {}
+
   applyTheme();
-  renderAll();
+  if (currentTab !== 'community') switchTab(currentTab);
+  else renderAll();
   syncFromSupabase();
   setTimeout(() => {
     const sp = document.getElementById('jtSplash');
