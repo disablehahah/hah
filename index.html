@@ -103,24 +103,28 @@
       font-size: 9.5px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
     }
 
-    /* Compact single-line board toolbar */
+    /* Compact 2-line board toolbar */
     .board-bar {
       position: sticky; top: 54px; z-index: 35;
       background: var(--surface); border-bottom: 1px solid var(--line);
-      padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 8px 12px 6px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .board-bar-row2 {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 2px 0 0;
     }
     .cat-strip {
       display: flex; align-items: center; gap: 5px;
-      overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0;
+      overflow-x: auto; scrollbar-width: none; width: 100%; min-width: 0;
     }
     .cat-strip::-webkit-scrollbar { display: none; }
     .cat-chip {
-      flex-shrink: 0; height: 30px; padding: 0 11px; border-radius: 999px;
+      flex-shrink: 0; height: 30px; padding: 0 12px; border-radius: 999px;
       font-size: 12.5px; font-weight: 600; color: var(--ink-2);
       background: var(--surface-subtle); border: 1px solid transparent;
       display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
     }
-    .cat-chip.on { background: var(--ink); color: var(--surface); }
+    .cat-chip.on { background: var(--accent); color: #ffffff; }
     .bar-right { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
     .scope-toggle {
       display: inline-flex; align-items: center; padding: 2px;
@@ -238,14 +242,20 @@
     .empty-wrap { padding: 36px 16px 24px; text-align: left; }
     .empty-title { font-size: 14.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 12px; text-align: center; }
     .empty-cta-wrap { text-align: center; margin-bottom: 22px; }
+    .starter-head {
+      font-size: 12px; font-weight: 700; color: var(--ink-3);
+      margin-bottom: 8px; padding-left: 2px;
+    }
     .starter-list { border-top: 1px solid var(--line); }
     .starter-row {
       width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 13px 2px; border-bottom: 1px solid var(--line); text-align: left; background: var(--surface);
+      padding: 12px 2px; border-bottom: 1px solid var(--line); text-align: left; background: var(--surface);
     }
     .starter-row:active { background: var(--surface-subtle); }
-    .starter-row-text { font-size: 14px; font-weight: 600; color: var(--ink); min-width: 0; flex: 1; }
-    .starter-row-cat { font-size: 11.5px; font-weight: 700; color: var(--ink-3); flex-shrink: 0; }
+    .starter-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+    .starter-icon { flex-shrink: 0; color: var(--ink-3); display: inline-flex; }
+    .starter-row-text { font-size: 13.5px; font-weight: 500; color: var(--ink-2); min-width: 0; flex: 1; }
+    .starter-row-cta { font-size: 11.5px; font-weight: 600; color: var(--accent); flex-shrink: 0; }
 
     /* FAB (warm coral accent) */
     .fab {
@@ -497,12 +507,12 @@
   <main id="tab-board">
     <div class="board-bar">
       <div class="cat-strip" id="catStrip"></div>
-      <div class="bar-right">
+      <div class="board-bar-row2">
         <div class="scope-toggle">
           <button type="button" class="scope-btn on" id="scopeLocalBtn">내 동네</button>
           <button type="button" class="scope-btn" id="scopeAllBtn">전국</button>
         </div>
-        <button type="button" class="icon-btn" id="searchToggleBtn" aria-label="검색" style="width:30px;height:30px;">
+        <button type="button" class="icon-btn" id="searchToggleBtn" aria-label="검색" style="width:28px;height:28px;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </button>
       </div>
@@ -523,11 +533,10 @@
       <div class="sec-sub">주소나 건물 이름을 찾아 실거주 평점을 남겨 보세요.</div>
       <div class="search-row">
         <input class="input" id="addrQuery" type="search" placeholder="예: 신림동, 망원동, 상남동, 빌라명" />
-        <button type="button" class="btn btn-primary" id="addrSearchBtn">검색</button>
+        <button type="button" class="btn btn-accent" id="addrSearchBtn">검색</button>
       </div>
-      <div class="btn-row">
-        <button type="button" class="btn btn-ghost" id="gpsFindBtn">내 위치로 찾기</button>
-        <button type="button" class="btn btn-ghost" id="pinPickBtn">지도에서 찍기</button>
+      <div style="margin-top:8px;">
+        <button type="button" class="btn btn-ghost" id="gpsFindBtn" style="width:100%;">내 위치로 찾기</button>
       </div>
       <div id="addrStatus" class="sec-sub" style="margin-top:8px;"></div>
       <div id="addrResults" class="addr-list hidden"></div>
@@ -556,7 +565,7 @@
       <div class="stat-cell"><div class="stat-num" id="statMyLikes">0</div><div class="stat-lbl">받은 공감</div></div>
     </div>
     <button type="button" class="menu-row" id="myAuthBtn">
-      <div><div class="menu-label">내 동네 인증 · 변경</div><div class="menu-sub" id="myAuthSub">GPS로 현재 동네 인증하기</div></div>
+      <div><div class="menu-label">GPS 동네 인증</div><div class="menu-sub" id="myAuthSub">GPS로 현재 동네 인증하기</div></div>
       <span style="color:var(--ink-3);">›</span>
     </button>
     <button type="button" class="menu-row" id="myNickBtn">
@@ -565,10 +574,6 @@
     </button>
     <button type="button" class="menu-row" id="myPostsBtn">
       <div><div class="menu-label">내가 쓴 글 보기</div><div class="menu-sub">작성한 글 모아보기 및 수정·삭제</div></div>
-      <span style="color:var(--ink-3);">›</span>
-    </button>
-    <button type="button" class="menu-row" id="myThemeRow">
-      <div><div class="menu-label">다크모드</div><div class="menu-sub" id="myThemeSub">라이트 모드 사용 중</div></div>
       <span style="color:var(--ink-3);">›</span>
     </button>
     <button type="button" class="menu-row" id="openTermsBtn">
@@ -1193,22 +1198,24 @@
     const listEl = document.getElementById('postList');
     if (!list.length) {
       const c = curCampus();
+      const penSvg = '<span class="starter-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>';
       listEl.innerHTML = `
         <div class="empty-wrap">
           <div class="empty-title">${searchQuery ? '검색 결과가 없습니다.' : (feedScope==='local' && !c.isAll ? `${esc(splitDistrictLabel(c).main)} 게시판에 아직 글이 없습니다.` : '아직 올라온 글이 없습니다.')}</div>
           ${feedScope==='local' && !c.isAll ? '<div class="empty-cta-wrap"><button type="button" class="btn btn-ghost" id="switchAllNow">전국 글 먼저 보기</button></div>' : ''}
+          <div class="starter-head">이런 주제로 첫 글을 써 보세요</div>
           <div class="starter-list">
             <button type="button" class="starter-row" data-st="친목" data-sub="혼밥" data-title="근처 혼밥하기 좋은 곳 추천해 주세요">
-              <span class="starter-row-text">근처 혼밥하기 좋은 곳 추천해 주세요</span>
-              <span class="starter-row-cat">친목</span>
+              <div class="starter-row-left">${penSvg}<span class="starter-row-text">근처 혼밥하기 좋은 곳 추천해 주세요</span></div>
+              <span class="starter-row-cta">글쓰기 →</span>
             </button>
             <button type="button" class="starter-row" data-st="친목" data-sub="배달나눔" data-title="오늘 저녁 배달비 같이 나누실 분 계신가요?">
-              <span class="starter-row-text">오늘 저녁 배달비 같이 나누실 분 계신가요?</span>
-              <span class="starter-row-cat">친목</span>
+              <div class="starter-row-left">${penSvg}<span class="starter-row-text">오늘 저녁 배달비 같이 나누실 분 계신가요?</span></div>
+              <span class="starter-row-cta">글쓰기 →</span>
             </button>
             <button type="button" class="starter-row" data-st="제보" data-sub="" data-title="우리 동네 소음·단수·분리수거 제보합니다">
-              <span class="starter-row-text">우리 동네 소음·단수·분리수거 제보합니다</span>
-              <span class="starter-row-cat">제보</span>
+              <div class="starter-row-left">${penSvg}<span class="starter-row-text">우리 동네 소음·단수·분리수거 제보합니다</span></div>
+              <span class="starter-row-cta">글쓰기 →</span>
             </button>
           </div>
         </div>`;
@@ -1798,7 +1805,6 @@
   document.getElementById('campusBtn').onclick = openDistrictModal;
   document.getElementById('notifBtn').onclick = openNotifModal;
   document.getElementById('themeBtn').onclick = toggleTheme;
-  document.getElementById('myThemeRow').onclick = toggleTheme;
   document.getElementById('modalCloseBtn').onclick = closeModal;
   document.getElementById('modalRoot').onclick = (e) => { if (e.target.id === 'modalRoot') closeModal(); };
   document.getElementById('lightbox').onclick = () => document.getElementById('lightbox').classList.remove('open');
@@ -1858,7 +1864,6 @@
       document.getElementById('addrSearchBtn').click();
     } catch (err) { st.textContent = formatGpsErr(err); }
   };
-  document.getElementById('pinPickBtn').onclick = openPinPickModal;
   document.getElementById('toggleMapBtn').onclick = () => {
     mapOpen = !mapOpen;
     document.getElementById('revMapWrap').classList.toggle('hidden', !mapOpen);
