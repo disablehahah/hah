@@ -1830,6 +1830,8 @@
     const cur = curCampus();
     const isVer = !!verifiedRegion;
     let q = '';
+    let lurkShowAll = false;
+    let lurkLimit = 20;
     openModal({
       title: '내 동네 인증 · 구경',
       full: true,
@@ -1869,14 +1871,36 @@
       const box = document.getElementById('lurkList');
       if (!box) return;
       const ql = q.toLowerCase();
-      let list = [...allCampuses()].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      const sortedAll = [...allCampuses()].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      let list = sortedAll;
+      let showingCount = 0;
+      let totalCount = 0;
+      let isPreview = false;
       if (ql) {
-        list = list.filter(x => x.name.toLowerCase().includes(ql) || x.area.toLowerCase().includes(ql) || getChosung(x.name).includes(ql));
+        list = sortedAll.filter(x => x.name.toLowerCase().includes(ql) || x.area.toLowerCase().includes(ql) || getChosung(x.name).includes(ql));
+        totalCount = list.length;
+        showingCount = Math.min(list.length, lurkLimit);
+        list = list.slice(0, lurkLimit);
+      } else if (!lurkShowAll) {
+        isPreview = true;
+        totalCount = sortedAll.length;
+        const featured = sortedAll.filter(x => ['gangnam','yonsei','busan','songpa','seongsu'].includes(x.id)).slice(0, 5);
+        list = featured.length ? featured : sortedAll.slice(0, 5);
+        showingCount = list.length;
       } else {
-        list = list.filter(x => ['gangnam','yonsei','busan','songpa','seongsu'].includes(x.id)).slice(0, 5);
-        if (!list.length) list = [...allCampuses()].slice(0, 5);
+        totalCount = sortedAll.length;
+        showingCount = Math.min(sortedAll.length, lurkLimit);
+        list = sortedAll.slice(0, lurkLimit);
       }
-      box.innerHTML = list.length ? `<div class="apt-pick-list">${list.slice(0, 12).map(d => `
+      const remain = Math.max(0, totalCount - showingCount);
+      let moreBtnHtml = '';
+      if (remain > 0) {
+        const label = isPreview ? `다른 동네 더보기 (+${remain}곳)` : `주소 더보기 (+${remain}곳)`;
+        moreBtnHtml = `<button type="button" class="btn btn-ghost" id="lurkMoreBtn" style="width:100%;height:40px;margin-top:8px;font-size:13px;">${label}</button>`;
+      } else if (!ql && lurkShowAll && totalCount > 5) {
+        moreBtnHtml = `<button type="button" class="btn btn-ghost" id="lurkCollapseBtn" style="width:100%;height:38px;margin-top:8px;font-size:12.5px;color:var(--ink-2);">목록 접기</button>`;
+      }
+      box.innerHTML = list.length ? `<div class="apt-pick-list">${list.map(d => `
         <button type="button" class="apt-pick-row" data-lurk-id="${esc(d.id)}">
           <div>
             <div class="apt-pick-name">${esc(splitDistrictLabel(d).main)}</div>
@@ -1884,7 +1908,27 @@
           </div>
           <span class="apt-badge" style="background:var(--surface-subtle);color:var(--ink-2);">눈팅</span>
         </button>
-      `).join('')}</div>` : '<div class="sec-sub" style="padding:12px 0;text-align:center;">일치하는 동네가 없어요.</div>';
+      `).join('')}</div>${moreBtnHtml}` : '<div class="sec-sub" style="padding:12px 0;text-align:center;">일치하는 동네가 없어요.</div>';
+      const moreBtn = document.getElementById('lurkMoreBtn');
+      if (moreBtn) {
+        moreBtn.onclick = () => {
+          if (isPreview) {
+            lurkShowAll = true;
+            lurkLimit = 20;
+          } else {
+            lurkLimit += 20;
+          }
+          drawLurk();
+        };
+      }
+      const collapseBtn = document.getElementById('lurkCollapseBtn');
+      if (collapseBtn) {
+        collapseBtn.onclick = () => {
+          lurkShowAll = false;
+          lurkLimit = 20;
+          drawLurk();
+        };
+      }
       box.querySelectorAll('[data-lurk-id]').forEach(btn => {
         btn.onclick = () => {
           const id = btn.dataset.lurkId;
@@ -1897,7 +1941,7 @@
       });
     };
     drawLurk();
-    document.getElementById('lurkSearch').oninput = e => { q = e.target.value.trim(); drawLurk(); };
+    document.getElementById('lurkSearch').oninput = e => { q = e.target.value.trim(); lurkLimit = 20; drawLurk(); };
     document.getElementById('modalGpsBtn').onclick = async () => {
       const st = document.getElementById('modalGpsStatus');
       const wrap = document.getElementById('nearDistWrap');
