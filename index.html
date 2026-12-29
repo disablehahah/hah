@@ -571,6 +571,18 @@
       border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--ink);
     }
     .reason-btn:active { background: var(--surface-subtle); }
+    .map-pick-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 8px; padding: 10px 12px; border: 1px solid var(--line);
+      border-radius: 10px; background: var(--surface-subtle);
+    }
+    .map-pick-info { min-width: 0; flex: 1; }
+    .map-pick-title { font-size: 13.5px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .map-pick-addr { font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 1px; }
+    .map-pick-btn {
+      flex-shrink: 0; background: var(--ink); color: var(--bg); font-size: 12.5px;
+      font-weight: 600; padding: 8px 12px; border-radius: 8px;
+    }
   </style>
 </head>
 <body>
@@ -676,8 +688,15 @@
         <button type="button" class="link-btn" id="toggleMapBtn">지도 보기</button>
       </div>
       <div id="revMapWrap" class="hidden" style="margin-top:12px;">
-        <div class="muted" id="mapTitle">캠퍼스 주변 지도</div>
+        <div class="muted" id="mapTitle">캠퍼스 주변 지도 · 지도를 눌러 위치 선택</div>
         <div class="map-box" id="revMapBox"></div>
+        <div id="revMapPickBar" class="map-pick-bar hidden">
+          <div class="map-pick-info">
+            <div class="map-pick-title" id="mapPickName">선택한 위치</div>
+            <div class="map-pick-addr" id="mapPickAddr">주소 확인 중...</div>
+          </div>
+          <button type="button" class="map-pick-btn" id="mapPickOpenBtn">후기 쓰기</button>
+        </div>
       </div>
     </section>
     <div id="buildingList"></div>
@@ -1106,17 +1125,28 @@
       let sourceLabel = '캠퍼스 가까운 순';
 
       if (await loadKakaoServices()) {
-        const kList = await new Promise(resolve => {
+        const runKakao = opts => new Promise(resolve => {
           try {
             const ps = new kakao.maps.services.Places();
             ps.keywordSearch(q, (res, status) => {
               if (status !== kakao.maps.services.Status.OK || !res) return resolve([]);
               resolve(res);
-            }, { location: new kakao.maps.LatLng(c.lat, c.lng), size: 10 });
+            }, opts);
           } catch { resolve([]); }
         });
+        let kList = await runKakao({
+          location: new kakao.maps.LatLng(c.lat, c.lng),
+          radius: 15000,
+          sort: kakao.maps.services.SortBy.DISTANCE,
+          size: 10
+        });
         if (kList.length) {
-          sourceLabel = '카카오 정밀 검색';
+          sourceLabel = '카카오 정밀 검색 · 주변 15km';
+        } else {
+          kList = await runKakao({ size: 10 });
+          if (kList.length) sourceLabel = '카카오 전국 검색';
+        }
+        if (kList.length) {
           data = kList.map(it => ({
             uid: `kakao-${it.id}`,
             fm: { name: it.place_name || q, full: it.road_address_name || it.address_name || '' },
@@ -1471,6 +1501,33 @@
         box.innerHTML = '';
         leafletMap = L.map(box, { center: [c.lat, c.lng], zoom: 15, scrollWheelZoom: false, attributionControl: false });
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19, keepBuffer: 4 }).addTo(leafletMap);
+        let pickedMarker = null;
+        let pickedSpot = null;
+        leafletMap.on('click', async e => {
+          const lat = e.latlng.lat, lng = e.latlng.lng;
+          if (!pickedMarker) pickedMarker = L.marker([lat, lng], { icon: createPinIcon(true), zIndexOffset: 1000 }).addTo(leafletMap);
+          else pickedMarker.setLatLng([lat, lng]);
+          leafletMap.panTo([lat, lng], { animate: true });
+
+          const bar = document.getElementById('revMapPickBar');
+          const nm = document.getElementById('mapPickName');
+          const ad = document.getElementById('mapPickAddr');
+          const btn = document.getElementById('mapPickOpenBtn');
+          if (bar) bar.classList.remove('hidden');
+          if (nm) nm.textContent = '선택한 위치';
+          if (ad) ad.textContent = '주소 확인 중...';
+          pickedSpot = { id: `pin-${lat.toFixed(5)}-${lng.toFixed(5)}`, name: '선택한 위치', address: `${lat.toFixed(5)}, ${lng.toFixed(5)}`, lat, lng, campusId: currentCampusId };
+          if (btn) btn.onclick = () => { if (pickedSpot) openBuildingSheet(pickedSpot); };
+
+          const rg = await reverseGeocodeKr(lat, lng);
+          if (rg) {
+            pickedSpot = { id: `pin-${lat.toFixed(5)}-${lng.toFixed(5)}`, name: rg.name || '선택한 위치', address: rg.full || rg.name || '', lat, lng, campusId: currentCampusId };
+            if (nm) nm.textContent = pickedSpot.name;
+            if (ad) ad.textContent = pickedSpot.address;
+          } else if (ad) {
+            ad.textContent = '선택한 좌표로 바로 후기를 남길 수 있습니다.';
+          }
+        });
       } else {
         leafletMap.setView([c.lat, c.lng], 15, { animate: false });
       }
@@ -1555,7 +1612,18 @@
         <button type="button" class="${joined ? 'btn-outline' : 'btn-primary'}" style="min-height:36px;font-size:13px;margin-top:4px;" data-join="${esc(p.id)}">${joined ? '참여 취소' : '참여'}</button>
       </div>`;
     }).join('')}</div>`;
-    el.querySelectorAll('[data-join]').forEach(b => { b.onclick = () => { if (joinedParties[b.dataset.join]) delete joinedParties[b.dataset.join]; else joinedParties[b.dataset.join] = true; save('jt_c_joined', joinedParties); renderParties(); }; });
+    el.querySelectorAll('[data-join]').forEach(b => {
+      b.onclick = () => {
+        const pid = b.dataset.join;
+        const pt = parties.find(x => x.id === pid);
+        if (!pt) return;
+        if (joinedParties[pid]) { delete joinedParties[pid]; pt.joined = Math.max(1, (pt.joined || 1) - 1); }
+        else { joinedParties[pid] = true; pt.joined = Math.min(pt.max || 6, (pt.joined || 1) + 1); }
+        save('jt_c_joined', joinedParties); save('jt_c_parties', parties);
+        sbUpdatePartyJoined(pid, pt.joined);
+        renderParties();
+      };
+    });
   }
   let reportedPosts = load('jt_c_reported', {});
   let myPostIds = load('jt_c_myposts', {});
@@ -1668,7 +1736,7 @@
         </div>
       </div>
     </article>`).join('');
-    el.querySelectorAll('[data-like]').forEach(b => { b.onclick = () => { const p = posts.find(x => x.id === b.dataset.like); if (!p) return; if (likes[p.id]) { delete likes[p.id]; p.likes = Math.max(0,(p.likes||1)-1); } else { likes[p.id] = true; p.likes = (p.likes||0)+1; } save('jt_c_likes', likes); save('jt_c_posts', posts); renderPosts(); }; });
+    el.querySelectorAll('[data-like]').forEach(b => { b.onclick = () => { const p = posts.find(x => x.id === b.dataset.like); if (!p) return; if (likes[p.id]) { delete likes[p.id]; p.likes = Math.max(0,(p.likes||1)-1); } else { likes[p.id] = true; p.likes = (p.likes||0)+1; } save('jt_c_likes', likes); save('jt_c_posts', posts); sbUpdateLikes(p.id, p.likes); renderPosts(); }; });
     el.querySelectorAll('[data-cmt]').forEach(b => b.onclick = () => openCommentModal(b.dataset.cmt));
     el.querySelectorAll('[data-zoom]').forEach(img => { img.onclick = () => { const p = posts.find(x => x.id === img.dataset.zoom); if (p && p.photo) openImageViewer(p.photo); }; });
     el.querySelectorAll('[data-rpt]').forEach(b => { b.onclick = () => openReportPostModal(b.dataset.rpt); });
@@ -1984,6 +2052,12 @@
   }
   function sbDeletePost(pid) {
     sbReq(`jt_posts?id=eq.${encodeURIComponent(pid)}`, { method: 'DELETE' });
+  }
+  function sbUpdateLikes(pid, count) {
+    sbReq(`jt_posts?id=eq.${encodeURIComponent(pid)}`, { method: 'PATCH', body: JSON.stringify({ likes: Number(count) || 0 }) });
+  }
+  function sbUpdatePartyJoined(pid, count) {
+    sbReq(`jt_parties?id=eq.${encodeURIComponent(pid)}`, { method: 'PATCH', body: JSON.stringify({ joined: Number(count) || 1 }) });
   }
   function sbPushReview(r, bldg) {
     sbReq('jt_reviews', { method: 'POST', body: JSON.stringify({ id: r.id, bldg_id: r.bldgId, bldg_name: (bldg && bldg.name) || '', bldg_addr: (bldg && bldg.address) || '', lat: bldg ? Number(bldg.lat) : null, lng: bldg ? Number(bldg.lng) : null, campus_id: r.campusId, type: r.type, rent: r.rent || '', sound: r.sound, bug: r.bug, fee: r.fee, safe: r.safe, pros: r.pros, cons: r.cons, verified: !!r.verified, ts: r.ts }) });
