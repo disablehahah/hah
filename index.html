@@ -2121,7 +2121,7 @@
   // Boot + splash fadeout (~0.78s) + Service Worker
   applyTheme();
   renderAll();
-  setTab(currentTab);
+  switchTab(currentTab);
   syncFromSupabase();
   setTimeout(() => {
     const sp = document.getElementById('jtSplash');
