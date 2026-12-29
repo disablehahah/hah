@@ -339,6 +339,12 @@
     .menu-row:active { background: var(--surface-subtle); }
     .menu-label { font-size: 14px; font-weight: 600; color: var(--ink); }
     .menu-sub { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+    .menu-right { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .auth-badge {
+      padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: var(--surface-subtle); color: var(--ink-3);
+    }
+    .auth-badge.ok { background: var(--accent-soft); color: var(--accent); }
     .stat-3 { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--line); }
     .stat-cell { padding: 14px 6px; text-align: center; }
     .stat-cell + .stat-cell { border-left: 1px solid var(--line); }
@@ -566,7 +572,7 @@
     </div>
     <button type="button" class="menu-row" id="myAuthBtn">
       <div><div class="menu-label">GPS 동네 인증</div><div class="menu-sub" id="myAuthSub">GPS로 현재 동네 인증하기</div></div>
-      <span style="color:var(--ink-3);">›</span>
+      <span class="menu-right"><span class="auth-badge" id="myAuthBadge">미인증</span><span style="color:var(--ink-3);">›</span></span>
     </button>
     <button type="button" class="menu-row" id="myNickBtn">
       <div><div class="menu-label">닉네임 변경</div><div class="menu-sub" id="myNickSub">익명</div></div>
@@ -1198,32 +1204,14 @@
     const listEl = document.getElementById('postList');
     if (!list.length) {
       const c = curCampus();
-      const penSvg = '<span class="starter-icon"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>';
       listEl.innerHTML = `
-        <div class="empty-wrap">
-          <div class="empty-title">${searchQuery ? '검색 결과가 없습니다.' : (feedScope==='local' && !c.isAll ? `${esc(splitDistrictLabel(c).main)} 게시판에 아직 글이 없습니다.` : '아직 올라온 글이 없습니다.')}</div>
-          ${feedScope==='local' && !c.isAll ? '<div class="empty-cta-wrap"><button type="button" class="btn btn-ghost" id="switchAllNow">전국 글 먼저 보기</button></div>' : ''}
-          <div class="starter-head">이런 주제로 첫 글을 써 보세요</div>
-          <div class="starter-list">
-            <button type="button" class="starter-row" data-st="친목" data-sub="혼밥" data-title="근처 혼밥하기 좋은 곳 추천해 주세요">
-              <div class="starter-row-left">${penSvg}<span class="starter-row-text">근처 혼밥하기 좋은 곳 추천해 주세요</span></div>
-              <span class="starter-row-cta">글쓰기 →</span>
-            </button>
-            <button type="button" class="starter-row" data-st="친목" data-sub="배달나눔" data-title="오늘 저녁 배달비 같이 나누실 분 계신가요?">
-              <div class="starter-row-left">${penSvg}<span class="starter-row-text">오늘 저녁 배달비 같이 나누실 분 계신가요?</span></div>
-              <span class="starter-row-cta">글쓰기 →</span>
-            </button>
-            <button type="button" class="starter-row" data-st="제보" data-sub="" data-title="우리 동네 소음·단수·분리수거 제보합니다">
-              <div class="starter-row-left">${penSvg}<span class="starter-row-text">우리 동네 소음·단수·분리수거 제보합니다</span></div>
-              <span class="starter-row-cta">글쓰기 →</span>
-            </button>
-          </div>
+        <div class="empty-wrap" style="padding:56px 20px;text-align:center;">
+          <div class="empty-title" style="margin-bottom:4px;">${searchQuery ? '검색 결과가 없어요.' : '아직 올라온 글이 없어요.'}</div>
+          <div class="sec-sub" style="margin-bottom:${feedScope==='local' && !c.isAll ? '16px' : '0'};">${searchQuery ? '다른 검색어로 찾아보세요.' : '우측 하단 버튼으로 첫 이야기를 남겨 보세요.'}</div>
+          ${feedScope==='local' && !c.isAll ? '<button type="button" class="btn btn-ghost" id="switchAllNow">전국 글 보기</button>' : ''}
         </div>`;
       const sw = document.getElementById('switchAllNow');
       if (sw) sw.onclick = () => { feedScope = 'all'; renderBoard(); };
-      listEl.querySelectorAll('[data-st]').forEach(b => {
-        b.onclick = () => openComposeModal({ presetCat: b.dataset.st, presetSub: b.dataset.sub, presetTitle: b.dataset.title });
-      });
       return;
     }
 
@@ -1491,10 +1479,9 @@
       }, { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 });
     });
   }
-  function formatGpsErr(err) {
-    if (err && err.code === 1) return '위치 권한이 차단되어 있어요. 브라우저 주소창 자물쇠(🔒)에서 위치를 허용해 주세요.';
-    if (err && err.code === 2) return '현재 위치 신호를 찾을 수 없어요.';
-    return '위치 확인 시간이 초과되었어요. 잠시 후 다시 시도해 주세요.';
+  function formatGpsErr(err, ctx = 'auth') {
+    if (ctx === 'review') return '현재 위치를 불러올 수 없어요. 위 검색창이나 [지도 보기]로 건물을 찾아보세요.';
+    return '현재 환경에서는 GPS 인증이 제한돼요. 크롬/사파리 브라우저에서 열거나 상단에서 동네를 직접 선택해 주세요.';
   }
 
   // District auth modal
@@ -1583,14 +1570,18 @@
         currentCampusId = best.id; verifiedRegion = best.region;
         save('jt_campus_v2', best.id); save('jt_verified_region', best.region);
         closeModal(); renderAll(); showToast(`${best.name}로 연결됐어요.`);
-      } catch (err) { st.textContent = formatGpsErr(err); }
+      } catch (err) { st.textContent = formatGpsErr(err, 'auth'); }
     };
   }
 
   // Tab 2: 집 후기
   function renderReviewsTab() {
     const list = buildings.filter(b => inCampus(b.campusId));
-    document.getElementById('bldgCountLbl').textContent = `${list.length}개`;
+    const cntLbl = document.getElementById('bldgCountLbl');
+    if (cntLbl) {
+      cntLbl.textContent = list.length > 0 ? `${list.length}개` : '';
+      cntLbl.classList.toggle('hidden', list.length === 0);
+    }
     const el = document.getElementById('bldgList');
     if (!list.length) {
       el.innerHTML = '<div class="empty-wrap"><div class="empty-title">등록된 건물이 아직 없어요</div><div class="empty-sub">위에서 주소나 건물 이름을 검색해 첫 후기를 남겨 보세요.</div></div>';
@@ -1763,6 +1754,12 @@
     document.getElementById('statMyReviews').textContent = String(reviews.length);
     document.getElementById('statMyLikes').textContent = String(myLikes);
     document.getElementById('myAuthSub').textContent = curCampus().isAll ? 'GPS로 현재 동네 인증하기' : `현재: ${curCampus().name}`;
+    const ab = document.getElementById('myAuthBadge');
+    if (ab) {
+      const isAuth = !!verifiedRegion;
+      ab.textContent = isAuth ? '인증됨' : '미인증';
+      ab.classList.toggle('ok', isAuth);
+    }
     document.getElementById('myNickSub').textContent = myNick || '익명';
     applyTheme();
   }
@@ -1862,7 +1859,7 @@
       const geo = await reverseGeocodeKr(pos.coords.latitude, pos.coords.longitude);
       document.getElementById('addrQuery').value = geo?.dong || geo?.sigungu || '';
       document.getElementById('addrSearchBtn').click();
-    } catch (err) { st.textContent = formatGpsErr(err); }
+    } catch (err) { st.textContent = formatGpsErr(err, 'review'); }
   };
   document.getElementById('toggleMapBtn').onclick = () => {
     mapOpen = !mapOpen;
