@@ -764,10 +764,10 @@
 
   <!-- Tab 1: 커뮤니티 -->
   <main id="tab-community">
-    <div id="homeHeroArea"></div>
+    <div id="homeHeroArea" class="hidden"></div>
 
-    <button type="button" class="quick-compose" id="quickComposeBtn">
-      <span class="quick-compose-text" id="quickComposeText">자취 고민, 관리비, 동네 정보를 나눠 보세요</span>
+    <button type="button" class="quick-compose" id="quickComposeBtn" style="margin-top:12px;">
+      <span class="quick-compose-text" id="quickComposeText">우리 동네 이웃과 편하게 이야기해 보세요</span>
       <span class="quick-compose-cta">글쓰기</span>
     </button>
 
@@ -800,15 +800,7 @@
       </div>
     </div>
     <div id="postList"></div>
-
-    <div class="divider"></div>
-    <section class="section" style="padding-top:14px;padding-bottom:6px;">
-      <div class="sec-head" style="margin-bottom:0;">
-        <div class="sec-title">자취 필수 가이드</div>
-        <span class="muted" style="font-size:12px;">핵심만 1분 정리</span>
-      </div>
-    </section>
-    <div class="guide-strip" id="guideStrip"></div>
+    <div class="guide-strip hidden" id="guideStrip"></div>
   </main>
 
   <!-- Tab 2: 이 집 후기 -->
@@ -933,7 +925,8 @@
     <section class="section">
       <div class="sec-title" style="margin-bottom:8px;">서비스 안내 · 공유</div>
       <div style="border-top:1px solid var(--line);">
-        <button type="button" class="uni-row" id="shareAppBtn" style="padding:12px 2px;"><div><div class="uni-name">현재 학교 화면 링크 공유</div><div class="uni-area">친구에게 이 주소로 바로 열리게 보내기</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button type="button" class="uni-row" id="myChecklistBtn" style="padding:12px 2px;"><div><div class="uni-name">계약 전 현장 점검표 (16항목)</div><div class="uni-area">수압 · 곰팡이 · 주차 · 보안 체크리스트</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button type="button" class="uni-row" id="shareAppBtn" style="padding:12px 2px;"><div><div class="uni-name">현재 동네 화면 링크 공유</div><div class="uni-area">이웃·친구에게 이 주소로 바로 열리게 보내기</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button type="button" class="uni-row" id="openTermsBtn" style="padding:12px 2px;"><div><div class="uni-name">이용약관 · 커뮤니티 원칙</div><div class="uni-area">허위·비방·광고 게시 제한 안내</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button type="button" class="uni-row" id="openPrivacyBtn" style="padding:12px 2px;"><div><div class="uni-name">개인정보처리방침</div><div class="uni-area">저장 항목 및 기기 내 처리 안내</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button type="button" class="uni-row" id="openLocPolicyBtn" style="padding:12px 2px;"><div><div class="uni-name">위치정보 이용 안내</div><div class="uni-area">GPS 동네 인증 · 내 위치 검색 용도</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></button>
@@ -1109,7 +1102,7 @@
   ];
 
   const REGIONS = ['전체', '서울', '경기', '인천', '경남', '부산·울산', '대구·경북', '대전·세종·충청', '광주·전라', '강원·제주'];
-  const COMM_CATS = ['전체', '인기', '자유', '관리비', '집주인', '나눔', '질문'];
+  const COMM_CATS = ['전체', '인기', '자유', '친목', '관리비', '집주인', '질문', '나눔'];
   const LIVE_CATS = ['전체', '단수·정전', '소음', '벌레·위생', '주차·택배', '치안', '기타'];
 
   const CHECK_ITEMS = [
@@ -1325,6 +1318,14 @@
   function renderHomeHeroAndGuides() {
     const heroEl = document.getElementById('homeHeroArea');
     const guideEl = document.getElementById('guideStrip');
+    if (heroEl) heroEl.innerHTML = '';
+    if (guideEl) guideEl.innerHTML = '';
+    const cb = document.getElementById('myChecklistBtn');
+    if (cb && !cb._bound) { cb._bound = true; cb.onclick = () => openChecklistModal(); }
+    return;
+  }
+  function _unusedLegacyHero() {
+    const heroEl = null, guideEl = null;
     if (heroEl) {
       const c = curCampus();
       const cPosts = posts.filter(p => inCampus(p.campusId) && !reportedPosts[p.id]);
