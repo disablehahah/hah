@@ -762,7 +762,6 @@
     </button>
   </header>
 
-  <div id="globalRecentBar"></div>
   <!-- Tab 1: 커뮤니티 -->
   <main id="tab-community">
     <div id="homeHeroArea"></div>
@@ -837,6 +836,8 @@
       <div id="addrStatus" class="muted" style="margin-top:10px;"></div>
       <div id="addrResults" class="addr-list hidden"></div>
     </section>
+
+    <div id="globalRecentBar"></div>
 
     <div id="rentBannerWrap" class="hidden">
       <div class="divider"></div>
@@ -1875,9 +1876,11 @@
           <div class="feed-body" style="font-size:13.5px;">장점: ${esc(r.pros)}\n단점: ${esc(r.cons)}</div>
         </div>`).join('')}
       </div>
+      <button type="button" class="btn-primary" id="sheetConfirmBtn" style="width:100%;margin-top:14px;padding:12px;">확인</button>
     `);
     let curBldg = { ...bldg };
     document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('sheetConfirmBtn').onclick = closeModal;
     document.getElementById('writeBldgRevBtn').onclick = () => openWriteReviewForBuilding(curBldg);
 
     if (IS_WEB) {
