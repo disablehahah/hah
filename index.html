@@ -4,6 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#0f0f10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="집톡" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://nominatim.openstreetmap.org; frame-ancestors 'none'; base-uri 'self';" />
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preconnect" href="https://nominatim.openstreetmap.org" crossorigin>
@@ -506,9 +512,70 @@
     .comp-guard-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
     .comp-guard.warn { color: var(--bad); }
     .comp-guard.warn .comp-guard-dot { background: var(--bad); }
+
+    /* Splash Loading Screen (집톡~) */
+    #jtSplash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg); color: var(--ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+      transition: opacity .38s ease, visibility .38s ease;
+    }
+    #jtSplash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-mark {
+      font-size: 38px; font-weight: 800; letter-spacing: -0.04em; color: var(--ink);
+      display: inline-flex; align-items: baseline; gap: 1px;
+    }
+    .splash-wave {
+      display: inline-block; color: var(--accent);
+      animation: jtWave 0.72s ease-in-out infinite alternate;
+    }
+    @keyframes jtWave { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-6px) rotate(8deg); } }
+    .splash-sub { font-size: 13.5px; color: var(--ink-3); font-weight: 500; letter-spacing: -0.01em; }
+    .splash-bar {
+      width: 112px; height: 3px; border-radius: 999px; background: var(--line);
+      overflow: hidden; margin-top: 10px;
+    }
+    .splash-bar > i {
+      display: block; height: 100%; width: 42%; border-radius: 999px; background: var(--ink);
+      animation: jtSlide 0.85s ease-in-out infinite;
+    }
+    @keyframes jtSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+
+    /* Photo Attach & Moderation */
+    .comp-photo-bar { display: flex; align-items: center; gap: 10px; }
+    .comp-photo-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12.5px; font-weight: 600; color: var(--ink-2);
+      border: 1px solid var(--line-strong); border-radius: 8px; padding: 6px 10px;
+    }
+    .comp-photo-prev { position: relative; display: inline-block; margin-top: 2px; }
+    .comp-photo-prev img { width: 88px; height: 88px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); display: block; }
+    .comp-photo-rm {
+      position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--ink); color: var(--bg); font-size: 13px; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .feed-photo {
+      width: 100%; max-height: 280px; object-fit: cover; border-radius: 10px;
+      border: 1px solid var(--line); margin-top: 8px; display: block; cursor: zoom-in;
+    }
+    .feed-foot-wrap { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+    .feed-more { display: flex; gap: 10px; font-size: 12px; color: var(--ink-3); }
+    .feed-more button:hover { color: var(--ink); }
+    .reason-list { display: flex; flex-direction: column; gap: 8px; }
+    .reason-btn {
+      width: 100%; text-align: left; padding: 13px 14px; border: 1px solid var(--line);
+      border-radius: 10px; font-size: 14px; font-weight: 500; color: var(--ink);
+    }
+    .reason-btn:active { background: var(--surface-subtle); }
   </style>
 </head>
 <body>
+<div id="jtSplash" aria-label="집톡 로딩 중">
+  <div class="splash-mark"><span>집톡</span><span class="splash-wave">~</span></div>
+  <div class="splash-sub">우리 동네 자취 이야기</div>
+  <div class="splash-bar"><i></i></div>
+</div>
 <div class="app">
   <header class="topbar">
     <div style="min-width:0;flex:1;">
@@ -929,10 +996,10 @@
     document.getElementById('mapTitle').textContent = `${c.name} 주변 지도`;
     const fab = document.getElementById('fabBtn');
     const lbl = document.getElementById('fabLabel');
-    if (currentTab === 'my') fab.classList.add('hidden');
+    if (currentTab === 'my' || currentTab === 'community') fab.classList.add('hidden');
     else {
       fab.classList.remove('hidden');
-      lbl.textContent = currentTab === 'reviews' ? '건물 등록' : (currentTab === 'live' ? '제보하기' : '글쓰기');
+      lbl.textContent = currentTab === 'reviews' ? '건물 등록' : '제보하기';
     }
   }
 
@@ -1418,10 +1485,54 @@
     }).join('')}</div>`;
     el.querySelectorAll('[data-join]').forEach(b => { b.onclick = () => { if (joinedParties[b.dataset.join]) delete joinedParties[b.dataset.join]; else joinedParties[b.dataset.join] = true; save('jt_c_joined', joinedParties); renderParties(); }; });
   }
+  let reportedPosts = load('jt_c_reported', {});
+  let myPostIds = load('jt_c_myposts', {});
+  function compressImageFile(file, maxW = 900, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type.startsWith('image/')) return reject(new Error('이미지 파일만 첨부할 수 있습니다.'));
+      if (file.size > 12 * 1024 * 1024) return reject(new Error('12MB 이하 사진만 첨부할 수 있습니다.'));
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('사진을 읽지 못했습니다.'));
+      reader.onload = ev => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('사진 형식을 확인할 수 없습니다.'));
+        img.onload = () => {
+          const ratio = img.width > maxW ? (maxW / img.width) : 1;
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * ratio));
+          c.height = Math.max(1, Math.round(img.height * ratio));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', quality));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  function openImageViewer(src) {
+    if (!src || !src.startsWith('data:image/')) return;
+    openModal(`<div class="sheet-head"><div class="sheet-title">사진 보기</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <img src="${src}" alt="첨부 사진" style="width:100%;max-height:70vh;object-fit:contain;border-radius:10px;background:var(--surface-subtle);" />`);
+    document.getElementById('mClose').onclick = closeModal;
+  }
+  function openReportPostModal(pid) {
+    const reasons = ['허위 · 과장 정보', '광고 · 홍보 · 도배', '개인정보 노출', '욕설 · 비방 · 불쾌한 내용'];
+    openModal(`<div class="sheet-head"><div class="sheet-title">게시글 신고</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <div class="muted" style="margin-bottom:4px;">신고된 글은 내 화면에서 즉시 가려집니다.</div>
+      <div class="reason-list">${reasons.map(r => `<button type="button" class="reason-btn" data-reason="${esc(r)}">${esc(r)}</button>`).join('')}</div>`);
+    document.getElementById('mClose').onclick = closeModal;
+    document.querySelectorAll('[data-reason]').forEach(btn => {
+      btn.onclick = () => {
+        reportedPosts[pid] = { reason: btn.dataset.reason, ts: Date.now() };
+        save('jt_c_reported', reportedPosts);
+        closeModal(); renderPosts(); toast('신고가 접수되었습니다.');
+      };
+    });
+  }
   let commSort = 'latest';
   function renderPosts() {
     const q = document.getElementById('commSearch').value.trim().toLowerCase();
-    let list = posts.filter(p => p.campusId === currentCampusId);
+    let list = posts.filter(p => p.campusId === currentCampusId && !reportedPosts[p.id]);
     if (commCat === '인기') list = list.filter(p => (p.likes||0) >= 10);
     else if (commCat !== '전체') list = list.filter(p => p.cat === commCat);
     if (q) list = list.filter(p => `${p.title} ${p.body}`.toLowerCase().includes(q));
@@ -1474,16 +1585,41 @@
       </div>
       <div class="feed-title">${esc(p.title)}</div>
       <div class="feed-body">${esc(p.body)}</div>
-      <div class="feed-foot">
-        <button type="button" class="act-btn ${likes[p.id] ? 'on' : ''}" data-like="${esc(p.id)}">공감 ${p.likes||0}</button>
-        <button type="button" class="act-btn" data-cmt="${esc(p.id)}">댓글 ${(comments[p.id]||[]).length}</button>
+      ${p.photo && p.photo.startsWith('data:image/') ? `<img class="feed-photo" src="${p.photo}" data-zoom="${esc(p.id)}" alt="첨부 사진" />` : ''}
+      <div class="feed-foot-wrap">
+        <div class="feed-foot" style="margin-top:0;">
+          <button type="button" class="act-btn ${likes[p.id] ? 'on' : ''}" data-like="${esc(p.id)}">공감 ${p.likes||0}</button>
+          <button type="button" class="act-btn" data-cmt="${esc(p.id)}">댓글 ${(comments[p.id]||[]).length}</button>
+        </div>
+        <div class="feed-more">
+          ${myPostIds[p.id] ? `<button type="button" data-del="${esc(p.id)}">삭제</button>` : `<button type="button" data-rpt="${esc(p.id)}">신고</button>`}
+        </div>
       </div>
     </article>`).join('');
     el.querySelectorAll('[data-like]').forEach(b => { b.onclick = () => { const p = posts.find(x => x.id === b.dataset.like); if (!p) return; if (likes[p.id]) { delete likes[p.id]; p.likes = Math.max(0,(p.likes||1)-1); } else { likes[p.id] = true; p.likes = (p.likes||0)+1; } save('jt_c_likes', likes); save('jt_c_posts', posts); renderPosts(); }; });
     el.querySelectorAll('[data-cmt]').forEach(b => b.onclick = () => openCommentModal(b.dataset.cmt));
+    el.querySelectorAll('[data-zoom]').forEach(img => { img.onclick = () => { const p = posts.find(x => x.id === img.dataset.zoom); if (p && p.photo) openImageViewer(p.photo); }; });
+    el.querySelectorAll('[data-rpt]').forEach(b => { b.onclick = () => openReportPostModal(b.dataset.rpt); });
+    el.querySelectorAll('[data-del]').forEach(b => {
+      b.onclick = () => {
+        const pid = b.dataset.del;
+        openModal(`<div class="sheet-head"><div class="sheet-title">글 삭제</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+          <div class="muted">작성한 글을 삭제하시겠습니까? 삭제 후 복구할 수 없습니다.</div>
+          <div class="row-2"><button type="button" class="btn-outline" id="delCancel">취소</button><button type="button" class="btn-primary" id="delOk" style="background:var(--bad);">삭제</button></div>`);
+        document.getElementById('mClose').onclick = closeModal;
+        document.getElementById('delCancel').onclick = closeModal;
+        document.getElementById('delOk').onclick = () => {
+          posts = posts.filter(x => x.id !== pid);
+          delete comments[pid]; delete likes[pid]; delete myPostIds[pid];
+          save('jt_c_posts', posts); save('jt_c_comments', comments); save('jt_c_likes', likes); save('jt_c_myposts', myPostIds);
+          closeModal(); renderPosts(); toast('글이 삭제되었습니다.');
+        };
+      };
+    });
   }
   function openWritePostModal(presetCat = '자유', presetTitle = '', presetBody = '') {
     let selCat = ['자유','질문','관리비','집주인','나눔'].includes(presetCat) ? presetCat : '자유';
+    let attachedPhoto = '';
     const cats = ['자유','질문','관리비','집주인','나눔'];
     const prompts = ['관리비 얼마 내세요?', '여기 방음 어떤가요?', '근처 편의점·마트 어디가 좋나요?'];
     openModal(`<div class="comp-head">
@@ -1498,6 +1634,15 @@
         <input class="comp-input-title" id="wpTitle" placeholder="제목을 입력해 주세요" maxlength="60" value="${esc(presetTitle)}" />
         <textarea class="comp-input-body" id="wpBody" placeholder="자취 고민, 관리비, 동네 정보를 자유롭게 남겨 보세요." maxlength="1000">${esc(presetBody)}</textarea>
       </div>
+      <div id="wpPhotoArea"></div>
+      <div class="comp-photo-bar">
+        <label class="comp-photo-btn" style="cursor:pointer;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>사진 첨부</span>
+          <input type="file" accept="image/*" id="wpPhotoInput" style="display:none;" />
+        </label>
+        <span class="muted" id="wpPhotoHint">자동 압축 (최대 1장)</span>
+      </div>
       <div class="comp-prompts">
         ${prompts.map(pr => `<button type="button" class="comp-prompt-chip" data-prompt="${esc(pr)}">+ ${esc(pr)}</button>`).join('')}
       </div>
@@ -1511,6 +1656,22 @@
     const submitEl = document.getElementById('wpSubmit');
     const guardEl = document.getElementById('wpGuard');
     const lenEl = document.getElementById('wpLen');
+    const photoArea = document.getElementById('wpPhotoArea');
+    const photoHint = document.getElementById('wpPhotoHint');
+
+    function renderPhotoPrev() {
+      if (!attachedPhoto) { photoArea.innerHTML = ''; photoHint.textContent = '자동 압축 (최대 1장)'; return; }
+      photoHint.textContent = '첨부 완료';
+      photoArea.innerHTML = `<div class="comp-photo-prev"><img src="${attachedPhoto}" alt="미리보기" /><button type="button" class="comp-photo-rm" id="wpPhotoRm" aria-label="사진 삭제">×</button></div>`;
+      document.getElementById('wpPhotoRm').onclick = () => { attachedPhoto = ''; renderPhotoPrev(); };
+    }
+    document.getElementById('wpPhotoInput').onchange = async ev => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      photoHint.textContent = '압축 중...';
+      try { attachedPhoto = await compressImageFile(file); renderPhotoPrev(); }
+      catch (err) { photoHint.textContent = err.message || '첨부 실패'; toast(err.message || '첨부 실패'); }
+    };
 
     function syncComposer() {
       const t = titleEl.value.trim(), b = bodyEl.value.trim();
@@ -1548,8 +1709,11 @@
       if (!title || !body) return toast('제목과 내용을 입력해 주세요.');
       const cd = checkCooldown('post', 4000); if (cd) return toast(cd);
       const pii = detectPII(`${title} ${body}`); if (pii) return toast(pii);
-      posts.unshift({ id: uid(), campusId: currentCampusId, cat: selCat, title, body, likes: 0, verified: !!verified[currentCampusId], ts: Date.now() });
-      save('jt_c_posts', posts); closeModal(); switchTab('community'); toast('글이 등록되었습니다.');
+      const newId = uid();
+      posts.unshift({ id: newId, campusId: currentCampusId, cat: selCat, title, body, photo: attachedPhoto || '', likes: 0, verified: !!verified[currentCampusId], ts: Date.now() });
+      myPostIds[newId] = true;
+      save('jt_c_posts', posts); save('jt_c_myposts', myPostIds);
+      closeModal(); switchTab('community'); toast('글이 등록되었습니다.');
     };
   }
   function openCommentModal(pid) {
@@ -1720,6 +1884,10 @@
 
   applyTheme();
   renderAll();
+  setTimeout(() => {
+    const sp = document.getElementById('jtSplash');
+    if (sp) sp.classList.add('done');
+  }, 850);
 })();
 </script>
 </body>

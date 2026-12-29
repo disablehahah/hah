@@ -1,0 +1,17 @@
+{
+  "name": "집톡 - 우리 동네 자취 이야기",
+  "short_name": "집톡",
+  "description": "대학가·동네 자취 커뮤니티와 실제 주소 기반 후기",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f0f10",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
