@@ -589,6 +589,31 @@
       flex-shrink: 0; background: var(--ink); color: var(--bg); font-size: 12.5px;
       font-weight: 600; padding: 8px 12px; border-radius: 8px;
     }
+    .map-frame-wrap { position: relative; }
+    .map-expand-btn {
+      position: absolute; top: 10px; right: 10px; z-index: 500;
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--bg); color: var(--ink);
+      border: 1px solid var(--line-strong); border-radius: 8px;
+      padding: 6px 9px; font-size: 12px; font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,.14);
+    }
+    .fullmap-overlay {
+      position: fixed; inset: 0; z-index: 950;
+      background: var(--bg); display: flex; flex-direction: column;
+    }
+    .fullmap-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 12px 14px; border-bottom: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .fullmap-body { position: relative; flex: 1; min-height: 0; }
+    #fullMapBox { width: 100%; height: 100%; }
+    .fullmap-foot {
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line); background: var(--bg);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
   </style>
 </head>
 <body>
@@ -701,7 +726,13 @@
       </div>
       <div id="revMapWrap" class="hidden" style="margin-top:12px;">
         <div class="muted" id="mapTitle">캠퍼스 주변 지도 · 지도를 눌러 위치 선택</div>
-        <div class="map-box" id="revMapBox"></div>
+        <div class="map-frame-wrap">
+          <div class="map-box" id="revMapBox"></div>
+          <button type="button" class="map-expand-btn" id="expandRevMapBtn" aria-label="지도 크게 보기">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            크게 보기
+          </button>
+        </div>
         <div id="revMapPickBar" class="map-pick-bar hidden">
           <div class="map-pick-info">
             <div class="map-pick-title" id="mapPickName">선택한 위치</div>
@@ -1320,7 +1351,7 @@
     const avg = bRevs.length ? (bRevs.reduce((s,r)=>s+r.avg,0)/bRevs.length).toFixed(1) : null;
     const c = curCampus();
     const mapHtml = IS_WEB
-      ? `<div class="map-box" id="sheetMapBox" style="height:180px;margin-top:0;"></div>`
+      ? `<div class="map-frame-wrap"><div class="map-box" id="sheetMapBox" style="height:180px;margin-top:0;"></div><button type="button" class="map-expand-btn" id="expandSheetMapBtn" aria-label="지도 크게 보기"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>크게 보기</button></div>`
       : `<div class="map-box" style="height:180px;margin-top:0;"><iframe src="embed/googlemap/${bldg.lat},${bldg.lng},16" loading="lazy"></iframe></div>`;
     const kakaoUrl = `https://map.kakao.com/link/map/${encodeURIComponent(bldg.name)},${bldg.lat},${bldg.lng}`;
 
@@ -1393,6 +1424,10 @@
         mk.on('dragend', () => {
           const p = mk.getLatLng();
           moveSheetPin(p.lat, p.lng);
+        });
+        const expBtn = document.getElementById('expandSheetMapBtn');
+        if (expBtn) expBtn.onclick = () => openFullscreenMap(curBldg, chosen => {
+          moveSheetPin(chosen.lat, chosen.lng);
         });
         setTimeout(() => m.invalidateSize(false), 60);
         setTimeout(() => m.invalidateSize(false), 260);
@@ -1582,6 +1617,68 @@
         mapMarkers.push(L.marker([c.lat, c.lng], { icon: createPinIcon(false) }).addTo(leafletMap).bindPopup(`<strong>${esc(c.name)}</strong>`).openPopup());
       }
       setTimeout(() => leafletMap.invalidateSize(false), 60);
+      const expMain = document.getElementById('expandRevMapBtn');
+      if (expMain) expMain.onclick = () => {
+        const start = { id: 'main', name: c.name, address: c.area, lat: c.lat, lng: c.lng, campusId: currentCampusId };
+        openFullscreenMap(start, chosen => openBuildingSheet(chosen));
+      };
+    });
+  }
+
+  function openFullscreenMap(initial, onConfirm) {
+    if (!IS_WEB) return toast('웹 버전에서 풀스크린 지도를 사용할 수 있습니다.');
+    const old = document.getElementById('fullMapOverlay');
+    if (old) old.remove();
+    const wrap = document.createElement('div');
+    wrap.id = 'fullMapOverlay';
+    wrap.className = 'fullmap-overlay';
+    wrap.innerHTML = `
+      <div class="fullmap-head">
+        <div style="min-width:0;">
+          <div style="font-size:15px;font-weight:700;color:var(--ink);">지도 크게 보기</div>
+          <div class="muted" style="font-size:12px;">지도를 누르거나 핀을 끌어 정확한 위치를 고르세요.</div>
+        </div>
+        <button type="button" class="icon-btn" id="fmClose" aria-label="닫기">${ICON_CLOSE}</button>
+      </div>
+      <div class="fullmap-body"><div id="fullMapBox"></div></div>
+      <div class="fullmap-foot">
+        <div class="map-pick-info">
+          <div class="map-pick-title" id="fmName">${esc(initial.name || '선택한 위치')}</div>
+          <div class="map-pick-addr" id="fmAddr">${esc(initial.address || '')}</div>
+        </div>
+        <button type="button" class="map-pick-btn" id="fmConfirm">이 위치로 확정</button>
+      </div>`;
+    document.body.appendChild(wrap);
+    let sel = { ...initial };
+    const closeFm = () => wrap.remove();
+    document.getElementById('fmClose').onclick = closeFm;
+    document.getElementById('fmConfirm').onclick = () => { closeFm(); if (onConfirm) onConfirm(sel); };
+
+    loadLeaflet(() => {
+      const box = document.getElementById('fullMapBox');
+      if (!box) return;
+      const fm = L.map(box, { center: [sel.lat, sel.lng], zoom: 17, scrollWheelZoom: true, dragging: true, tap: false, attributionControl: false });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19 }).addTo(fm);
+      const mk = L.marker([sel.lat, sel.lng], { icon: createPinIcon(true), draggable: true, autoPan: true }).addTo(fm);
+
+      async function setFmPos(lat, lng) {
+        mk.setLatLng([lat, lng]);
+        fm.panTo([lat, lng], { animate: true });
+        sel = { ...sel, id: `pin-${lat.toFixed(5)}-${lng.toFixed(5)}`, lat, lng };
+        const nm = document.getElementById('fmName');
+        const ad = document.getElementById('fmAddr');
+        if (ad) ad.textContent = '주소 확인 중...';
+        const rg = await reverseGeocodeKr(lat, lng);
+        if (rg) {
+          sel = { ...sel, name: rg.name || sel.name, address: rg.full || rg.name || '' };
+          if (nm) nm.textContent = sel.name;
+          if (ad) ad.textContent = sel.address;
+        } else if (ad) ad.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      }
+      fm.on('click', e => setFmPos(e.latlng.lat, e.latlng.lng));
+      mk.on('dragend', () => { const p = mk.getLatLng(); setFmPos(p.lat, p.lng); });
+      setTimeout(() => fm.invalidateSize(false), 60);
+      setTimeout(() => fm.invalidateSize(false), 260);
     });
   }
 
