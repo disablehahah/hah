@@ -636,94 +636,6 @@
     }
     .range-val { width: 28px; text-align: right; font-weight: 800; color: var(--accent); font-size: 13px; flex-shrink: 0; }
     .bldg-sub-scores { font-size: 11px; color: var(--ink-3); margin-top: 3px; }
-
-    /* === v56 Threads-style Live One-line Talk === */
-    #tab-board { padding-bottom: 132px; }
-    .th-list { display: flex; flex-direction: column; background: var(--surface); }
-    .th-row {
-      display: flex; gap: 11px; padding: 14px 16px 12px;
-      border-bottom: 1px solid var(--line); background: var(--surface);
-      text-align: left; width: 100%;
-    }
-    .th-left { display: flex; flex-direction: column; align-items: center; width: 34px; flex-shrink: 0; }
-    .th-ava {
-      width: 34px; height: 34px; border-radius: 50%;
-      background: var(--surface-subtle); border: 1px solid var(--line-strong);
-      color: var(--ink-2); font-size: 13px; font-weight: 800;
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-    }
-    .th-ava.me { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
-    .th-line {
-      width: 1.5px; flex: 1; min-height: 14px; background: var(--line-strong);
-      margin-top: 6px; border-radius: 99px;
-    }
-    .th-right { flex: 1; min-width: 0; }
-    .th-head { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; flex-wrap: wrap; }
-    .th-nick { font-size: 13.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.2px; }
-    .th-time { font-size: 11.5px; color: var(--ink-3); font-weight: 500; }
-    .th-tag {
-      font-size: 10.5px; font-weight: 700; color: var(--ink-3);
-      background: var(--surface-subtle); padding: 1px 6px; border-radius: 4px;
-    }
-    .th-tag.gonggu { color: var(--accent); background: var(--accent-soft); }
-    .th-text {
-      font-size: 14.5px; line-height: 1.5; color: var(--ink);
-      white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
-      cursor: pointer;
-    }
-    .th-text-title { font-weight: 700; display: block; margin-bottom: 2px; }
-    .th-photo {
-      margin-top: 8px; max-width: 100%; max-height: 240px; border-radius: 12px;
-      border: 1px solid var(--line); object-fit: cover; display: block; cursor: pointer;
-    }
-    .th-acts {
-      display: flex; align-items: center; gap: 18px; margin-top: 9px;
-    }
-    .th-act {
-      display: inline-flex; align-items: center; gap: 5px;
-      font-size: 12px; font-weight: 600; color: var(--ink-3);
-      padding: 2px 0; transition: transform 0.1s, color 0.12s;
-    }
-    .th-act:active { transform: scale(0.92); }
-    .th-act.liked { color: #E11D48; font-weight: 700; }
-    .th-reply-preview {
-      margin-top: 8px; font-size: 12.5px; color: var(--ink-2);
-      background: var(--surface-subtle); border-radius: 8px;
-      padding: 6px 10px; line-height: 1.4; cursor: pointer;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .th-reply-preview b { color: var(--ink); font-weight: 700; margin-right: 4px; }
-
-    /* Sticky Quick-Talk Composer Bar above bottom nav */
-    .qt-bar {
-      position: fixed; left: 50%; transform: translateX(-50%);
-      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
-      width: 100%; max-width: 480px; z-index: 42;
-      background: var(--surface); border-top: 1px solid var(--line);
-      padding: 8px 10px; display: flex; align-items: center; gap: 8px;
-    }
-    .qt-bar.hidden { display: none !important; }
-    .qt-plus {
-      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-      background: var(--surface-subtle); border: 1px solid var(--line);
-      color: var(--ink-2); display: flex; align-items: center; justify-content: center;
-    }
-    .qt-input {
-      flex: 1; min-width: 0; height: 38px; border-radius: 99px;
-      border: 1px solid var(--line-strong); background: var(--surface-subtle);
-      padding: 0 14px; font-size: 13.5px; color: var(--ink); outline: none;
-    }
-    .qt-input:focus { border-color: var(--accent); background: var(--surface); }
-    .qt-send {
-      width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
-      background: var(--accent); color: #fff;
-      display: flex; align-items: center; justify-content: center;
-      transition: transform 0.1s, opacity 0.15s;
-    }
-    .qt-send:active { transform: scale(0.92); }
-    .qt-send:disabled { opacity: 0.4; }
-    /* Hide FAB on board tab because quick-talk bar handles posting */
-    body.on-tab-board #fabBtn { display: none !important; }
   </style>
   <script src="kakao-config.js"></script>
 </head>
@@ -789,7 +701,7 @@
 
     <div id="warmHelloBar" class="warm-hello"></div>
     <div id="hotWrap"></div>
-    <div id="postList" class="th-list"></div>
+    <div id="postList" class="post-list"></div>
   </main>
 
   <!-- Tab 2: 집 후기 (심플 주소 검색 + 시세 비교 + 건물 평점) -->
@@ -876,17 +788,6 @@
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     <span id="fabLabel">글쓰기</span>
   </button>
-
-  <!-- Quick-Talk Inline Composer (Board Tab) -->
-  <form class="qt-bar" id="quickTalkBar" autocomplete="off">
-    <button type="button" class="qt-plus" id="qtPlusBtn" aria-label="사진·공구 상세 글쓰기">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-    </button>
-    <input type="text" class="qt-input" id="qtInput" placeholder="지금 동네에 한마디..." maxlength="300" />
-    <button type="submit" class="qt-send" id="qtSendBtn" aria-label="전송">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
-    </button>
-  </form>
 
   <!-- Bottom nav (3 tabs) -->
   <nav class="bnav">
@@ -1633,82 +1534,43 @@
       return;
     }
 
+    const nowMs = Date.now();
     listEl.innerHTML = list.map(p => {
-      const cList = comments[p.id] || [];
-      const cCnt = cList.length;
-      const lastCmt = cCnt ? cList[cCnt - 1] : null;
+      const cCnt = comments[p.id]?.length || 0;
       const isLiked = !!likes[p.id];
-      const isMine = !!myPostIds[p.id];
+      const isNew = (nowMs - Number(p.createdAt || 0)) < 86400000;
       const isGonggu = p.cat === '공구';
       const gs = isGonggu ? (p.gongguStatus || '모집중') : '';
-      const nick = String(p.author || '익명');
-      const avaChar = nick.replace(/^\[입주민\]\s*/, '').slice(0, 1) || '익';
-      const isOneLine = p.subtag === '한줄' || (p.body && p.body.trim() === p.title.trim());
-      const bodyTxt = isOneLine ? (p.body || p.title) : (p.body || '');
+      const bracketCls = isGonggu ? (gs === '마감' ? 'cat-bracket closed' : 'cat-bracket gonggu') : (p.cat === '정보' ? 'cat-bracket info' : 'cat-bracket');
       return `
-        <article class="th-row" data-pid="${esc(p.id)}">
-          <div class="th-left">
-            <div class="th-ava ${isMine ? 'me' : ''}">${esc(avaChar)}</div>
-            ${cCnt > 0 ? '<div class="th-line"></div>' : ''}
-          </div>
-          <div class="th-right">
-            <div class="th-head">
-              <span class="th-nick">${esc(nick)}</span>
-              <span class="th-time">· ${relTime(p.createdAt)}</span>
-              ${p.apt ? `<span class="th-time">· ${esc(p.apt)}</span>` : ''}
-              ${p.cat !== '자유' ? `<span class="th-tag ${isGonggu ? 'gonggu' : ''}">${esc(isGonggu ? (gs === '마감' ? '공구 마감' : '공구') : p.cat)}</span>` : ''}
-            </div>
-            <div class="th-text" data-open-pid="${esc(p.id)}">
-              ${!isOneLine ? `<span class="th-text-title" style="${gs==='마감'?'color:var(--ink-3);':''}">${esc(p.title)}</span>` : ''}${esc(bodyTxt)}
+        <button type="button" class="post-row" data-pid="${esc(p.id)}">
+          <div class="post-main">
+            <div class="post-title-line">
+              <span class="${bracketCls}">[${esc(p.cat)}]</span>
+              ${isGonggu ? `<span class="gonggu-state ${gs==='마감'?'closed':''}">${esc(gs)}</span>` : ''}
+              <span class="post-title" style="${gs==='마감'?'color:var(--ink-3);':''}">${esc(p.title)}</span>
+              ${cCnt > 0 ? `<span class="post-cmt-inline">[${cCnt}]</span>` : ''}
+              ${isNew ? `<span class="badge-new" aria-label="새 글">N</span>` : ''}
             </div>
             ${isGonggu && (p.ggPrice || p.ggMax > 0 || p.ggPlace) ? `
-              <div class="gg-row-bar" style="margin-top:6px;">
+              <div class="gg-row-bar">
                 ${p.ggMax > 0 ? `<span class="gg-row-pill ${gs==='마감'?'closed':''}">${p.ggJoined||0}/${p.ggMax}명</span>` : ''}
                 ${p.ggPrice ? `<span>1인 ${esc(p.ggPrice)}</span>` : ''}
                 ${p.ggPlace ? `<span>· ${esc(p.ggPlace)}</span>` : ''}
               </div>` : ''}
-            ${p.photo ? `<img class="th-photo" src="${p.photo}" alt="" loading="lazy" data-open-pid="${esc(p.id)}" />` : ''}
-            <div class="th-acts">
-              <button type="button" class="th-act ${isLiked ? 'liked' : ''}" data-like-pid="${esc(p.id)}">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                <span>${p.likes || 0}</span>
-              </button>
-              <button type="button" class="th-act" data-open-pid="${esc(p.id)}">
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                <span>${cCnt}</span>
-              </button>
-              <button type="button" class="th-act" data-share-pid="${esc(p.id)}">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-              </button>
+            <div class="post-meta">
+              ${p.apt ? `<span class="m-loc">${esc(p.apt)}</span><span>·</span>` : ''}
+              <span>${esc(p.author || '익명')}</span>
+              <span>·</span>
+              <span>${relTime(p.createdAt)}</span>
+              <span>·</span>
+              <span class="m-like">${isLiked?'♥':'♡'} ${p.likes||0}</span>
             </div>
-            ${lastCmt ? `<div class="th-reply-preview" data-open-pid="${esc(p.id)}"><b>${esc(lastCmt.author || '익명')}</b>${esc(lastCmt.text || lastCmt.body || '')}</div>` : ''}
           </div>
-        </article>`;
-    }).join('') + (hasMorePosts && !searchQuery ? `<button type="button" class="load-more-btn" id="loadMoreBtn">이전 톡 더보기</button>` : '');
-    listEl.querySelectorAll('[data-open-pid]').forEach(el => {
-      el.onclick = () => openPostDetail(el.dataset.openPid);
-    });
-    listEl.querySelectorAll('[data-like-pid]').forEach(btn => {
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        const pid = btn.dataset.likePid;
-        const p = posts.find(x => x.id === pid);
-        if (!p) return;
-        const was = !!likes[pid];
-        likes[pid] = !was;
-        p.likes = Math.max(0, (p.likes || 0) + (was ? -1 : 1));
-        save('jt_c_likes', likes); save('jt_c_posts', posts);
-        sbUpdatePost(pid, { likes: p.likes });
-        renderBoard(); renderMyTab();
-      };
-    });
-    listEl.querySelectorAll('[data-share-pid]').forEach(btn => {
-      btn.onclick = (e) => {
-        e.stopPropagation();
-        const p = posts.find(x => x.id === btn.dataset.sharePid);
-        if (p) shareDeepLink({ post: p.id, campus: p.campusId }, `[집톡] ${p.title}`);
-      };
-    });
+          ${p.photo ? `<img class="post-thumb" src="${p.photo}" alt="" loading="lazy" />` : ''}
+        </button>`;
+    }).join('') + (hasMorePosts && !searchQuery ? `<button type="button" class="load-more-btn" id="loadMoreBtn">더보기</button>` : '');
+    listEl.querySelectorAll('[data-pid]').forEach(btn => btn.onclick = () => openPostDetail(btn.dataset.pid));
     const lm = document.getElementById('loadMoreBtn');
     if (lm) lm.onclick = loadMorePosts;
   }
@@ -3110,78 +2972,6 @@
     document.getElementById('rstNo').onclick = closeModal;
     document.getElementById('rstYes').onclick = () => { localStorage.clear(); location.reload(); };
   };
-
-
-  // === v56 Quick-Talk Bar & Tab Sync ===
-  function syncQtBar(tab) {
-    document.body.classList.toggle('on-tab-board', tab === 'board');
-    const qb = document.getElementById('quickTalkBar');
-    if (qb) qb.classList.toggle('hidden', tab !== 'board');
-    const qi = document.getElementById('qtInput');
-    if (qi) qi.placeholder = lurkCampusId ? '눈팅 중인 동네예요 (읽기 전용)' : (feedScope === 'apt' && myApt ? `${myApt}에 한마디...` : '지금 동네에 한마디...');
-  }
-  const _origSwitchTab = switchTab;
-  switchTab = function(t) {
-    _origSwitchTab(t);
-    syncQtBar(t);
-  };
-  const _origRenderBoard = renderBoard;
-  renderBoard = function() {
-    _origRenderBoard();
-    syncQtBar(currentTab);
-  };
-  document.getElementById('qtPlusBtn').onclick = () => {
-    if (lurkCampusId) { showToast('눈팅 중인 동네예요. 글쓰기는 내 인증 동네에서만 가능해요.'); return; }
-    openComposeModal();
-  };
-  document.getElementById('quickTalkBar').onsubmit = async (e) => {
-    e.preventDefault();
-    if (lurkCampusId) { showToast('눈팅 중인 동네예요. 글쓰기는 내 인증 동네에서만 가능해요.'); return; }
-    const inp = document.getElementById('qtInput');
-    const text = inp.value.trim();
-    if (!text) return;
-    const pii = detectPII(text);
-    if (pii) { showToast(pii); return; }
-    const activeCat = (boardCat && boardCat !== '전체' && boardCat !== '인기') ? boardCat : '자유';
-    const shortTitle = text.length > 26 ? text.slice(0, 26) + '…' : text;
-    const authorName = (myAptVerified && myApt) ? `${myNick || '익명'} [입주민]` : (myNick || '익명');
-    const newPost = {
-      id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-      campusId: currentCampusId,
-      cat: activeCat,
-      apt: (feedScope === 'apt' && myApt) ? myApt : (myApt || ''),
-      gongguStatus: activeCat === '공구' ? '모집중' : '',
-      subtag: '한줄',
-      title: shortTitle,
-      body: text,
-      author: authorName,
-      likes: 0,
-      photo: null,
-      createdAt: Date.now()
-    };
-    posts.unshift(newPost);
-    myPostIds[newPost.id] = true;
-    save('jt_c_posts', posts); save('jt_my_posts', myPostIds);
-    inp.value = '';
-    boardSort = 'latest';
-    renderBoard(); renderMyTab();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    showToast('톡을 올렸어요.');
-    if (IS_WEB) {
-      try {
-        await sbReq('jt_posts', {
-          method: 'POST',
-          headers: { 'Prefer': 'return=representation' },
-          body: JSON.stringify({
-            id: newPost.id, campus_id: newPost.campusId, cat: newPost.cat,
-            title: encodePostTitle(newPost), body: newPost.body,
-            likes: 0, photo: null, ts: newPost.createdAt
-          })
-        });
-      } catch {}
-    }
-  };
-  // === end v56 ===
 
   // Parse deep link (?tab=reviews&cmp=id1,id2&campus=...&post=...&bldg=...)
   let deepPostId = null, deepBldgId = null;
