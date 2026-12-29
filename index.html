@@ -10,10 +10,12 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="manifest" href="manifest.json" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://nominatim.openstreetmap.org; frame-ancestors 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://dapi.kakao.com https://*.daumcdn.net; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com https://*.daumcdn.net; connect-src 'self' https://nominatim.openstreetmap.org https://dapi.kakao.com https://*.kakao.com; frame-ancestors 'none'; base-uri 'self';" />
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preconnect" href="https://nominatim.openstreetmap.org" crossorigin>
   <link rel="preconnect" href="https://a.tile.openstreetmap.org" crossorigin>
+  <link rel="preconnect" href="https://dapi.kakao.com" crossorigin>
+  <script src="kakao-config.js"></script>
   <title>집톡</title>
   <style>
     :root {
@@ -1018,9 +1020,49 @@
     if (currentTab === 'my') { renderMy(); }
   }
 
-  // ---- Pinpoint Location Engine (Distance only, no walk time) ----
+  // ---- Pinpoint Location Engine (Kakao Places/Geocoder + OSM Fallback) ----
+  let kakaoSdkPromise = null;
+  function getKakaoKey() {
+    const k = String((window.JIPTALK_KAKAO_JS_KEY || '')).trim();
+    return /^[A-Za-z0-9]{16,64}$/.test(k) ? k : '';
+  }
+  function loadKakaoServices() {
+    if (!IS_WEB) return Promise.resolve(false);
+    const key = getKakaoKey();
+    if (!key) return Promise.resolve(false);
+    if (window.kakao && window.kakao.maps && window.kakao.maps.services) return Promise.resolve(true);
+    if (kakaoSdkPromise) return kakaoSdkPromise;
+    kakaoSdkPromise = new Promise(resolve => {
+      const s = document.createElement('script');
+      s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(key)}&libraries=services&autoload=false`;
+      s.async = true;
+      s.onload = () => {
+        try { window.kakao.maps.load(() => resolve(true)); }
+        catch { resolve(false); }
+      };
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+    return kakaoSdkPromise;
+  }
   async function reverseGeocodeKr(lat, lng) {
     if (!IS_WEB) return null;
+    if (await loadKakaoServices()) {
+      const kRes = await new Promise(resolve => {
+        try {
+          new kakao.maps.services.Geocoder().coord2Address(lng, lat, (result, status) => {
+            if (status !== kakao.maps.services.Status.OK || !result || !result[0]) return resolve(null);
+            const r = result[0];
+            const road = r.road_address;
+            const jibun = r.address;
+            const name = (road && road.building_name) || (road && road.road_name) || (jibun && jibun.region_3depth_name) || '선택한 위치';
+            const full = (road && road.address_name) || (jibun && jibun.address_name) || name;
+            resolve({ name, full });
+          });
+        } catch { resolve(null); }
+      });
+      if (kRes) return kRes;
+    }
     try {
       const url = `https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&zoom=18&lat=${lat}&lon=${lng}`;
       const res = await fetch(url, { headers: { 'Accept-Language': 'ko' } });
@@ -1057,20 +1099,45 @@
     box.innerHTML = ''; box.classList.add('hidden');
     try {
       const c = curCampus();
-      const vb = `${c.lng - 0.12},${c.lat + 0.12},${c.lng + 0.12},${c.lat - 0.12}`;
-      const nearUrl = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=kr&limit=10&viewbox=${vb}&q=${encodeURIComponent(q)}`;
-      const res = await fetch(nearUrl, { headers: { 'Accept-Language': 'ko' } });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const raw = await res.json();
+      let data = [];
+      let sourceLabel = '캠퍼스 가까운 순';
 
-      const seen = new Set();
-      const data = [];
-      for (const it of raw) {
-        const fm = formatKrAddr(it);
-        const key = `${fm.name}|${fm.full}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        data.push({ raw: it, fm, lat: Number(it.lat), lng: Number(it.lon), km: haversineKm(c.lat, c.lng, Number(it.lat), Number(it.lon)) });
+      if (await loadKakaoServices()) {
+        const kList = await new Promise(resolve => {
+          try {
+            const ps = new kakao.maps.services.Places();
+            ps.keywordSearch(q, (res, status) => {
+              if (status !== kakao.maps.services.Status.OK || !res) return resolve([]);
+              resolve(res);
+            }, { location: new kakao.maps.LatLng(c.lat, c.lng), size: 10 });
+          } catch { resolve([]); }
+        });
+        if (kList.length) {
+          sourceLabel = '카카오 정밀 검색';
+          data = kList.map(it => ({
+            uid: `kakao-${it.id}`,
+            fm: { name: it.place_name || q, full: it.road_address_name || it.address_name || '' },
+            lat: Number(it.y),
+            lng: Number(it.x),
+            km: haversineKm(c.lat, c.lng, Number(it.y), Number(it.x))
+          }));
+        }
+      }
+
+      if (!data.length) {
+        const vb = `${c.lng - 0.12},${c.lat + 0.12},${c.lng + 0.12},${c.lat - 0.12}`;
+        const nearUrl = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=kr&limit=10&viewbox=${vb}&q=${encodeURIComponent(q)}`;
+        const res = await fetch(nearUrl, { headers: { 'Accept-Language': 'ko' } });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const raw = await res.json();
+        const seen = new Set();
+        for (const it of raw) {
+          const fm = formatKrAddr(it);
+          const key = `${fm.name}|${fm.full}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          data.push({ uid: `osm-${it.osm_id}`, fm, lat: Number(it.lat), lng: Number(it.lon), km: haversineKm(c.lat, c.lng, Number(it.lat), Number(it.lon)) });
+        }
       }
       data.sort((a, b) => a.km - b.km);
       box.classList.remove('hidden');
@@ -1085,9 +1152,9 @@
         return;
       }
 
-      st.textContent = `${data.length}건 · 캠퍼스 가까운 순`;
+      st.textContent = `${data.length}건 · ${sourceLabel}`;
       box.innerHTML = data.map((d, idx) => {
-        const existing = buildings.find(b => b.id === `osm-${d.raw.osm_id}`);
+        const existing = buildings.find(b => b.id === d.uid);
         const rCnt = existing ? reviews.filter(r => r.bldgId === existing.id).length : 0;
         return `<button type="button" class="addr-item" data-aidx="${idx}">
           <div style="min-width:0;flex:1;">
@@ -1109,7 +1176,7 @@
       box.querySelectorAll('[data-aidx]').forEach(btn => {
         btn.onclick = () => {
           const d = data[+btn.dataset.aidx];
-          openBuildingSheet({ id: `osm-${d.raw.osm_id}`, name: d.fm.name, address: d.fm.full, lat: d.lat, lng: d.lng, campusId: currentCampusId });
+          openBuildingSheet({ id: d.uid, name: d.fm.name, address: d.fm.full, lat: d.lat, lng: d.lng, campusId: currentCampusId });
         };
       });
       document.getElementById('fallbackPinBtn').onclick = () => openPinPickerModal(q);
