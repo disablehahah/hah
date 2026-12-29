@@ -1109,6 +1109,109 @@
   ];
 
   const REGIONS = ['전체', '서울', '경기', '인천', '경남', '부산·울산', '대구·경북', '대전·세종·충청', '광주·전라', '강원·제주'];
+  const COMM_CATS = ['전체', '인기', '자유', '관리비', '집주인', '나눔', '질문'];
+  const LIVE_CATS = ['전체', '단수·정전', '소음', '벌레·위생', '주차·택배', '치안', '기타'];
+
+  const CHECK_ITEMS = [
+    { id: 'c1', tag: '권리', label: '등기부등본 근저당 및 전입신고 가능 여부' },
+    { id: 'c2', tag: '권리', label: '확정일자 부여 및 보증보험 가입 조건' },
+    { id: 'c3', tag: '설비', label: '세면대·샤워기 수압 및 변기 배수 확인' },
+    { id: 'c4', tag: '설비', label: '벽지·화장실 실리콘 곰팡이 및 결로 흔적' },
+    { id: 'c5', tag: '위생', label: '싱크대 하부·베란다 해충 흔적 확인' },
+    { id: 'c6', tag: '환경', label: '채광 방향 및 방충망·창호 방음 상태' },
+    { id: 'c7', tag: '설비', label: '보일러 연식 및 에어컨 내부 냄새 확인' },
+    { id: 'c8', tag: '환경', label: '통신 신호 감도 및 콘센트 위치 확인' },
+    { id: 'c9', tag: '계약', label: '관리비 포함 항목(수도·인터넷·가스) 명시' },
+    { id: 'c10', tag: '증빙', label: '입주 전 벽면·바닥·옵션 하자 사진 보관' },
+    { id: 'c11', tag: '주차', label: '주차장 형태(지상·필로티·기계식) 및 대수 확인' },
+    { id: 'c12', tag: '주차', label: '월 주차비·이중주차 여부·방문 주차 가능 확인' },
+    { id: 'c13', tag: '보안', label: '공동현관 자동문·외부 CCTV·도어락 상태' },
+    { id: 'c14', tag: '생활', label: '분리수거장·음식물 쓰레기장 위치 및 청결도' },
+    { id: 'c15', tag: '생활', label: '무인택배함·문 앞 택배 보관 안전 여부' },
+    { id: 'c16', tag: '환경', label: '주변 소음(큰 도로·유흥가·공사장) 및 야간 골목 조도' }
+  ];
+
+  const ICON_CHEVRON_R = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>';
+  const ICON_CLOSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  const ICON_CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  function load(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function timeAgo(ts) {
+    const m = Math.floor((Date.now() - ts) / 60000);
+    if (m < 1) return '방금 전';
+    if (m < 60) return `${m}분 전`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}시간 전`;
+    return `${Math.floor(h / 24)}일 전`;
+  }
+  function detectPII(text) {
+    const t = String(text || '');
+    if (/\b01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}\b/.test(t)) return '휴대폰 번호는 입력할 수 없습니다.';
+    if (/\b0(2|[3-6][1-5])[-\s.]?\d{3,4}[-\s.]?\d{4}\b/.test(t)) return '전화번호는 입력할 수 없습니다.';
+    if (/\b\d{6}[-\s]?[1-4]\d{6}\b/.test(t)) return '주민등록번호 형식은 차단됩니다.';
+    if (/\b(?:\d{4}[-\s]?){3}\d{4}\b/.test(t)) return '카드번호 형식은 차단됩니다.';
+    if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(t)) return '이메일 주소는 입력할 수 없습니다.';
+    if (/\b\d{2,4}\s*호\b/.test(t)) return '특정 호수(예: 302호)는 입력할 수 없습니다.';
+    if (/\b\d{2,6}-\d{2,6}-\d{4,6}\b/.test(t)) return '계좌번호 형식은 차단됩니다.';
+    if (/(open\.kakao\.com|t\.me\/|discord\.gg\/|bit\.ly\/|https?:\/\/)/i.test(t)) return '외부 링크 및 오픈채팅 주소는 입력할 수 없습니다.';
+    return '';
+  }
+  const rateLimits = {};
+  function checkCooldown(key, ms = 4000) {
+    const now = Date.now();
+    if (rateLimits[key] && now - rateLimits[key] < ms) return '잠시 후 다시 시도해 주세요.';
+    rateLimits[key] = now;
+    return '';
+  }
+  function isValidKoreaCoord(lat, lng) {
+    return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 32.5 && lat <= 39.2 && lng >= 124.0 && lng <= 132.5;
+  }
+  function verifyGpsIntegrity(pos, maxAccM = 250) {
+    const c = pos && pos.coords;
+    if (!c) return { ok: false, reason: '위치 정보를 읽을 수 없습니다.' };
+    const { latitude: lat, longitude: lng, accuracy: acc } = c;
+    if (!isValidKoreaCoord(lat, lng)) return { ok: false, reason: '국내 정상 좌표 범위를 벗어난 위치입니다.' };
+    if (!Number.isFinite(acc) || acc <= 1) return { ok: false, reason: '비정상적인 정확도(조작 의심)가 감지되어 차단되었습니다.' };
+    if (acc > maxAccM) return { ok: false, reason: 'GPS 오차가 너무 큽니다. 실외에서 다시 시도해 주세요.' };
+    const prev = load('jt_last_gps', null);
+    const now = Date.now();
+    if (prev && Number.isFinite(prev.lat) && Number.isFinite(prev.lng) && prev.ts) {
+      const dtHours = (now - prev.ts) / 3600000;
+      const distKm = haversineKm(prev.lat, prev.lng, lat, lng);
+      if (dtHours > 0 && dtHours < 1 && distKm > 5 && (distKm / dtHours) > 300) {
+        return { ok: false, reason: '비정상적인 위치 급변(가상 위치 앱 의심)이 감지되었습니다.' };
+      }
+    }
+    save('jt_last_gps', { lat, lng, ts: now });
+    return { ok: true, lat, lng, acc: Math.round(acc) };
+  }
+  function createPinIcon(accent = false) {
+    const fill = accent ? '#1d4ed8' : '#0f0f10';
+    return L.divIcon({
+      className: 'jt-pin-wrap',
+      html: `<svg width="26" height="34" viewBox="0 0 28 36" fill="none" style="display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.24));"><path d="M14 0C6.27 0 0 6.27 0 14c0 10.1 14 22 14 22s14-11.9 14-22C28 6.27 21.73 0 14 0z" fill="${fill}"/><circle cx="14" cy="14" r="5" fill="#fff"/></svg>`,
+      iconSize: [26, 34],
+      iconAnchor: [13, 34],
+      popupAnchor: [0, -34]
+    });
+  }
+  function haversineKm(a, b, c, d) {
+    const R = 6371, dLat = (c-a)*Math.PI/180, dLng = (d-b)*Math.PI/180;
+    const x = Math.sin(dLat/2)**2 + Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLng/2)**2;
+    return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+  }
+  function formatKrAddr(item) {
+    const a = item.address || {};
+    const parts = [a.province || a.city || '', a.borough || a.county || '', a.quarter || a.suburb || '', a.road || '', a.house_number || ''].filter(Boolean);
+    const shortName = item.name || a.road || parts[parts.length-1] || '선택한 위치';
+    const full = parts.length ? parts.join(' ') : String(item.display_name || '').replace(', 대한민국', '');
+    return { name: shortName, full };
+  }
+
+  // State
   let customCampuses = load('jt_c_custom', []);
   const ALL_CAMPUS = { id: 'all', name: '우리 동네 선택', region: '전국', area: '2030 1인가구 주거 · 소통', lat: 36.3504, lng: 127.3845, rentRef: null, isAll: true };
   let currentCampusId = load('jt_campus_v2', 'all');
