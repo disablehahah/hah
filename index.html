@@ -996,163 +996,119 @@
   const IS_WEB = true;
 
   const DEFAULT_CAMPUSES = [
-    // 서울 핵심 1인가구 생활권 (16)
-    { id: 'gangnam', name: '강남 · 역삼 · 선릉', region: '서울', area: '서울 강남구', lat: 37.4979, lng: 127.0276, rentRef: { one: '78만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 강남구 (26.01~26.12)' } },
-    { id: 'seocho', name: '서초 · 교대 · 양재', region: '서울', area: '서울 서초구', lat: 37.4895, lng: 127.0156, rentRef: { one: '70만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 서초구 (26.01~26.12)' } },
-    { id: 'songpa', name: '잠실 · 방이 · 오륜', region: '서울', area: '서울 송파구', lat: 37.5145, lng: 127.1059, rentRef: { one: '64만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 송파구 (26.01~26.12)' } },
-    { id: 'gangseo', name: '화곡 · 마곡 · 발산', region: '서울', area: '서울 강서구', lat: 37.5509, lng: 126.8495, rentRef: { one: '62만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 강서구 (26.01~26.12)' } },
-    { id: 'hongik', name: '홍대 · 합정 · 상수', region: '서울', area: '서울 마포구', lat: 37.5515, lng: 126.9250, rentRef: { one: '65만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 마포구 (26.01~26.12)' } },
-    { id: 'dongguk', name: '충무로 · 을지로 · 명동', region: '서울', area: '서울 중구', lat: 37.5583, lng: 127.0002, rentRef: { one: '65만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 서울 중구 (26.01~26.12)' } },
-    { id: 'sookmyung', name: '용산 · 청파 · 효창', region: '서울', area: '서울 용산구', lat: 37.5459, lng: 126.9647, rentRef: { one: '60만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 용산구 (26.01~26.12)' } },
-    { id: 'skku', name: '혜화 · 종로 · 광화문', region: '서울', area: '서울 종로구', lat: 37.5872, lng: 126.9942, rentRef: { one: '58만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 종로구 (26.01~26.12)' } },
-    { id: 'yonsei', name: '신촌 · 연희 · 남가좌', region: '서울', area: '서울 서대문구', lat: 37.5658, lng: 126.9386, rentRef: { one: '57만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 서대문구 (26.01~26.12)' } },
-    { id: 'hanyang', name: '왕십리 · 행당 · 성수', region: '서울', area: '서울 성동구', lat: 37.5572, lng: 127.0453, rentRef: { one: '55만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성동구 (26.01~26.12)' } },
-    { id: 'konkuk', name: '화양 · 건대 · 군자', region: '서울', area: '서울 광진구', lat: 37.5408, lng: 127.0793, rentRef: { one: '55만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 광진구 (26.01~26.12)' } },
-    { id: 'khu', name: '회기 · 전농 · 이문', region: '서울', area: '서울 동대문구', lat: 37.5962, lng: 127.0525, rentRef: { one: '55만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 동대문구 (26.01~26.12)' } },
-    { id: 'hansung', name: '삼선 · 성신 · 안암', region: '서울', area: '서울 성북구', lat: 37.5825, lng: 127.0103, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성북구 (26.01~26.12)' } },
-    { id: 'ssu', name: '상도 · 사당 · 흑석', region: '서울', area: '서울 동작구', lat: 37.4963, lng: 126.9574, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 동작구 (26.01~26.12)' } },
-    { id: 'snu', name: '신림 · 봉천 · 관악', region: '서울', area: '서울 관악구', lat: 37.4783, lng: 126.9516, rentRef: { one: '48만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 관악구 (26.01~26.12)' } },
-    { id: 'kw', name: '공릉 · 월계 · 노원', region: '서울', area: '서울 노원구', lat: 37.6261, lng: 127.0725, rentRef: { one: '44만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 노원구 (26.01~26.12)' } },
-    // 경기·인천 핵심 1인가구 생활권 (10)
-    { id: 'inu', name: '송도 · 연수', region: '경기·인천', area: '인천 연수구', lat: 37.3752, lng: 126.6329, rentRef: { one: '65만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 인천 연수구 (26.01~26.12)' } },
-    { id: 'dankook', name: '죽전 · 수지', region: '경기·인천', area: '경기 용인 수지구', lat: 37.3219, lng: 127.1268, rentRef: { one: '52만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 용인 수지구 (26.01~26.12)' } },
-    { id: 'ajou', name: '영통 · 원천 · 광교', region: '경기·인천', area: '경기 수원 영통구', lat: 37.2820, lng: 127.0462, rentRef: { one: '47만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 수원 영통구 (26.01~26.12)' } },
-    { id: 'kangnam', name: '기흥 · 구갈', region: '경기·인천', area: '경기 용인 기흥구', lat: 37.2757, lng: 127.1325, rentRef: { one: '45만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 용인 기흥구 (26.01~26.12)' } },
-    { id: 'kau', name: '고양 · 덕양 · 화전', region: '경기·인천', area: '경기 고양 덕양구', lat: 37.6001, lng: 126.8655, rentRef: { one: '45만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 고양 덕양구 (26.01~26.12)' } },
-    { id: 'inha', name: '용현 · 주안 · 미추홀', region: '경기·인천', area: '인천 미추홀구', lat: 37.4500, lng: 126.6535, rentRef: { one: '43만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 미추홀구 (26.01~26.12)' } },
-    { id: 'tukorea', name: '정왕 · 시흥', region: '경기·인천', area: '경기 시흥시', lat: 37.3401, lng: 126.7335, rentRef: { one: '41만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 시흥시 (26.01~26.12)' } },
-    { id: 'gachon', name: '성남 수정 · 복정 · 태평', region: '경기·인천', area: '경기 성남 수정구', lat: 37.4508, lng: 127.1288, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성남 수정구 (26.01~26.12)' } },
-    { id: 'catholic', name: '부천 · 역곡 · 중동', region: '경기·인천', area: '경기 부천시', lat: 37.4864, lng: 126.8018, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부천시 (26.01~26.12)' } },
-    { id: 'hy-erica', name: '안산 상록 · 사동', region: '경기·인천', area: '경기 안산 상록구', lat: 37.2974, lng: 126.8355, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 안산 상록구 (26.01~26.12)' } },
-    // 부산·경남 (7)
-    { id: 'ulsan', name: '울산 남구 · 삼산 · 무거', region: '부산·경남', area: '울산 남구', lat: 35.5439, lng: 129.2564, rentRef: { one: '37만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 울산 남구 (26.01~26.12)' } },
-    { id: 'pknu', name: '대연 · 용호 · 문현', region: '부산·경남', area: '부산 남구', lat: 35.1342, lng: 129.1030, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산 남구 (26.01~26.12)' } },
-    { id: 'donga', name: '하단 · 당리 · 사하', region: '부산·경남', area: '부산 사하구', lat: 35.1145, lng: 128.9682, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산 사하구 (26.01~26.12)' } },
-    { id: 'deu', name: '서면 · 가야 · 전포', region: '부산·경남', area: '부산 부산진구', lat: 35.1578, lng: 129.0591, rentRef: { one: '33만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산진구 (26.01~26.12)' } },
-    { id: 'pnu', name: '장전 · 온천장 · 금정', region: '부산·경남', area: '부산 금정구', lat: 35.2335, lng: 129.0810, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산 금정구 (26.01~26.12)' } },
-    { id: 'cwnu', name: '창원 사림 · 봉림 · 상남', region: '부산·경남', area: '경남 창원 의창구', lat: 35.2458, lng: 128.6812, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 창원 의창구 (26.01~26.12)' } },
-    { id: 'inje', name: '김해 어방 · 삼방 · 내외', region: '부산·경남', area: '경남 김해시', lat: 35.2498, lng: 128.9024, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 김해시 (26.01~26.12)' } },
-    // 대구·경북 (4)
-    { id: 'kmu', name: '대구 달서 · 신당 · 성서', region: '대구·경북', area: '대구 달서구', lat: 35.8554, lng: 128.4875, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 대구 달서구 (26.01~26.12)' } },
-    { id: 'yu', name: '경산 조영 · 대동 · 하양', region: '대구·경북', area: '경북 경산시', lat: 35.8361, lng: 128.7544, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 경산시 (26.01~26.12)' } },
-    { id: 'knu', name: '대구 북구 · 산격 · 복현', region: '대구·경북', area: '대구 북구', lat: 35.8906, lng: 128.6121, rentRef: { one: '29만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 대구 북구 (26.01~26.12)' } },
-    { id: 'postech', name: '포항 남구 · 효자 · 이동', region: '대구·경북', area: '경북 포항 남구', lat: 36.0142, lng: 129.3257, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 포항 남구 (26.01~26.12)' } },
-    // 대전·충청 (4)
-    { id: 'sejong', name: '세종 조치원 · 도담', region: '대전·충청', area: '세종시', lat: 36.4800, lng: 127.2890, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 세종시 (26.01~26.12)' } },
-    { id: 'baekseok', name: '천안 안서 · 두정 · 신부', region: '대전·충청', area: '충남 천안 동남구', lat: 36.8398, lng: 127.1856, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 천안 동남구 (26.01~26.12)' } },
-    { id: 'cnu', name: '대전 유성 · 궁동 · 봉명', region: '대전·충청', area: '대전 유성구', lat: 36.3690, lng: 127.3447, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 대전 유성구 (26.01~26.12)' } },
-    { id: 'cbnu', name: '청주 서원 · 사창 · 복대', region: '대전·충청', area: '충북 청주 서원구', lat: 36.6285, lng: 127.4562, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 청주 서원구 (26.01~26.12)' } },
-    // 광주·전라·강원·제주 (4)
-    { id: 'jnu', name: '광주 북구 · 용봉 · 문흥', region: '광주·전라', area: '광주 북구', lat: 35.1764, lng: 126.9058, rentRef: { one: '32만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 광주 북구 (26.01~26.12)' } },
-    { id: 'jbnu', name: '전주 덕진 · 금암 · 신시가지', region: '광주·전라', area: '전북 전주 덕진구', lat: 35.8468, lng: 127.1293, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 전주 덕진구 (26.01~26.12)' } },
-    { id: 'kangwon', name: '춘천 효자 · 석사', region: '강원·제주', area: '강원 춘천시', lat: 37.8693, lng: 127.7445, rentRef: { one: '37만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 춘천시 (26.01~26.12)' } },
-    { id: 'jejunu', name: '제주 아라 · 연동 · 노형', region: '강원·제주', area: '제주 제주시', lat: 33.4890, lng: 126.4983, rentRef: { one: '43만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 제주시 (26.01~26.12)' } }
+    // 서울 25개 전 구 (25)
+    { id: 'gangnam', name: '강남구 (역삼 · 선릉 · 논현)', region: '서울', area: '서울 강남구', lat: 37.5172, lng: 127.0473, rentRef: { one: '78만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 강남구 (26.01~26.12)' } },
+    { id: 'seoul-gangdong', name: '강동구 (천호 · 길동 · 암사)', region: '서울', area: '서울 강동구', lat: 37.5301, lng: 127.1238, rentRef: { one: '58만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 강동구 (26.01~26.12)' } },
+    { id: 'seoul-gangbuk', name: '강북구 (수유 · 미아 · 번동)', region: '서울', area: '서울 강북구', lat: 37.6396, lng: 127.0257, rentRef: { one: '46만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 강북구 (26.01~26.12)' } },
+    { id: 'gangseo', name: '강서구 (화곡 · 마곡 · 발산)', region: '서울', area: '서울 강서구', lat: 37.5509, lng: 126.8495, rentRef: { one: '62만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 강서구 (26.01~26.12)' } },
+    { id: 'snu', name: '관악구 (신림 · 봉천 · 낙성대)', region: '서울', area: '서울 관악구', lat: 37.4783, lng: 126.9516, rentRef: { one: '48만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 관악구 (26.01~26.12)' } },
+    { id: 'konkuk', name: '광진구 (화양 · 건대 · 군자)', region: '서울', area: '서울 광진구', lat: 37.5385, lng: 127.0823, rentRef: { one: '55만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 광진구 (26.01~26.12)' } },
+    { id: 'seoul-guro', name: '구로구 (신도림 · 구디 · 개봉)', region: '서울', area: '서울 구로구', lat: 37.4954, lng: 126.8874, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 구로구 (26.01~26.12)' } },
+    { id: 'seoul-geumcheon', name: '금천구 (가디 · 독산 · 시흥)', region: '서울', area: '서울 금천구', lat: 37.4569, lng: 126.8955, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 금천구 (26.01~26.12)' } },
+    { id: 'kw', name: '노원구 (공릉 · 월계 · 노원)', region: '서울', area: '서울 노원구', lat: 37.6542, lng: 127.0568, rentRef: { one: '44만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 노원구 (26.01~26.12)' } },
+    { id: 'seoul-dobong', name: '도봉구 (쌍문 · 창동 · 방학)', region: '서울', area: '서울 도봉구', lat: 37.6688, lng: 127.0471, rentRef: { one: '43만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 도봉구 (26.01~26.12)' } },
+    { id: 'khu', name: '동대문구 (회기 · 전농 · 이문)', region: '서울', area: '서울 동대문구', lat: 37.5744, lng: 127.0400, rentRef: { one: '55만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 동대문구 (26.01~26.12)' } },
+    { id: 'ssu', name: '동작구 (상도 · 사당 · 흑석)', region: '서울', area: '서울 동작구', lat: 37.5124, lng: 126.9393, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 동작구 (26.01~26.12)' } },
+    { id: 'hongik', name: '마포구 (홍대 · 합정 · 상수)', region: '서울', area: '서울 마포구', lat: 37.5663, lng: 126.9016, rentRef: { one: '65만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 마포구 (26.01~26.12)' } },
+    { id: 'yonsei', name: '서대문구 (신촌 · 연희 · 남가좌)', region: '서울', area: '서울 서대문구', lat: 37.5791, lng: 126.9368, rentRef: { one: '57만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 서대문구 (26.01~26.12)' } },
+    { id: 'seocho', name: '서초구 (서초 · 교대 · 양재)', region: '서울', area: '서울 서초구', lat: 37.4837, lng: 127.0324, rentRef: { one: '70만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 서초구 (26.01~26.12)' } },
+    { id: 'hanyang', name: '성동구 (왕십리 · 행당 · 성수)', region: '서울', area: '서울 성동구', lat: 37.5634, lng: 127.0369, rentRef: { one: '55만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성동구 (26.01~26.12)' } },
+    { id: 'hansung', name: '성북구 (삼선 · 성신 · 안암)', region: '서울', area: '서울 성북구', lat: 37.5891, lng: 127.0182, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성북구 (26.01~26.12)' } },
+    { id: 'songpa', name: '송파구 (잠실 · 방이 · 문정)', region: '서울', area: '서울 송파구', lat: 37.5145, lng: 127.1059, rentRef: { one: '64만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 송파구 (26.01~26.12)' } },
+    { id: 'seoul-yangcheon', name: '양천구 (목동 · 신정 · 신월)', region: '서울', area: '서울 양천구', lat: 37.5170, lng: 126.8664, rentRef: { one: '52만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 양천구 (26.01~26.12)' } },
+    { id: 'seoul-yeongdeungpo', name: '영등포구 (당산 · 여의도 · 신길)', region: '서울', area: '서울 영등포구', lat: 37.5264, lng: 126.8962, rentRef: { one: '60만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 영등포구 (26.01~26.12)' } },
+    { id: 'sookmyung', name: '용산구 (청파 · 효창 · 이태원)', region: '서울', area: '서울 용산구', lat: 37.5326, lng: 126.9900, rentRef: { one: '60만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 용산구 (26.01~26.12)' } },
+    { id: 'seoul-eunpyeong', name: '은평구 (연신내 · 불광 · 응암)', region: '서울', area: '서울 은평구', lat: 37.6027, lng: 126.9291, rentRef: { one: '48만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 은평구 (26.01~26.12)' } },
+    { id: 'skku', name: '종로구 (혜화 · 종로 · 광화문)', region: '서울', area: '서울 종로구', lat: 37.5735, lng: 126.9790, rentRef: { one: '58만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 종로구 (26.01~26.12)' } },
+    { id: 'dongguk', name: '중구 (충무로 · 을지로 · 명동)', region: '서울', area: '서울 중구', lat: 37.5641, lng: 126.9979, rentRef: { one: '65만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 중구 (26.01~26.12)' } },
+    { id: 'seoul-jungnang', name: '중랑구 (상봉 · 면목 · 망우)', region: '서울', area: '서울 중랑구', lat: 37.6066, lng: 127.0927, rentRef: { one: '47만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 중랑구 (26.01~26.12)' } },
+
+    // 경기 (16)
+    { id: 'ajou', name: '수원 영통구 (광교 · 원천 · 영통)', region: '경기', area: '경기 수원 영통구', lat: 37.2596, lng: 127.0465, rentRef: { one: '47만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 수원 영통구 (26.01~26.12)' } },
+    { id: 'gg-suwon-jangan', name: '수원 장안구 (율전 · 천천 · 정자)', region: '경기', area: '경기 수원 장안구', lat: 37.3040, lng: 127.0103, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 수원 장안구 (26.01~26.12)' } },
+    { id: 'gg-suwon-paldal', name: '수원 팔달구 (인계 · 매산 · 우만)', region: '경기', area: '경기 수원 팔달구', lat: 37.2825, lng: 127.0200, rentRef: { one: '44만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 수원 팔달구 (26.01~26.12)' } },
+    { id: 'gachon', name: '성남 수정구 (복정 · 태평 · 위례)', region: '경기', area: '경기 성남 수정구', lat: 37.4508, lng: 127.1288, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성남 수정구 (26.01~26.12)' } },
+    { id: 'gg-seongnam-bundang', name: '성남 분당구 (정자 · 서현 · 판교)', region: '경기', area: '경기 성남 분당구', lat: 37.3827, lng: 127.1189, rentRef: { one: '62만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성남 분당구 (26.01~26.12)' } },
+    { id: 'dankook', name: '용인 수지구 (죽전 · 풍덕천)', region: '경기', area: '경기 용인 수지구', lat: 37.3220, lng: 127.0977, rentRef: { one: '52만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 용인 수지구 (26.01~26.12)' } },
+    { id: 'kangnam', name: '용인 기흥구 (구갈 · 영덕 · 신갈)', region: '경기', area: '경기 용인 기흥구', lat: 37.2804, lng: 127.1145, rentRef: { one: '45만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 용인 기흥구 (26.01~26.12)' } },
+    { id: 'kau', name: '고양시 (일산 · 화정 · 덕양)', region: '경기', area: '경기 고양시', lat: 37.6584, lng: 126.8320, rentRef: { one: '45만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 고양시 (26.01~26.12)' } },
+    { id: 'catholic', name: '부천시 (중동 · 역곡 · 부천역)', region: '경기', area: '경기 부천시', lat: 37.5034, lng: 126.7660, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부천시 (26.01~26.12)' } },
+    { id: 'hy-erica', name: '안산시 (상록 · 중앙 · 고잔)', region: '경기', area: '경기 안산시', lat: 37.3219, lng: 126.8309, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 안산시 (26.01~26.12)' } },
+    { id: 'gg-anyang', name: '안양시 (범계 · 평촌 · 안양역)', region: '경기', area: '경기 안양시', lat: 37.3943, lng: 126.9568, rentRef: { one: '46만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 안양시 (26.01~26.12)' } },
+    { id: 'tukorea', name: '시흥시 (정왕 · 배곧 · 은계)', region: '경기', area: '경기 시흥시', lat: 37.3801, lng: 126.8030, rentRef: { one: '41만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 시흥시 (26.01~26.12)' } },
+    { id: 'gg-hwaseong', name: '화성시 (동탄 · 병점 · 향남)', region: '경기', area: '경기 화성시', lat: 37.1995, lng: 126.8315, rentRef: { one: '46만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 화성시 (26.01~26.12)' } },
+    { id: 'gg-pyeongtaek', name: '평택시 (고덕 · 평택역 · 송탄)', region: '경기', area: '경기 평택시', lat: 36.9921, lng: 127.1129, rentRef: { one: '42만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 평택시 (26.01~26.12)' } },
+    { id: 'gg-namyangju', name: '남양주시 (다산 · 별내 · 평내)', region: '경기', area: '경기 남양주시', lat: 37.6360, lng: 127.2165, rentRef: { one: '43만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 남양주시 (26.01~26.12)' } },
+    { id: 'gg-uijeongbu', name: '의정부시 (의정부역 · 회룡 · 민락)', region: '경기', area: '경기 의정부시', lat: 37.7381, lng: 127.0337, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 의정부시 (26.01~26.12)' } },
+    { id: 'gg-hanam', name: '하남시 (미사 · 덕풍 · 감일)', region: '경기', area: '경기 하남시', lat: 37.5393, lng: 127.2149, rentRef: { one: '55만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 하남시 (26.01~26.12)' } },
+    { id: 'gg-gimpo', name: '김포시 (구래 · 장기 · 사우)', region: '경기', area: '경기 김포시', lat: 37.6152, lng: 126.7156, rentRef: { one: '43만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 김포시 (26.01~26.12)' } },
+
+    // 인천 (5)
+    { id: 'inu', name: '연수구 (송도 · 연수 · 선학)', region: '인천', area: '인천 연수구', lat: 37.4102, lng: 126.6783, rentRef: { one: '65만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 인천 연수구 (26.01~26.12)' } },
+    { id: 'inha', name: '미추홀구 (용현 · 주안 · 숭의)', region: '인천', area: '인천 미추홀구', lat: 37.4636, lng: 126.6502, rentRef: { one: '43만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 인천 미추홀구 (26.01~26.12)' } },
+    { id: 'ic-namdong', name: '남동구 (구월 · 간석 · 논현)', region: '인천', area: '인천 남동구', lat: 37.4472, lng: 126.7314, rentRef: { one: '42만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 인천 남동구 (26.01~26.12)' } },
+    { id: 'ic-bupyeong', name: '부평구 (부평역 · 산곡 · 삼산)', region: '인천', area: '인천 부평구', lat: 37.5070, lng: 126.7219, rentRef: { one: '42만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 인천 부평구 (26.01~26.12)' } },
+    { id: 'ic-seogu', name: '서구 (청라 · 검단 · 루원)', region: '인천', area: '인천 서구', lat: 37.5454, lng: 126.6760, rentRef: { one: '45만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 인천 서구 (26.01~26.12)' } },
+
+    // 경남 (창녕군 포함 전 주요 시·군 12곳!)
+    { id: 'gn-changnyeong', name: '창녕군 (창녕읍 · 남지 · 부곡)', region: '경남', area: '경남 창녕군', lat: 35.5446, lng: 128.4922, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 참고 · 경남 군부' } },
+    { id: 'cwnu', name: '창원 의창구 (사림 · 봉림 · 팔용)', region: '경남', area: '경남 창원 의창구', lat: 35.2542, lng: 128.6391, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 창원 의창구 (26.01~26.12)' } },
+    { id: 'gn-cw-seongsan', name: '창원 성산구 (상남 · 중앙 · 용호)', region: '경남', area: '경남 창원 성산구', lat: 35.2072, lng: 128.6860, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 창원 성산구 (26.01~26.12)' } },
+    { id: 'gn-cw-masan', name: '창원 마산합포구 (월영 · 합성 · 산호)', region: '경남', area: '경남 창원 마산합포구', lat: 35.1823, lng: 128.5540, rentRef: { one: '33만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 창원 마산 (26.01~26.12)' } },
+    { id: 'inje', name: '김해시 (어방 · 삼방 · 내외 · 장유)', region: '경남', area: '경남 김해시', lat: 35.2285, lng: 128.8894, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 김해시 (26.01~26.12)' } },
+    { id: 'gnu', name: '진주시 (가좌 · 평거 · 하대)', region: '경남', area: '경남 진주시', lat: 35.1799, lng: 128.1076, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 진주시 (26.01~26.12)' } },
+    { id: 'gn-miryang', name: '밀양시 (내이 · 삼문 · 가곡)', region: '경남', area: '경남 밀양시', lat: 35.5038, lng: 128.7468, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 참고 · 밀양시' } },
+    { id: 'gn-yangsan', name: '양산시 (물금 · 중부 · 덕계)', region: '경남', area: '경남 양산시', lat: 35.3350, lng: 129.0372, rentRef: { one: '33만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 양산시 (26.01~26.12)' } },
+    { id: 'gn-geoje', name: '거제시 (고현 · 옥포 · 아주)', region: '경남', area: '경남 거제시', lat: 34.8806, lng: 128.6211, rentRef: { one: '32만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 거제시 (26.01~26.12)' } },
+    { id: 'gn-tongyeong', name: '통영시 (무전 · 죽림 · 항남)', region: '경남', area: '경남 통영시', lat: 34.8544, lng: 128.4332, rentRef: { one: '31만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 참고 · 통영시' } },
+    { id: 'gn-sacheon', name: '사천시 (사천읍 · 삼천포)', region: '경남', area: '경남 사천시', lat: 35.0036, lng: 128.0642, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 참고 · 사천시' } },
+    { id: 'gn-haman', name: '함안군 (가야 · 칠원 · 군북)', region: '경남', area: '경남 함안군', lat: 35.2725, lng: 128.4063, rentRef: { one: '28만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 참고 · 경남 군부' } },
+
+    // 부산·울산 (7)
+    { id: 'deu', name: '부산 부산진구 (서면 · 가야 · 전포)', region: '부산·울산', area: '부산 부산진구', lat: 35.1631, lng: 129.0531, rentRef: { one: '33만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산진구 (26.01~26.12)' } },
+    { id: 'pknu', name: '부산 남구 (대연 · 용호 · 문현)', region: '부산·울산', area: '부산 남구', lat: 35.1365, lng: 129.0844, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산 남구 (26.01~26.12)' } },
+    { id: 'pnu', name: '부산 금정구 (장전 · 온천장 · 구서)', region: '부산·울산', area: '부산 금정구', lat: 35.2429, lng: 129.0921, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산 금정구 (26.01~26.12)' } },
+    { id: 'donga', name: '부산 사하구 (하단 · 당리 · 괴정)', region: '부산·울산', area: '부산 사하구', lat: 35.1044, lng: 128.9746, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산 사하구 (26.01~26.12)' } },
+    { id: 'bs-haeundae', name: '부산 해운대구 (센텀 · 좌동 · 우동)', region: '부산·울산', area: '부산 해운대구', lat: 35.1631, lng: 129.1636, rentRef: { one: '42만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 해운대구 (26.01~26.12)' } },
+    { id: 'bs-suyeong', name: '부산 수영구 (광안 · 수영 · 남천)', region: '부산·울산', area: '부산 수영구', lat: 35.1456, lng: 129.1132, rentRef: { one: '38만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 수영구 (26.01~26.12)' } },
+    { id: 'ulsan', name: '울산 남구 (삼산 · 무거 · 신정)', region: '부산·울산', area: '울산 남구', lat: 35.5439, lng: 129.3299, rentRef: { one: '37만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 울산 남구 (26.01~26.12)' } },
+
+    // 대구·경북 (7)
+    { id: 'kmu', name: '대구 달서구 (신당 · 성서 · 상인)', region: '대구·경북', area: '대구 달서구', lat: 35.8299, lng: 128.5327, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 대구 달서구 (26.01~26.12)' } },
+    { id: 'knu', name: '대구 북구 (산격 · 복현 · 칠곡)', region: '대구·경북', area: '대구 북구', lat: 35.8859, lng: 128.5829, rentRef: { one: '29만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 대구 북구 (26.01~26.12)' } },
+    { id: 'dg-suseong', name: '대구 수성구 (범어 · 만촌 · 황금)', region: '대구·경북', area: '대구 수성구', lat: 35.8581, lng: 128.6307, rentRef: { one: '36만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 대구 수성구 (26.01~26.12)' } },
+    { id: 'yu', name: '경산시 (조영 · 대동 · 하양)', region: '대구·경북', area: '경북 경산시', lat: 35.8251, lng: 128.7412, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 경산시 (26.01~26.12)' } },
+    { id: 'postech', name: '포항시 (효자 · 이동 · 양덕)', region: '대구·경북', area: '경북 포항시', lat: 36.0190, lng: 129.3435, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 포항시 (26.01~26.12)' } },
+    { id: 'gb-gumi', name: '구미시 (인동 · 옥계 · 송정)', region: '대구·경북', area: '경북 구미시', lat: 36.1195, lng: 128.3446, rentRef: { one: '28만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 구미시 (26.01~26.12)' } },
+    { id: 'gb-gyeongju', name: '경주시 (황성 · 성건 · 동천)', region: '대구·경북', area: '경북 경주시', lat: 35.8562, lng: 129.2247, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 참고 · 경주시' } },
+
+    // 대전·세종·충청 (8)
+    { id: 'cnu', name: '대전 유성구 (궁동 · 봉명 · 노은)', region: '대전·세종·충청', area: '대전 유성구', lat: 36.3622, lng: 127.3563, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 대전 유성구 (26.01~26.12)' } },
+    { id: 'dj-seo', name: '대전 서구 (둔산 · 탄방 · 괴정)', region: '대전·세종·충청', area: '대전 서구', lat: 36.3554, lng: 127.3838, rentRef: { one: '36만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 대전 서구 (26.01~26.12)' } },
+    { id: 'sejong', name: '세종시 (조치원 · 도담 · 나성)', region: '대전·세종·충청', area: '세종시', lat: 36.4800, lng: 127.2890, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 세종시 (26.01~26.12)' } },
+    { id: 'cbnu', name: '청주 서원구 (사창 · 분평 · 모충)', region: '대전·세종·충청', area: '충북 청주 서원구', lat: 36.6285, lng: 127.4562, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 청주 서원구 (26.01~26.12)' } },
+    { id: 'cb-heungdeok', name: '청주 흥덕구 (복대 · 가경 · 오송)', region: '대전·세종·충청', area: '충북 청주 흥덕구', lat: 36.6424, lng: 127.4282, rentRef: { one: '34만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 청주 흥덕구 (26.01~26.12)' } },
+    { id: 'baekseok', name: '천안시 (두정 · 신부 · 불당)', region: '대전·세종·충청', area: '충남 천안시', lat: 36.8151, lng: 127.1139, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 천안시 (26.01~26.12)' } },
+    { id: 'cn-asan', name: '아산시 (탕정 · 배방 · 온양)', region: '대전·세종·충청', area: '충남 아산시', lat: 36.7898, lng: 127.0019, rentRef: { one: '38만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 아산시 (26.01~26.12)' } },
+    { id: 'cb-chungju', name: '충주시 (연수 · 호암 · 칠금)', region: '대전·세종·충청', area: '충북 충주시', lat: 36.9910, lng: 127.9259, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 참고 · 충주시' } },
+
+    // 광주·전라 (6)
+    { id: 'jnu', name: '광주 북구 (용봉 · 문흥 · 운암)', region: '광주·전라', area: '광주 북구', lat: 35.1742, lng: 126.9120, rentRef: { one: '32만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 광주 북구 (26.01~26.12)' } },
+    { id: 'gj-seo', name: '광주 서구 (상무 · 치평 · 화정)', region: '광주·전라', area: '광주 서구', lat: 35.1520, lng: 126.8895, rentRef: { one: '36만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 광주 서구 (26.01~26.12)' } },
+    { id: 'jbnu', name: '전주시 (덕진 · 금암 · 신시가지)', region: '광주·전라', area: '전북 전주시', lat: 35.8242, lng: 127.1480, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 전주시 (26.01~26.12)' } },
+    { id: 'jb-iksan', name: '익산시 (신동 · 영등 · 모현)', region: '광주·전라', area: '전북 익산시', lat: 35.9483, lng: 126.9578, rentRef: { one: '28만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 참고 · 익산시' } },
+    { id: 'jn-suncheon', name: '순천시 (조례 · 연향 · 왕지)', region: '광주·전라', area: '전남 순천시', lat: 34.9506, lng: 127.4872, rentRef: { one: '31만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 참고 · 순천시' } },
+    { id: 'jn-yeosu', name: '여수시 (학동 · 웅천 · 여서)', region: '광주·전라', area: '전남 여수시', lat: 34.7604, lng: 127.6622, rentRef: { one: '33만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 참고 · 여수시' } },
+
+    // 강원·제주 (5)
+    { id: 'kangwon', name: '춘천시 (효자 · 석사 · 퇴계)', region: '강원·제주', area: '강원 춘천시', lat: 37.8813, lng: 127.7298, rentRef: { one: '37만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 춘천시 (26.01~26.12)' } },
+    { id: 'gw-wonju', name: '원주시 (단계 · 무실 · 반곡)', region: '강원·제주', area: '강원 원주시', lat: 37.3422, lng: 127.9202, rentRef: { one: '36만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 참고 · 원주시' } },
+    { id: 'gw-gangneung', name: '강릉시 (교동 · 유천 · 포남)', region: '강원·제주', area: '강원 강릉시', lat: 37.7519, lng: 128.8761, rentRef: { one: '38만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 참고 · 강릉시' } },
+    { id: 'jejunu', name: '제주시 (아라 · 연동 · 노형)', region: '강원·제주', area: '제주 제주시', lat: 33.4996, lng: 126.5312, rentRef: { one: '43만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 제주시 (26.01~26.12)' } },
+    { id: 'jj-seogwipo', name: '서귀포시 (동홍 · 서홍 · 강정)', region: '강원·제주', area: '제주 서귀포시', lat: 33.2541, lng: 126.5601, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 참고 · 서귀포시' } }
   ];
 
-  const REGIONS = ['전체', '서울', '경기·인천', '부산·경남', '대구·경북', '대전·충청', '광주·전라', '강원·제주'];
-  const COMM_CATS = ['전체', '인기', '자유', '관리비', '집주인', '나눔', '질문'];
-  const LIVE_CATS = ['전체', '단수·정전', '소음', '벌레·위생', '주차·택배', '치안', '기타'];
-
-  const CHECK_ITEMS = [
-    { id: 'c1', tag: '권리', label: '등기부등본 근저당 및 전입신고 가능 여부' },
-    { id: 'c2', tag: '권리', label: '확정일자 부여 및 보증보험 가입 조건' },
-    { id: 'c3', tag: '설비', label: '세면대·샤워기 수압 및 변기 배수 확인' },
-    { id: 'c4', tag: '설비', label: '벽지·화장실 실리콘 곰팡이 및 결로 흔적' },
-    { id: 'c5', tag: '위생', label: '싱크대 하부·베란다 해충 흔적 확인' },
-    { id: 'c6', tag: '환경', label: '채광 방향 및 방충망·창호 방음 상태' },
-    { id: 'c7', tag: '설비', label: '보일러 연식 및 에어컨 내부 냄새 확인' },
-    { id: 'c8', tag: '환경', label: '통신 신호 감도 및 콘센트 위치 확인' },
-    { id: 'c9', tag: '계약', label: '관리비 포함 항목(수도·인터넷·가스) 명시' },
-    { id: 'c10', tag: '증빙', label: '입주 전 벽면·바닥·옵션 하자 사진 보관' },
-    { id: 'c11', tag: '주차', label: '주차장 형태(지상·필로티·기계식) 및 대수 확인' },
-    { id: 'c12', tag: '주차', label: '월 주차비·이중주차 여부·방문 주차 가능 확인' },
-    { id: 'c13', tag: '보안', label: '공동현관 자동문·외부 CCTV·도어락 상태' },
-    { id: 'c14', tag: '생활', label: '분리수거장·음식물 쓰레기장 위치 및 청결도' },
-    { id: 'c15', tag: '생활', label: '무인택배함·문 앞 택배 보관 안전 여부' },
-    { id: 'c16', tag: '환경', label: '주변 소음(큰 도로·유흥가·공사장) 및 야간 골목 조도' }
-  ];
-
-  const ICON_CHEVRON_R = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>';
-  const ICON_CLOSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-  const ICON_CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-
-  function load(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } }
-  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
-  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
-  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-  function timeAgo(ts) {
-    const m = Math.floor((Date.now() - ts) / 60000);
-    if (m < 1) return '방금 전';
-    if (m < 60) return `${m}분 전`;
-    const h = Math.floor(m / 60);
-    if (h < 24) return `${h}시간 전`;
-    return `${Math.floor(h / 24)}일 전`;
-  }
-  function detectPII(text) {
-    const t = String(text || '');
-    if (/\b01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}\b/.test(t)) return '휴대폰 번호는 입력할 수 없습니다.';
-    if (/\b0(2|[3-6][1-5])[-\s.]?\d{3,4}[-\s.]?\d{4}\b/.test(t)) return '전화번호는 입력할 수 없습니다.';
-    if (/\b\d{6}[-\s]?[1-4]\d{6}\b/.test(t)) return '주민등록번호 형식은 차단됩니다.';
-    if (/\b(?:\d{4}[-\s]?){3}\d{4}\b/.test(t)) return '카드번호 형식은 차단됩니다.';
-    if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(t)) return '이메일 주소는 입력할 수 없습니다.';
-    if (/\b\d{2,4}\s*호\b/.test(t)) return '특정 호수(예: 302호)는 입력할 수 없습니다.';
-    if (/\b\d{2,6}-\d{2,6}-\d{4,6}\b/.test(t)) return '계좌번호 형식은 차단됩니다.';
-    if (/(open\.kakao\.com|t\.me\/|discord\.gg\/|bit\.ly\/|https?:\/\/)/i.test(t)) return '외부 링크 및 오픈채팅 주소는 입력할 수 없습니다.';
-    return '';
-  }
-  const rateLimits = {};
-  function checkCooldown(key, ms = 4000) {
-    const now = Date.now();
-    if (rateLimits[key] && now - rateLimits[key] < ms) return '잠시 후 다시 시도해 주세요.';
-    rateLimits[key] = now;
-    return '';
-  }
-  function isValidKoreaCoord(lat, lng) {
-    return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 32.5 && lat <= 39.2 && lng >= 124.0 && lng <= 132.5;
-  }
-  function verifyGpsIntegrity(pos, maxAccM = 250) {
-    const c = pos && pos.coords;
-    if (!c) return { ok: false, reason: '위치 정보를 읽을 수 없습니다.' };
-    const { latitude: lat, longitude: lng, accuracy: acc } = c;
-    if (!isValidKoreaCoord(lat, lng)) return { ok: false, reason: '국내 정상 좌표 범위를 벗어난 위치입니다.' };
-    if (!Number.isFinite(acc) || acc <= 1) return { ok: false, reason: '비정상적인 정확도(조작 의심)가 감지되어 차단되었습니다.' };
-    if (acc > maxAccM) return { ok: false, reason: 'GPS 오차가 너무 큽니다. 실외에서 다시 시도해 주세요.' };
-    const prev = load('jt_last_gps', null);
-    const now = Date.now();
-    if (prev && Number.isFinite(prev.lat) && Number.isFinite(prev.lng) && prev.ts) {
-      const dtHours = (now - prev.ts) / 3600000;
-      const distKm = haversineKm(prev.lat, prev.lng, lat, lng);
-      if (dtHours > 0 && dtHours < 1 && distKm > 5 && (distKm / dtHours) > 300) {
-        return { ok: false, reason: '비정상적인 위치 급변(가상 위치 앱 의심)이 감지되었습니다.' };
-      }
-    }
-    save('jt_last_gps', { lat, lng, ts: now });
-    return { ok: true, lat, lng, acc: Math.round(acc) };
-  }
-  function createPinIcon(accent = false) {
-    const fill = accent ? '#1d4ed8' : '#0f0f10';
-    return L.divIcon({
-      className: 'jt-pin-wrap',
-      html: `<svg width="26" height="34" viewBox="0 0 28 36" fill="none" style="display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.24));"><path d="M14 0C6.27 0 0 6.27 0 14c0 10.1 14 22 14 22s14-11.9 14-22C28 6.27 21.73 0 14 0z" fill="${fill}"/><circle cx="14" cy="14" r="5" fill="#fff"/></svg>`,
-      iconSize: [26, 34],
-      iconAnchor: [13, 34],
-      popupAnchor: [0, -34]
-    });
-  }
-  function haversineKm(a, b, c, d) {
-    const R = 6371, dLat = (c-a)*Math.PI/180, dLng = (d-b)*Math.PI/180;
-    const x = Math.sin(dLat/2)**2 + Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLng/2)**2;
-    return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
-  }
-  function formatKrAddr(item) {
-    const a = item.address || {};
-    const parts = [a.province || a.city || '', a.borough || a.county || '', a.quarter || a.suburb || '', a.road || '', a.house_number || ''].filter(Boolean);
-    const shortName = item.name || a.road || parts[parts.length-1] || '선택한 위치';
-    const full = parts.length ? parts.join(' ') : String(item.display_name || '').replace(', 대한민국', '');
-    return { name: shortName, full };
-  }
-
-  // State
+  const REGIONS = ['전체', '서울', '경기', '인천', '경남', '부산·울산', '대구·경북', '대전·세종·충청', '광주·전라', '강원·제주'];
   let customCampuses = load('jt_c_custom', []);
   const ALL_CAMPUS = { id: 'all', name: '우리 동네 선택', region: '전국', area: '2030 1인가구 주거 · 소통', lat: 36.3504, lng: 127.3845, rentRef: null, isAll: true };
   let currentCampusId = load('jt_campus_v2', 'all');
@@ -2336,11 +2292,50 @@
       try {
         const pos = await getFreshPosition();
         const { latitude: lat, longitude: lng } = pos.coords;
-        let best = null, bestD = Infinity;
-        allCampuses().forEach(u => {
-          const d = Math.hypot((u.lat - lat) * 111, (u.lng - lng) * 88);
-          if (d < bestD) { bestD = d; best = u; }
-        });
+        st.textContent = '정확한 행정구역 확인 중...';
+        const rg = await reverseGeocodeKr(lat, lng).catch(() => null);
+        const fullAddr = (rg && (rg.full || rg.name)) || '';
+        const sidoToReg = s => {
+          if (!s) return null;
+          if (/서울/.test(s)) return '서울';
+          if (/경기/.test(s)) return '경기';
+          if (/인천/.test(s)) return '인천';
+          if (/경상남도|경남/.test(s)) return '경남';
+          if (/부산|울산/.test(s)) return '부산·울산';
+          if (/대구|경상북도|경북/.test(s)) return '대구·경북';
+          if (/대전|세종|충청|충북|충남/.test(s)) return '대전·세종·충청';
+          if (/광주|전라|전북|전남/.test(s)) return '광주·전라';
+          if (/강원|제주/.test(s)) return '강원·제주';
+          return null;
+        };
+        const tokens = fullAddr.split(/\s+/);
+        const matchedReg = sidoToReg(tokens[0] || '');
+        const sigungu = tokens[1] || '';
+        const eupmyeon = tokens[2] || '';
+        let best = sigungu ? allCampuses().find(u => u.area.includes(sigungu) || u.name.includes(sigungu)) : null;
+        if (!best && sigungu) {
+          const customId = 'gps-' + (matchedReg || 'local') + '-' + sigungu;
+          best = customCampuses.find(u => u.id === customId);
+          if (!best) {
+            best = {
+              id: customId,
+              name: eupmyeon ? `${sigungu} · ${eupmyeon}` : sigungu,
+              region: matchedReg || '경남',
+              area: [tokens[0], sigungu].filter(Boolean).join(' '),
+              lat, lng,
+              rentRef: null
+            };
+            customCampuses.push(best);
+            save('jt_c_custom', customCampuses);
+          }
+        }
+        if (!best) {
+          let bestD = Infinity;
+          allCampuses().forEach(u => {
+            const d = Math.hypot((u.lat - lat) * 111, (u.lng - lng) * 88);
+            if (d < bestD) { bestD = d; best = u; }
+          });
+        }
         if (!best) throw new Error('no_region');
         verifiedRegion = best.region;
         save('jt_verified_region', verifiedRegion);
