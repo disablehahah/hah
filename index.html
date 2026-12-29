@@ -10,7 +10,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="manifest" href="manifest.json" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://dapi.kakao.com https://*.daumcdn.net https://*.kakaocdn.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://*.kakaocdn.net; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com https://*.daumcdn.net https://*.kakaocdn.net; connect-src 'self' https://nominatim.openstreetmap.org https://dapi.kakao.com https://*.kakao.com https://*.kakaocdn.net https://*.daumcdn.net; frame-ancestors 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://dapi.kakao.com https://*.daumcdn.net https://*.kakaocdn.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://*.kakaocdn.net; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com https://*.daumcdn.net https://*.kakaocdn.net; connect-src 'self' https://nominatim.openstreetmap.org https://dapi.kakao.com https://*.kakao.com https://*.kakaocdn.net https://*.daumcdn.net https://herxppjfthlixhfqybfy.supabase.co; frame-ancestors 'none'; base-uri 'self';" />
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preconnect" href="https://nominatim.openstreetmap.org" crossorigin>
   <link rel="preconnect" href="https://a.tile.openstreetmap.org" crossorigin>
@@ -1370,8 +1370,10 @@
         buildings.unshift({ ...bldg, createdAt: Date.now() });
         save('jt_addr_bldgs', buildings);
       }
-      reviews.unshift({ id: uid(), bldgId: bldg.id, campusId: bldg.campusId || currentCampusId, type, rent, sound, bug, fee, safe, avg: (sound+bug+fee+safe)/4, pros, cons, verified: !!verified[currentCampusId], ts: Date.now() });
+      const newRev = { id: uid(), bldgId: bldg.id, campusId: bldg.campusId || currentCampusId, type, rent, sound, bug, fee, safe, avg: (sound+bug+fee+safe)/4, pros, cons, verified: !!verified[currentCampusId], ts: Date.now() };
+      reviews.unshift(newRev);
       save('jt_addr_reviews', reviews);
+      sbPushReview(newRev, bldg);
       closeModal();
       switchTab('reviews');
       toast('후기가 등록되었습니다.');
@@ -1680,6 +1682,7 @@
         document.getElementById('delCancel').onclick = closeModal;
         document.getElementById('delOk').onclick = () => {
           posts = posts.filter(x => x.id !== pid);
+          sbDeletePost(pid);
           delete comments[pid]; delete likes[pid]; delete myPostIds[pid];
           save('jt_c_posts', posts); save('jt_c_comments', comments); save('jt_c_likes', likes); save('jt_c_myposts', myPostIds);
           closeModal(); renderPosts(); toast('글이 삭제되었습니다.');
@@ -1780,7 +1783,9 @@
       const cd = checkCooldown('post', 4000); if (cd) return toast(cd);
       const pii = detectPII(`${title} ${body}`); if (pii) return toast(pii);
       const newId = uid();
-      posts.unshift({ id: newId, campusId: currentCampusId, cat: selCat, title, body, photo: attachedPhoto || '', likes: 0, verified: !!verified[currentCampusId], ts: Date.now() });
+      const newPost = { id: newId, campusId: currentCampusId, cat: selCat, title, body, photo: attachedPhoto || '', likes: 0, verified: !!verified[currentCampusId], ts: Date.now() };
+      posts.unshift(newPost);
+      sbPushPost(newPost);
       myPostIds[newId] = true;
       save('jt_c_posts', posts); save('jt_c_myposts', myPostIds);
       closeModal(); switchTab('community'); toast('글이 등록되었습니다.');
@@ -1817,7 +1822,9 @@
       if (!menu || !price) return toast('품목과 금액을 입력해 주세요.');
       const cd = checkCooldown('party', 4000); if (cd) return toast(cd);
       const pii = detectPII(`${menu} ${spot}`); if (pii) return toast(pii);
-      parties.unshift({ id: uid(), campusId: currentCampusId, menu, price, max, spot, joined: 1, ts: Date.now() });
+      const newPt = { id: uid(), campusId: currentCampusId, menu, price, max, spot, joined: 1, ts: Date.now() };
+      parties.unshift(newPt);
+      sbPushParty(newPt);
       save('jt_c_parties', parties); closeModal(); renderParties(); toast('모집이 등록되었습니다.');
     };
   }
@@ -1952,8 +1959,88 @@
   };
   document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
+  // ---- Supabase Live Cloud Sync (jt_posts, jt_reviews, jt_parties) ----
+  const SB_URL = 'https://herxppjfthlixhfqybfy.supabase.co';
+  const SB_KEY = 'sb_publishable_3_1lnRLhZXrcaQLYgnZFdg_9fFikOBV';
+  async function sbReq(path, opts = {}) {
+    if (!IS_WEB) return null;
+    try {
+      const res = await fetch(`${SB_URL}/rest/v1/${path}`, {
+        ...opts,
+        headers: {
+          'apikey': SB_KEY,
+          'Authorization': `Bearer ${SB_KEY}`,
+          'Content-Type': 'application/json',
+          ...(opts.headers || {})
+        }
+      });
+      if (!res.ok) return null;
+      const txt = await res.text();
+      return txt ? JSON.parse(txt) : true;
+    } catch { return null; }
+  }
+  function sbPushPost(p) {
+    sbReq('jt_posts', { method: 'POST', body: JSON.stringify({ id: p.id, campus_id: p.campusId, cat: p.cat, title: p.title, body: p.body, photo: p.photo || '', likes: p.likes || 0, verified: !!p.verified, ts: p.ts }) });
+  }
+  function sbDeletePost(pid) {
+    sbReq(`jt_posts?id=eq.${encodeURIComponent(pid)}`, { method: 'DELETE' });
+  }
+  function sbPushReview(r, bldg) {
+    sbReq('jt_reviews', { method: 'POST', body: JSON.stringify({ id: r.id, bldg_id: r.bldgId, bldg_name: (bldg && bldg.name) || '', bldg_addr: (bldg && bldg.address) || '', lat: bldg ? Number(bldg.lat) : null, lng: bldg ? Number(bldg.lng) : null, campus_id: r.campusId, type: r.type, rent: r.rent || '', sound: r.sound, bug: r.bug, fee: r.fee, safe: r.safe, pros: r.pros, cons: r.cons, verified: !!r.verified, ts: r.ts }) });
+  }
+  function sbPushParty(pt) {
+    sbReq('jt_parties', { method: 'POST', body: JSON.stringify({ id: pt.id, campus_id: pt.campusId, menu: pt.menu, price: Number(pt.price)||0, max_people: Number(pt.max)||2, joined: Number(pt.joined)||1, note: pt.spot || '', ts: pt.ts }) });
+  }
+  async function syncFromSupabase() {
+    if (!IS_WEB) return;
+    const [sp, sr, spt] = await Promise.all([
+      sbReq('jt_posts?select=*&order=ts.desc&limit=100'),
+      sbReq('jt_reviews?select=*&order=ts.desc&limit=100'),
+      sbReq('jt_parties?select=*&order=ts.desc&limit=50')
+    ]);
+    let changed = false;
+    if (Array.isArray(sp)) {
+      const ids = new Set(posts.map(x => x.id));
+      for (const r of sp) {
+        if (!ids.has(r.id)) {
+          posts.push({ id: r.id, campusId: r.campus_id, cat: r.cat, title: r.title, body: r.body, photo: r.photo || '', likes: r.likes || 0, verified: !!r.verified, ts: Number(r.ts) || Date.now() });
+          changed = true;
+        }
+      }
+      if (changed) { posts.sort((a,b) => b.ts - a.ts); save('jt_c_posts', posts); }
+    }
+    if (Array.isArray(sr)) {
+      const rids = new Set(reviews.map(x => x.id));
+      const bids = new Set(buildings.map(x => x.id));
+      for (const r of sr) {
+        if (r.bldg_id && !bids.has(r.bldg_id) && r.bldg_name) {
+          buildings.push({ id: r.bldg_id, name: r.bldg_name, address: r.bldg_addr || '', lat: r.lat, lng: r.lng, campusId: r.campus_id });
+          bids.add(r.bldg_id);
+          changed = true;
+        }
+        if (!rids.has(r.id)) {
+          reviews.push({ id: r.id, bldgId: r.bldg_id, campusId: r.campus_id, type: r.type, rent: r.rent || '', sound: r.sound, bug: r.bug, fee: r.fee, safe: r.safe, avg: ((r.sound||3)+(r.bug||3)+(r.fee||3)+(r.safe||3))/4, pros: r.pros, cons: r.cons, verified: !!r.verified, ts: Number(r.ts) || Date.now() });
+          changed = true;
+        }
+      }
+      if (changed) { save('jt_addr_bldgs', buildings); save('jt_addr_reviews', reviews); }
+    }
+    if (Array.isArray(spt)) {
+      const pids = new Set(parties.map(x => x.id));
+      for (const pt of spt) {
+        if (!pids.has(pt.id)) {
+          parties.push({ id: pt.id, campusId: pt.campus_id, menu: pt.menu, price: pt.price, max: pt.max_people, spot: pt.note || '', joined: pt.joined || 1, ts: Number(pt.ts) || Date.now() });
+          changed = true;
+        }
+      }
+      if (changed) save('jt_c_parties', parties);
+    }
+    if (changed) renderAll();
+  }
+
   applyTheme();
   renderAll();
+  syncFromSupabase();
   setTimeout(() => {
     const sp = document.getElementById('jtSplash');
     if (sp) sp.classList.add('done');
