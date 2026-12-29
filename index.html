@@ -646,6 +646,22 @@
       border: 1px dashed var(--line-strong); background: transparent;
       font-size: 12.5px; color: var(--muted); font-weight: 500; white-space: nowrap;
     }
+    .jt-rchip-cmp {
+      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+      min-height: 34px; padding: 0 12px; border-radius: 999px;
+      border: 1px solid var(--accent); background: rgba(29,78,216,0.06);
+      font-size: 12.5px; color: var(--accent); font-weight: 600; white-space: nowrap;
+    }
+    .cmp-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .cmp-table th {
+      font-size: 11.5px; font-weight: 600; color: var(--muted);
+      text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line);
+    }
+    .cmp-table td {
+      font-size: 13px; color: var(--ink); padding: 10px 6px;
+      border-bottom: 1px solid var(--line); vertical-align: middle;
+    }
+    .cmp-price { font-weight: 700; color: var(--accent); font-size: 14px; white-space: nowrap; }
     .jt-bento {
       display: grid; grid-template-columns: 1.15fr 1fr; gap: 9px;
       padding: 12px 16px 6px;
@@ -739,13 +755,14 @@
         <span class="campus-name" id="campusName">학교 선택</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:var(--ink-3);"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
-      <div class="campus-area" id="campusArea">경남 창원 · 의창구 사림동</div>
+      <div class="campus-area" id="campusArea">눌러서 우리 학교·동네 선택</div>
     </div>
     <button type="button" class="icon-btn" id="themeBtn" aria-label="화면 테마 전환">
       <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
     </button>
   </header>
 
+  <div id="globalRecentBar"></div>
   <!-- Tab 1: 커뮤니티 -->
   <main id="tab-community">
     <div id="homeHeroArea"></div>
@@ -763,7 +780,7 @@
     </div>
     <div class="chip-row" id="commPills" style="padding-top:4px;"></div>
 
-    <section class="section" style="padding-top:10px;padding-bottom:12px;">
+    <section class="section hidden" id="partySection" style="padding-top:10px;padding-bottom:12px;">
       <div class="sec-head" style="margin-bottom:6px;">
         <div>
           <div class="sec-title">공동 배달 · 생수 나눔</div>
@@ -803,7 +820,7 @@
       <div class="search-row">
         <div class="search-wrap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" class="input search-input" id="addrInput" placeholder="예: 창원 사림로, 신림로, 장전동" />
+          <input type="search" class="input search-input" id="addrInput" placeholder="예: 대학로, 신림로, 장전동" />
         </div>
         <button type="button" class="btn-primary" id="addrSearchBtn" style="flex-shrink:0;min-height:42px;padding:0 16px;">검색</button>
       </div>
@@ -1260,25 +1277,8 @@
           ].filter(Boolean).join(' · ')
         : '';
       const srcLine = c.rentRef ? (c.rentRef.src || '국토교통부 실거래가') : '';
-      let recentIds = load('jt_recent_campuses', []);
-      if (!Array.isArray(recentIds)) recentIds = [];
-      if (!c.isAll && !recentIds.includes(c.id)) {
-        recentIds = [c.id, ...recentIds].slice(0, 6);
-        save('jt_recent_campuses', recentIds);
-      }
-      const recentList = recentIds.map(id => allCampuses().find(u => u.id === id)).filter(Boolean);
-      const shortUni = n => n.replace(/여자대학교$/, '여대').replace(/과학기술대학교$/, '과기대').replace(/대학교$/, '대').replace(/^국립/, '');
-      const recentHtml = `
-        <div class="jt-recent-strip" aria-label="최근 본 대학 시세 비교">
-          ${recentList.map(u => `<div class="jt-rchip ${u.id === currentCampusId ? 'active' : ''}" data-rswitch="${esc(u.id)}">
-            <span>${esc(shortUni(u.name))}</span>
-            ${u.rentRef ? `<span class="jt-rchip-price">${esc(u.rentRef.one)}</span>` : ''}
-            <button type="button" class="jt-rchip-del" data-rdel="${esc(u.id)}" aria-label="${esc(u.name)} 제거">×</button>
-          </div>`).join('')}
-          <button type="button" class="jt-rchip-add" id="jtRecentAdd">+ 대학 비교</button>
-        </div>`;
 
-      heroEl.innerHTML = `${recentHtml}
+      heroEl.innerHTML = `
         <div class="jt-bento">
           <button type="button" class="jt-tile jt-tile-main" id="jtTileRent">
             <div>
@@ -1338,27 +1338,6 @@
           </div>
         </div>`;
 
-      heroEl.querySelectorAll('[data-rswitch]').forEach(chip => {
-        chip.onclick = e => {
-          if (e.target.closest('[data-rdel]')) return;
-          const uid = chip.dataset.rswitch;
-          currentCampusId = uid; save('jt_campus_v2', uid);
-          const rec = load('jt_recent_campuses', []).filter(x => x !== uid);
-          save('jt_recent_campuses', [uid, ...rec].slice(0, 6));
-          renderAll(); if (mapOpen) renderMainMap();
-        };
-      });
-      heroEl.querySelectorAll('[data-rdel]').forEach(btn => {
-        btn.onclick = e => {
-          e.stopPropagation();
-          const rid = btn.dataset.rdel;
-          const rec = load('jt_recent_campuses', []).filter(x => x !== rid);
-          save('jt_recent_campuses', rec);
-          renderHomeOverview();
-        };
-      });
-      const rAdd = document.getElementById('jtRecentAdd');
-      if (rAdd) rAdd.onclick = openCampusModal;
       document.getElementById('jtTileRent').onclick = () => curCampus().isAll ? openCampusModal() : switchTab('reviews');
       document.getElementById('jtTileMap').onclick = () => { switchTab('reviews'); setTimeout(() => openPinPickerModal(''), 80); };
       document.getElementById('jtTileCheck').onclick = () => switchTab('my');
@@ -1399,8 +1378,101 @@
     }
   }
 
+  function renderRecentBar() {
+    const bar = document.getElementById('globalRecentBar');
+    if (!bar) return;
+    if (currentTab !== 'community' && currentTab !== 'reviews') {
+      bar.innerHTML = '';
+      return;
+    }
+    let recentIds = load('jt_recent_campuses', []);
+    if (!Array.isArray(recentIds)) recentIds = [];
+    const validIds = recentIds.filter(id => allCampuses().some(u => u.id === id));
+    if (validIds.length !== recentIds.length) save('jt_recent_campuses', validIds);
+    const recentList = validIds.map(id => allCampuses().find(u => u.id === id)).filter(Boolean);
+    const shortUni = n => n.replace(/여자대학교$/, '여대').replace(/과학기술대학교$/, '과기대').replace(/대학교$/, '대').replace(/^국립/, '');
+
+    bar.innerHTML = `
+      <div class="jt-recent-strip" aria-label="최근 본 대학 시세 비교">
+        ${recentList.map(u => `<div class="jt-rchip ${u.id === currentCampusId ? 'active' : ''}" data-rswitch="${esc(u.id)}">
+          <span>${esc(shortUni(u.name))}</span>
+          ${u.rentRef ? `<span class="jt-rchip-price">${esc(u.rentRef.one)}</span>` : ''}
+          <button type="button" class="jt-rchip-del" data-rdel="${esc(u.id)}" aria-label="${esc(u.name)} 제거">×</button>
+        </div>`).join('')}
+        ${recentList.length >= 2 ? `<button type="button" class="jt-rchip-cmp" id="jtOpenCompareBtn">비교표</button>` : ''}
+        <button type="button" class="jt-rchip-add" id="jtRecentAdd">+ 대학 비교</button>
+      </div>`;
+
+    bar.querySelectorAll('[data-rswitch]').forEach(chip => {
+      chip.onclick = e => {
+        if (e.target.closest('[data-rdel]')) return;
+        const uid = chip.dataset.rswitch;
+        currentCampusId = uid; save('jt_campus_v2', uid);
+        const rec = load('jt_recent_campuses', []).filter(x => x !== uid);
+        save('jt_recent_campuses', [uid, ...rec].slice(0, 6));
+        renderAll(); if (mapOpen) renderMainMap();
+      };
+    });
+    bar.querySelectorAll('[data-rdel]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        const rid = btn.dataset.rdel;
+        let rec = load('jt_recent_campuses', []);
+        if (!Array.isArray(rec)) rec = [];
+        rec = rec.filter(x => x !== rid);
+        save('jt_recent_campuses', rec);
+        if (currentCampusId === rid) {
+          currentCampusId = rec.length ? rec[0] : 'all';
+          save('jt_campus_v2', currentCampusId);
+        }
+        renderAll(); if (mapOpen) renderMainMap();
+      };
+    });
+    const rAdd = document.getElementById('jtRecentAdd');
+    if (rAdd) rAdd.onclick = openCampusModal;
+    const cmpBtn = document.getElementById('jtOpenCompareBtn');
+    if (cmpBtn) cmpBtn.onclick = () => openRentCompareModal(recentList);
+  }
+  function openRentCompareModal(list) {
+    const numOf = v => parseFloat(String(v || '999').replace(/[^\d.]/g, '')) || 999;
+    const sorted = [...list].sort((a, b) => numOf(a.rentRef?.one) - numOf(b.rentRef?.one));
+    openModal(`
+      <div class="sheet-head">
+        <div><div class="sheet-title">대학별 월세 비교</div><div class="muted">최근 본 ${sorted.length}곳 · 낮은 순</div></div>
+        <button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="cmp-table">
+          <thead><tr><th>대학교</th><th>원룸 월세</th><th>추가 정보</th></tr></thead>
+          <tbody>
+            ${sorted.map(u => {
+              const r = u.rentRef;
+              const extra = r ? [r.fee ? '관리비 ' + r.fee : '', r.avg ? '평균 ' + r.avg : '', r.dep ? '보증금 ' + r.dep : '', r.off ? '오피스텔 ' + r.off : ''].filter(Boolean).join(' · ') : '후기 대기';
+              return `<tr data-cmppick="${esc(u.id)}" style="cursor:pointer;">
+                <td><strong>${esc(u.name)}</strong><div class="muted" style="font-size:11px;">${esc(u.area)}</div></td>
+                <td class="cmp-price">${r ? esc(r.one) : '—'}</td>
+                <td class="muted" style="font-size:11.5px;">${esc(extra || '실거래 기준')}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+      <button type="button" class="btn-outline" id="cmpAddMore" style="width:100%;margin-top:6px;">+ 다른 대학 추가</button>
+    `);
+    document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('cmpAddMore').onclick = openCampusModal;
+    document.querySelectorAll('[data-cmppick]').forEach(tr => {
+      tr.onclick = () => {
+        const uid = tr.dataset.cmppick;
+        currentCampusId = uid; save('jt_campus_v2', uid);
+        closeModal(); renderAll(); if (mapOpen) renderMainMap();
+      };
+    });
+  }
+
   function renderAll() {
     renderHeader();
+    renderRecentBar();
     if (currentTab === 'community') { renderHomeHeroAndGuides(); renderCommPills(); renderParties(); renderPosts(); }
     if (currentTab === 'reviews') { renderReviewsTab(); }
     if (currentTab === 'live') { renderLive(); }
@@ -1638,7 +1710,7 @@
       </div>
       <div class="field">
         <label>건물 이름</label>
-        <input type="text" class="input" id="pinBldgName" value="${esc(prefillName)}" placeholder="예: 사림동 ○○원룸" maxlength="30" />
+        <input type="text" class="input" id="pinBldgName" value="${esc(prefillName)}" placeholder="예: 정문 앞 ○○원룸" maxlength="30" />
       </div>
       <button type="button" class="btn-primary" id="pinConfirmBtn" style="width:100%;">이 위치로 선택</button>
     `);
@@ -1872,7 +1944,7 @@
       <div class="sheet-head"><div class="sheet-title">건물 직접 등록</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
       <div class="muted">검색되지 않는 건물도 직접 등록할 수 있습니다.</div>
       <div class="field"><label>건물 이름</label><input class="input" id="mbName" placeholder="예: 정문 앞 ○○원룸" maxlength="28" /></div>
-      <div class="field"><label>주소 또는 위치 메모</label><input class="input" id="mbAddr" placeholder="예: 창원시 의창구 사림로" maxlength="48" /></div>
+      <div class="field"><label>주소 또는 위치 메모</label><input class="input" id="mbAddr" placeholder="예: 대학로 12길 34" maxlength="48" /></div>
       <button type="button" class="btn-primary" id="mbNext" style="width:100%;">다음</button>
     `);
     document.getElementById('mClose').onclick = closeModal;
@@ -2181,8 +2253,14 @@
   }
   function renderParties() {
     const list = parties.filter(p => inCampus(p.campusId));
+    const sec = document.getElementById('partySection');
     const el = document.getElementById('partyArea');
-    if (!list.length) { el.innerHTML = `<div class="party-compact-empty"><span>아직 모집 글이 없어요. 첫 공동 배달을 열어 보세요.</span></div>`; return; }
+    if (!list.length) {
+      if (sec) sec.classList.add('hidden');
+      el.innerHTML = '';
+      return;
+    }
+    if (sec) sec.classList.remove('hidden');
     el.innerHTML = `<div class="party-strip">${list.map(p => {
       const joined = !!joinedParties[p.id];
       const cnt = (p.joined || 1) + (joined ? 1 : 0);
