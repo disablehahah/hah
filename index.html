@@ -467,6 +467,76 @@
       box-shadow: 0 2px 6px rgba(0,0,0,0.25);
     }
 
+    /* Recent district comparison strip & rent banner (집 후기 tab only) */
+    .rev-recent-bar {
+      padding: 10px 16px 8px; background: var(--surface); border-bottom: 1px solid var(--line);
+    }
+    .rev-recent-head {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px;
+      font-size: 11.5px; font-weight: 700; color: var(--ink-3);
+    }
+    .rev-recent-strip {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; scrollbar-width: none; min-width: 0;
+    }
+    .rev-recent-strip::-webkit-scrollbar { display: none; }
+    .rc-chip {
+      flex-shrink: 0; height: 30px; padding: 0 8px 0 10px; border-radius: 999px;
+      border: 1px solid var(--line-strong); background: var(--surface-subtle);
+      color: var(--ink-2); font-size: 12px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    }
+    .rc-chip.on {
+      border-color: var(--accent); background: var(--accent-soft); color: var(--accent);
+    }
+    .rc-chip-name { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+    .rc-chip-del {
+      width: 16px; height: 16px; border-radius: 999px; display: inline-flex;
+      align-items: center; justify-content: center; font-size: 12px; color: var(--ink-3);
+      background: transparent; line-height: 1;
+    }
+    .rc-chip-del:active { background: var(--line); }
+    .rc-add-btn {
+      flex-shrink: 0; height: 30px; padding: 0 11px; border-radius: 999px;
+      border: 1px dashed var(--line-strong); background: var(--surface);
+      color: var(--ink-2); font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
+    .rc-cmp-btn {
+      flex-shrink: 0; height: 24px; padding: 0 9px; border-radius: 999px;
+      background: var(--accent); color: #ffffff; font-size: 11px; font-weight: 700;
+    }
+    .rent-banner {
+      margin: 0 16px; padding: 13px 14px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--surface-subtle);
+    }
+    .rent-banner-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+    }
+    .rent-banner-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+    .rent-banner-badge {
+      font-size: 10.5px; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 2px 7px; border-radius: 999px;
+    }
+    .rent-banner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rent-stat {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 9px; padding: 9px 11px;
+    }
+    .rent-stat-lbl { font-size: 11px; font-weight: 600; color: var(--ink-3); margin-bottom: 2px; }
+    .rent-stat-val { font-size: 16px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em; }
+    .rent-stat-val.accent { color: var(--accent); }
+    .rent-banner-src { font-size: 11px; color: var(--ink-3); margin-top: 8px; }
+    .cmp-table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+    .cmp-table th {
+      font-size: 11.5px; font-weight: 700; color: var(--ink-3);
+      text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line-strong);
+    }
+    .cmp-table th.num, .cmp-table td.num { text-align: right; }
+    .cmp-table td {
+      font-size: 13px; color: var(--ink); padding: 11px 6px; border-bottom: 1px solid var(--line);
+    }
+    .cmp-row { cursor: pointer; }
+    .cmp-row:active td { background: var(--surface-subtle); }
+
     /* Toast */
     .toast {
       position: fixed; left: 50%; bottom: calc(var(--nav-h) + 70px + env(safe-area-inset-bottom));
@@ -532,8 +602,9 @@
     <div id="postList" class="post-list"></div>
   </main>
 
-  <!-- Tab 2: 집 후기 (심플 주소 검색 + 건물 평점) -->
+  <!-- Tab 2: 집 후기 (심플 주소 검색 + 시세 비교 + 건물 평점) -->
   <main id="tab-reviews" class="hidden">
+    <div id="revRecentBar" class="rev-recent-bar hidden"></div>
     <section class="section">
       <div class="sec-title">집 후기 검색</div>
       <div class="sec-sub">주소나 건물 이름을 찾아 실거주 평점을 남겨 보세요.</div>
@@ -547,6 +618,7 @@
       <div id="addrStatus" class="sec-sub" style="margin-top:8px;"></div>
       <div id="addrResults" class="addr-list hidden"></div>
     </section>
+    <div id="revRentBanner" class="hidden" style="padding:12px 0;background:var(--surface);border-bottom:1px solid var(--line);"></div>
 
     <section class="section" style="padding-bottom:10px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -767,6 +839,8 @@
   // State
   let customCampuses = load('jt_c_custom', []);
   let currentCampusId = load('jt_campus_v2', 'all');
+  let recentCampuses = load('jt_recent_campuses', currentCampusId && currentCampusId !== 'all' ? [currentCampusId] : []);
+  if (!Array.isArray(recentCampuses)) recentCampuses = [];
   let posts = load('jt_c_posts', []);
   let comments = load('jt_c_comments', {});
   let buildings = load('jt_addr_bldgs', []);
@@ -1531,7 +1605,7 @@
       `).join('') : '<div class="sec-sub" style="padding:24px 0;text-align:center;">일치하는 동네가 없어요.</div>';
       document.querySelectorAll('[data-did]').forEach(b => {
         b.onclick = () => {
-          currentCampusId = b.dataset.did; save('jt_campus_v2', currentCampusId);
+          currentCampusId = b.dataset.did; save('jt_campus_v2', currentCampusId); pushRecentCampus(currentCampusId);
           closeModal(); renderAll(); showToast(`${curCampus().name}로 설정됐어요.`);
         };
       });
@@ -1552,7 +1626,7 @@
           );
           if (hit) {
             currentCampusId = hit.id; verifiedRegion = hit.region;
-            save('jt_campus_v2', hit.id); save('jt_verified_region', hit.region);
+            save('jt_campus_v2', hit.id); save('jt_verified_region', hit.region); pushRecentCampus(hit.id);
             closeModal(); renderAll(); showToast(`${hit.name} 인증 완료!`);
             return;
           }
@@ -1568,14 +1642,141 @@
         let best = DEFAULT_CAMPUSES[0], minD = 1e9;
         DEFAULT_CAMPUSES.forEach(d => { const dd = distKm(lat, lng, d.lat, d.lng); if (dd < minD) { minD = dd; best = d; } });
         currentCampusId = best.id; verifiedRegion = best.region;
-        save('jt_campus_v2', best.id); save('jt_verified_region', best.region);
+        save('jt_campus_v2', best.id); save('jt_verified_region', best.region); pushRecentCampus(best.id);
         closeModal(); renderAll(); showToast(`${best.name}로 연결됐어요.`);
       } catch (err) { st.textContent = formatGpsErr(err, 'auth'); }
     };
   }
 
   // Tab 2: 집 후기
+  function pushRecentCampus(id) {
+    if (!id || id === 'all') return;
+    recentCampuses = [id, ...recentCampuses.filter(x => x !== id)].slice(0, 6);
+    save('jt_recent_campuses', recentCampuses);
+  }
+  function parseRentNum(s) {
+    const m = String(s || '').match(/(\d+(?:\.\d+)?)/);
+    return m ? Number(m[1]) : 9999;
+  }
+  function renderRevRecentBar() {
+    const el = document.getElementById('revRecentBar');
+    if (!el) return;
+    const items = recentCampuses.map(id => allCampuses().find(x => x.id === id)).filter(Boolean);
+    el.classList.remove('hidden');
+    el.innerHTML = `
+      <div class="rev-recent-head">
+        <span>최근 본 동네 시세 비교</span>
+        ${items.length >= 2 ? `<button type="button" class="rc-cmp-btn" id="openRentCmpBtn">비교표</button>` : ''}
+      </div>
+      <div class="rev-recent-strip">
+        ${items.map(c => {
+          const short = splitDistrictLabel(c).main.replace(/(특별시|광역시|시|군|구)$/, '').trim() || splitDistrictLabel(c).main;
+          const rent = c.rentRef?.one || '-';
+          const active = c.id === currentCampusId;
+          return `<span class="rc-chip${active?' on':''}">
+            <button type="button" class="rc-chip-name" data-rc-id="${esc(c.id)}">${esc(short)} ${esc(rent)}</button>
+            <button type="button" class="rc-chip-del" data-rc-del="${esc(c.id)}" aria-label="${esc(short)} 제거">×</button>
+          </span>`;
+        }).join('')}
+        <button type="button" class="rc-add-btn" id="rcAddBtn">+ 동네 비교</button>
+      </div>`;
+    el.querySelectorAll('[data-rc-id]').forEach(b => {
+      b.onclick = () => {
+        currentCampusId = b.dataset.rcId;
+        save('jt_campus_v2', currentCampusId);
+        renderAll();
+      };
+    });
+    el.querySelectorAll('[data-rc-del]').forEach(b => {
+      b.onclick = () => {
+        const delId = b.dataset.rcDel;
+        recentCampuses = recentCampuses.filter(x => x !== delId);
+        save('jt_recent_campuses', recentCampuses);
+        if (currentCampusId === delId) {
+          currentCampusId = recentCampuses[0] || 'all';
+          save('jt_campus_v2', currentCampusId);
+        }
+        renderAll();
+      };
+    });
+    const addBtn = document.getElementById('rcAddBtn');
+    if (addBtn) addBtn.onclick = openCampusModal;
+    const cmpBtn = document.getElementById('openRentCmpBtn');
+    if (cmpBtn) cmpBtn.onclick = openRentCompareModal;
+  }
+  function renderRevRentBanner() {
+    const el = document.getElementById('revRentBanner');
+    if (!el) return;
+    const c = curCampus();
+    const r = c && c.rentRef;
+    if (!c || c.isAll || !r || !r.one) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+      return;
+    }
+    el.classList.remove('hidden');
+    const lbl = splitDistrictLabel(c);
+    el.innerHTML = `
+      <div class="rent-banner">
+        <div class="rent-banner-top">
+          <div class="rent-banner-title">${esc(lbl.main)} 주변 원룸 월세 시세</div>
+          <span class="rent-banner-badge">국토부 시군구 실거래 참고</span>
+        </div>
+        <div class="rent-banner-grid">
+          <div class="rent-stat">
+            <div class="rent-stat-lbl">보증금 기준</div>
+            <div class="rent-stat-val">${esc(r.dep || '2,000만↓')}</div>
+          </div>
+          <div class="rent-stat">
+            <div class="rent-stat-lbl">원룸 월세 중앙값</div>
+            <div class="rent-stat-val accent">월 ${esc(r.one)}</div>
+          </div>
+        </div>
+        <div class="rent-banner-src">${esc(r.src || '국토부 실거래가 참고 (전용 23㎡ 이하 신규 계약)')}</div>
+      </div>`;
+  }
+  function openRentCompareModal() {
+    const items = recentCampuses
+      .map(id => allCampuses().find(x => x.id === id))
+      .filter(c => c && c.rentRef && c.rentRef.one)
+      .sort((a, b) => parseRentNum(a.rentRef.one) - parseRentNum(b.rentRef.one));
+    if (items.length < 2) { showToast('2곳 이상 선택하면 비교할 수 있어요.'); return; }
+    const rowsHtml = items.map((c, idx) => {
+      const lbl = splitDistrictLabel(c);
+      return `<tr class="cmp-row" data-cmp-id="${esc(c.id)}">
+        <td><strong>${idx + 1}. ${esc(lbl.main)}</strong><div style="font-size:11px;color:var(--ink-3);">${esc(c.area)}</div></td>
+        <td class="num">${esc(c.rentRef.dep || '2,000만↓')}</td>
+        <td class="num" style="color:var(--accent);font-weight:800;">월 ${esc(c.rentRef.one)}</td>
+      </tr>`;
+    }).join('');
+    openModal('동네별 월세 비교', `
+      <div class="sec-sub" style="margin-bottom:8px;">통일 기준: 국토부 실거래 참고 (보증금 2,000만↓ · 낮은 월세 순)</div>
+      <table class="cmp-table">
+        <thead><tr><th>동네</th><th class="num">보증금</th><th class="num">원룸 월세</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <div class="sec-sub" style="margin-top:10px;">항목을 누르면 해당 동네로 바로 이동해요.</div>
+    `, `<button type="button" class="btn btn-accent" id="copyCmpLinkBtn" style="width:100%;">비교 링크 복사</button>`);
+    document.querySelectorAll('[data-cmp-id]').forEach(tr => {
+      tr.onclick = () => {
+        currentCampusId = tr.dataset.cmpId;
+        save('jt_campus_v2', currentCampusId);
+        closeModal(); renderAll();
+      };
+    });
+    document.getElementById('copyCmpLinkBtn').onclick = () => {
+      const url = `${location.origin}${location.pathname}?tab=reviews&cmp=${encodeURIComponent(items.map(x => x.id).join(','))}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => showToast('비교 링크를 복사했어요.')).catch(() => showToast('복사에 실패했어요.'));
+      } else {
+        showToast('비교 링크가 준비됐어요.');
+      }
+    };
+  }
+
   function renderReviewsTab() {
+    renderRevRecentBar();
+    renderRevRentBanner();
     const list = buildings.filter(b => inCampus(b.campusId));
     const cntLbl = document.getElementById('bldgCountLbl');
     if (cntLbl) {
@@ -1901,9 +2102,26 @@
     document.getElementById('rstYes').onclick = () => { localStorage.clear(); location.reload(); };
   };
 
+  // Parse deep link (?tab=reviews&cmp=id1,id2)
+  try {
+    const qp = new URLSearchParams(location.search);
+    const cmpParam = qp.get('cmp');
+    if (cmpParam) {
+      const valid = cmpParam.split(',').filter(id => allCampuses().some(x => x.id === id));
+      if (valid.length) {
+        recentCampuses = valid.slice(0, 6);
+        save('jt_recent_campuses', recentCampuses);
+        currentCampusId = valid[0];
+        save('jt_campus_v2', currentCampusId);
+      }
+    }
+    const tabParam = qp.get('tab');
+    if (tabParam === 'reviews' || tabParam === 'my' || tabParam === 'board') currentTab = tabParam;
+  } catch {}
   // Boot + splash fadeout (~0.78s) + Service Worker
   applyTheme();
   renderAll();
+  setTab(currentTab);
   syncFromSupabase();
   setTimeout(() => {
     const sp = document.getElementById('jtSplash');
