@@ -428,6 +428,84 @@
       padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
       box-shadow: 0 8px 24px rgba(0,0,0,0.20); max-width: 90vw; text-align: center;
     }
+
+    /* Community Quick Compose & Composer Sheet */
+    .quick-compose {
+      margin: 12px 16px 6px; padding: 12px 14px;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: var(--surface-subtle);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: calc(100% - 32px); text-align: left;
+    }
+    .quick-compose:active { background: var(--line); }
+    .quick-compose-text { font-size: 14px; color: var(--ink-3); font-weight: 400; flex: 1; }
+    .quick-compose-cta {
+      font-size: 12.5px; font-weight: 600; color: var(--bg); background: var(--ink);
+      padding: 6px 11px; border-radius: 999px; flex-shrink: 0;
+    }
+    .feed-head-bar {
+      padding: 12px 16px 10px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+    }
+    .feed-count { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .sort-row { display: flex; gap: 8px; }
+    .sort-btn { font-size: 12.5px; color: var(--ink-3); font-weight: 500; padding: 2px 4px; }
+    .sort-btn.on { color: var(--ink); font-weight: 700; }
+    .starter-wrap { padding: 20px 16px 26px; }
+    .starter-head { font-size: 15.5px; font-weight: 700; color: var(--ink); }
+    .starter-sub { font-size: 13px; color: var(--ink-3); margin-top: 3px; margin-bottom: 14px; }
+    .starter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .starter-card {
+      text-align: left; padding: 13px 13px; border: 1px solid var(--line);
+      border-radius: 10px; background: var(--bg);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .starter-card:active { background: var(--surface-subtle); }
+    .starter-cat { font-size: 11px; font-weight: 600; color: var(--accent); }
+    .starter-title { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.35; }
+    .comp-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-bottom: 12px; border-bottom: 1px solid var(--line); margin: -4px 0 2px;
+    }
+    .comp-title-bar { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .comp-text-btn { font-size: 14px; color: var(--ink-2); font-weight: 500; padding: 4px 2px; }
+    .comp-submit-btn {
+      font-size: 14px; font-weight: 700; color: var(--bg); background: var(--ink);
+      padding: 6px 14px; border-radius: 999px; transition: opacity .15s;
+    }
+    .comp-submit-btn:disabled { opacity: .28; cursor: default; }
+    .comp-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+    .comp-chips::-webkit-scrollbar { display: none; }
+    .comp-chip {
+      flex-shrink: 0; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--line-strong); font-size: 12.5px; font-weight: 500; color: var(--ink-2);
+    }
+    .comp-chip.on { background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600; }
+    .comp-input-title {
+      width: 100%; border: none; background: transparent; color: var(--ink);
+      font-size: 17px; font-weight: 700; padding: 10px 2px; outline: none;
+      border-bottom: 1px solid var(--line);
+    }
+    .comp-input-title::placeholder { color: var(--ink-3); font-weight: 500; }
+    .comp-input-body {
+      width: 100%; border: none; background: transparent; color: var(--ink);
+      font-size: 15px; line-height: 1.6; min-height: 150px; padding: 8px 2px;
+      outline: none; resize: none;
+    }
+    .comp-input-body::placeholder { color: var(--ink-3); }
+    .comp-prompts { display: flex; gap: 6px; flex-wrap: wrap; }
+    .comp-prompt-chip {
+      font-size: 12px; color: var(--ink-2); background: var(--surface-subtle);
+      border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px;
+    }
+    .comp-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      border-top: 1px solid var(--line); padding-top: 10px; font-size: 12px; color: var(--ink-3);
+    }
+    .comp-guard { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; }
+    .comp-guard-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); }
+    .comp-guard.warn { color: var(--bad); }
+    .comp-guard.warn .comp-guard-dot { background: var(--bad); }
   </style>
 </head>
 <body>
@@ -447,7 +525,12 @@
 
   <!-- Tab 1: 커뮤니티 -->
   <main id="tab-community">
-    <div class="section section-tight" style="padding-bottom:10px;">
+    <button type="button" class="quick-compose" id="quickComposeBtn">
+      <span class="quick-compose-text" id="quickComposeText">자취 고민, 관리비, 동네 정보를 나눠 보세요</span>
+      <span class="quick-compose-cta">글쓰기</span>
+    </button>
+
+    <div class="section section-tight" style="padding-top:6px;padding-bottom:6px;">
       <div class="search-wrap">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input type="search" class="input search-input" id="commSearch" placeholder="글 제목, 내용 검색" />
@@ -455,8 +538,8 @@
     </div>
     <div class="chip-row" id="commPills" style="padding-top:4px;"></div>
 
-    <section class="section">
-      <div class="sec-head" style="margin-bottom:10px;">
+    <section class="section" style="padding-top:12px;padding-bottom:14px;">
+      <div class="sec-head" style="margin-bottom:8px;">
         <div>
           <div class="sec-title">공동 배달 · 생수 나눔</div>
           <div class="sec-sub" id="partySub">주변 이웃과 배달비 나누기</div>
@@ -467,6 +550,14 @@
     </section>
 
     <div class="divider"></div>
+    <div class="feed-head-bar">
+      <span class="feed-count" id="feedCountLabel">전체 글 · 0</span>
+      <div class="sort-row" id="commSortRow">
+        <button type="button" class="sort-btn on" data-sort="latest">최신순</button>
+        <button type="button" class="sort-btn" data-sort="likes">공감순</button>
+        <button type="button" class="sort-btn" data-sort="comments">댓글순</button>
+      </div>
+    </div>
     <div id="postList"></div>
   </main>
 
@@ -1327,27 +1418,59 @@
     }).join('')}</div>`;
     el.querySelectorAll('[data-join]').forEach(b => { b.onclick = () => { if (joinedParties[b.dataset.join]) delete joinedParties[b.dataset.join]; else joinedParties[b.dataset.join] = true; save('jt_c_joined', joinedParties); renderParties(); }; });
   }
+  let commSort = 'latest';
   function renderPosts() {
     const q = document.getElementById('commSearch').value.trim().toLowerCase();
     let list = posts.filter(p => p.campusId === currentCampusId);
     if (commCat === '인기') list = list.filter(p => (p.likes||0) >= 10);
     else if (commCat !== '전체') list = list.filter(p => p.cat === commCat);
     if (q) list = list.filter(p => `${p.title} ${p.body}`.toLowerCase().includes(q));
-    list.sort((a,b) => b.ts - a.ts);
+    if (commSort === 'likes') list.sort((a,b) => (b.likes||0) - (a.likes||0) || b.ts - a.ts);
+    else if (commSort === 'comments') list.sort((a,b) => (comments[b.id]||[]).length - (comments[a.id]||[]).length || b.ts - a.ts);
+    else list.sort((a,b) => b.ts - a.ts);
+
+    const cntLbl = document.getElementById('feedCountLabel');
+    if (cntLbl) cntLbl.textContent = `${commCat} 글 · ${list.length}`;
+    const qText = document.getElementById('quickComposeText');
+    if (qText) qText.textContent = `${curCampus().name} 이웃과 자취 고민을 나눠 보세요`;
+
     const el = document.getElementById('postList');
     if (!list.length) {
-      el.innerHTML = `<div class="empty">
-        <div class="empty-title">아직 작성된 글이 없습니다.</div>
-        <div class="empty-desc">${esc(curCampus().name)} 첫 글을 남겨 보세요.</div>
-        <button type="button" class="btn-outline" id="empWriteBtn" style="margin-top:10px;min-height:38px;">글쓰기</button>
+      if (q) {
+        el.innerHTML = `<div class="empty">
+          <div class="empty-title">검색 결과가 없습니다.</div>
+          <div class="empty-desc">다른 키워드로 검색해 보세요.</div>
+        </div>`;
+        return;
+      }
+      const starters = [
+        { cat: '관리비', title: '이번 달 관리비 얼마 나오셨나요?', body: '원룸/오피스텔 관리비 평균이 궁금해요. 수도·인터넷 포함 여부도 알려주세요.' },
+        { cat: '질문', title: '방음이나 벌레 걱정 없는 동네 어디인가요?', body: '다음 학기 자취방 알아보는 중인데 추천해 주실 만한 구역이 있을까요?' },
+        { cat: '집주인', title: '계약 전에 꼭 확인해야 할 특약 있을까요?', body: '처음 계약해 보는데 놓치기 쉬운 부분 선배님들 조언 구합니다.' },
+        { cat: '자유', title: '근처 혼밥·장보기 좋은 곳 공유해요', body: '자취생 입장에서 가성비 괜찮았던 곳 알려주세요.' }
+      ];
+      el.innerHTML = `<div class="starter-wrap">
+        <div class="starter-head">${esc(curCampus().name)} 첫 글을 기다리고 있습니다</div>
+        <div class="starter-sub">주제를 고르면 바로 글쓰기 화면이 열립니다.</div>
+        <div class="starter-grid">
+          ${starters.map((s,i) => `<button type="button" class="starter-card" data-starter="${i}">
+            <span class="starter-cat">${esc(s.cat)}</span>
+            <span class="starter-title">${esc(s.title)}</span>
+          </button>`).join('')}
+        </div>
       </div>`;
-      document.getElementById('empWriteBtn').onclick = openWritePostModal;
+      el.querySelectorAll('[data-starter]').forEach(btn => {
+        btn.onclick = () => {
+          const s = starters[+btn.dataset.starter];
+          openWritePostModal(s.cat, s.title, s.body);
+        };
+      });
       return;
     }
     el.innerHTML = list.map(p => `<article class="feed-row">
       <div class="feed-meta">
         <div class="tags"><span class="tag">${esc(p.cat)}</span>${p.verified ? '<span class="tag tag-accent">인증</span>' : ''}</div>
-        <span class="muted">${timeAgo(p.ts)}</span>
+        <span class="muted">익명 · ${timeAgo(p.ts)}</span>
       </div>
       <div class="feed-title">${esc(p.title)}</div>
       <div class="feed-body">${esc(p.body)}</div>
@@ -1359,19 +1482,73 @@
     el.querySelectorAll('[data-like]').forEach(b => { b.onclick = () => { const p = posts.find(x => x.id === b.dataset.like); if (!p) return; if (likes[p.id]) { delete likes[p.id]; p.likes = Math.max(0,(p.likes||1)-1); } else { likes[p.id] = true; p.likes = (p.likes||0)+1; } save('jt_c_likes', likes); save('jt_c_posts', posts); renderPosts(); }; });
     el.querySelectorAll('[data-cmt]').forEach(b => b.onclick = () => openCommentModal(b.dataset.cmt));
   }
-  function openWritePostModal() {
-    openModal(`<div class="sheet-head"><div class="sheet-title">새 글 작성</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
-      <div class="field"><label>분류</label><select class="select" id="wpCat"><option>자유</option><option>관리비</option><option>집주인</option><option>나눔</option><option>질문</option></select></div>
-      <div class="field"><label>제목</label><input class="input" id="wpTitle" placeholder="제목을 입력해 주세요" maxlength="60" /></div>
-      <div class="field"><label>내용</label><textarea class="textarea" id="wpBody" placeholder="내용을 입력해 주세요. (개인정보 자동 차단)"></textarea></div>
-      <button type="button" class="btn-primary" id="wpSubmit" style="width:100%;">등록하기</button>`);
+  function openWritePostModal(presetCat = '자유', presetTitle = '', presetBody = '') {
+    let selCat = ['자유','질문','관리비','집주인','나눔'].includes(presetCat) ? presetCat : '자유';
+    const cats = ['자유','질문','관리비','집주인','나눔'];
+    const prompts = ['관리비 얼마 내세요?', '여기 방음 어떤가요?', '근처 편의점·마트 어디가 좋나요?'];
+    openModal(`<div class="comp-head">
+        <button type="button" class="comp-text-btn" id="mClose">닫기</button>
+        <span class="comp-title-bar">새 글 작성</span>
+        <button type="button" class="comp-submit-btn" id="wpSubmit" disabled>등록</button>
+      </div>
+      <div class="comp-chips" id="wpCatRow">
+        ${cats.map(c => `<button type="button" class="comp-chip ${c===selCat?'on':''}" data-wpcat="${c}">${c}</button>`).join('')}
+      </div>
+      <div>
+        <input class="comp-input-title" id="wpTitle" placeholder="제목을 입력해 주세요" maxlength="60" value="${esc(presetTitle)}" />
+        <textarea class="comp-input-body" id="wpBody" placeholder="자취 고민, 관리비, 동네 정보를 자유롭게 남겨 보세요." maxlength="1000">${esc(presetBody)}</textarea>
+      </div>
+      <div class="comp-prompts">
+        ${prompts.map(pr => `<button type="button" class="comp-prompt-chip" data-prompt="${esc(pr)}">+ ${esc(pr)}</button>`).join('')}
+      </div>
+      <div class="comp-foot">
+        <span class="comp-guard" id="wpGuard"><span class="comp-guard-dot"></span><span>익명 · 개인정보 보호 중</span></span>
+        <span id="wpLen">0 / 1000</span>
+      </div>`);
     document.getElementById('mClose').onclick = closeModal;
-    document.getElementById('wpSubmit').onclick = () => {
-      const cat = document.getElementById('wpCat').value, title = document.getElementById('wpTitle').value.trim(), body = document.getElementById('wpBody').value.trim();
+    const titleEl = document.getElementById('wpTitle');
+    const bodyEl = document.getElementById('wpBody');
+    const submitEl = document.getElementById('wpSubmit');
+    const guardEl = document.getElementById('wpGuard');
+    const lenEl = document.getElementById('wpLen');
+
+    function syncComposer() {
+      const t = titleEl.value.trim(), b = bodyEl.value.trim();
+      lenEl.textContent = `${bodyEl.value.length} / 1000`;
+      const pii = detectPII(`${t} ${b}`);
+      if (pii) {
+        guardEl.className = 'comp-guard warn';
+        guardEl.innerHTML = `<span class="comp-guard-dot"></span><span>${esc(pii)}</span>`;
+        submitEl.disabled = true;
+      } else {
+        guardEl.className = 'comp-guard';
+        guardEl.innerHTML = `<span class="comp-guard-dot"></span><span>익명 · 개인정보 보호 중</span>`;
+        submitEl.disabled = !(t && b);
+      }
+    }
+    document.querySelectorAll('[data-wpcat]').forEach(btn => {
+      btn.onclick = () => {
+        selCat = btn.dataset.wpcat;
+        document.querySelectorAll('[data-wpcat]').forEach(x => x.classList.toggle('on', x === btn));
+      };
+    });
+    document.querySelectorAll('[data-prompt]').forEach(btn => {
+      btn.onclick = () => {
+        bodyEl.value = bodyEl.value ? `${bodyEl.value}\n${btn.dataset.prompt}` : btn.dataset.prompt;
+        bodyEl.focus();
+        syncComposer();
+      };
+    });
+    titleEl.oninput = syncComposer;
+    bodyEl.oninput = syncComposer;
+    syncComposer();
+
+    submitEl.onclick = () => {
+      const title = titleEl.value.trim(), body = bodyEl.value.trim();
       if (!title || !body) return toast('제목과 내용을 입력해 주세요.');
       const cd = checkCooldown('post', 4000); if (cd) return toast(cd);
       const pii = detectPII(`${title} ${body}`); if (pii) return toast(pii);
-      posts.unshift({ id: uid(), campusId: currentCampusId, cat, title, body, likes: 0, verified: !!verified[currentCampusId], ts: Date.now() });
+      posts.unshift({ id: uid(), campusId: currentCampusId, cat: selCat, title, body, likes: 0, verified: !!verified[currentCampusId], ts: Date.now() });
       save('jt_c_posts', posts); closeModal(); switchTab('community'); toast('글이 등록되었습니다.');
     };
   }
@@ -1516,6 +1693,14 @@
   document.getElementById('openPinPickerBtn').onclick = () => openPinPickerModal('');
   document.getElementById('addrInput').onkeydown = e => { if (e.key === 'Enter') searchAddresses(); };
   document.getElementById('commSearch').oninput = renderPosts;
+  document.getElementById('quickComposeBtn').onclick = () => openWritePostModal(commCat !== '전체' && commCat !== '인기' ? commCat : '자유');
+  document.querySelectorAll('#commSortRow .sort-btn').forEach(btn => {
+    btn.onclick = () => {
+      commSort = btn.dataset.sort;
+      document.querySelectorAll('#commSortRow .sort-btn').forEach(b => b.classList.toggle('on', b === btn));
+      renderPosts();
+    };
+  });
   document.getElementById('openPartyBtn').onclick = openPartyModal;
   document.getElementById('toggleMapBtn').onclick = () => {
     mapOpen = !mapOpen;
