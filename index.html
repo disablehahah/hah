@@ -616,60 +616,60 @@
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
 
-    /* Everytime-style Compact Home (v24) */
-    .et-card-strip {
-      display: flex; gap: 10px; overflow-x: auto; padding: 12px 16px 4px;
-      scrollbar-width: none;
+    /* Jiptalk Original Bento Home (v25) */
+    .jt-bento {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 9px;
+      padding: 12px 16px 6px;
     }
-    .et-card-strip::-webkit-scrollbar { display: none; }
-    .et-mini-card {
-      flex: 0 0 218px; text-align: left; padding: 13px 14px;
-      border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
-      display: flex; flex-direction: column; gap: 3px;
+    .jt-tile {
+      border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
+      padding: 14px; text-align: left; display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 92px; position: relative;
     }
-    .et-mini-card:active { background: var(--surface-subtle); }
-    .et-mini-title { font-size: 14.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
-    .et-mini-sub { font-size: 12px; color: var(--ink-3); }
-    .et-mini-link { font-size: 12px; font-weight: 600; color: var(--accent); margin-top: 8px; }
-    .et-icon-row {
-      display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
-      padding: 14px 12px 12px;
+    .jt-tile:active { background: var(--surface-subtle); }
+    .jt-tile-main {
+      grid-row: span 2; min-height: 193px;
+      background: linear-gradient(160deg, #eff4ff 0%, #ffffff 72%);
+      border-color: rgba(29, 78, 216, 0.16);
     }
-    .et-icon-btn {
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
-      color: var(--ink-2); font-size: 11.5px; font-weight: 500;
+    [data-theme="dark"] .jt-tile-main {
+      background: linear-gradient(160deg, rgba(29, 78, 216, 0.18) 0%, var(--surface) 75%);
+      border-color: rgba(96, 165, 250, 0.25);
     }
-    .et-icon-circle {
-      width: 44px; height: 44px; border-radius: 50%;
-      background: var(--surface-subtle); border: 1px solid var(--line);
-      display: flex; align-items: center; justify-content: center; color: var(--ink);
-    }
-    .et-icon-btn:active .et-icon-circle { background: var(--line); }
-    .et-board-card {
-      margin: 4px 16px 14px; padding: 14px 15px 6px;
-      border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
-    }
-    .et-board-head {
+    .jt-tile-k { font-size: 11px; font-weight: 600; color: var(--ink-3); letter-spacing: -0.01em; }
+    .jt-tile-main .jt-tile-k { color: var(--accent); }
+    .jt-tile-big { font-size: 26px; font-weight: 800; color: var(--ink); letter-spacing: -0.04em; line-height: 1.15; margin-top: 4px; }
+    .jt-tile-meta { font-size: 12px; color: var(--ink-2); line-height: 1.45; margin-top: 6px; }
+    .jt-tile-title { font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; margin-top: 2px; }
+    .jt-tile-foot {
       display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 6px;
+      font-size: 11.5px; font-weight: 600; color: var(--accent); margin-top: 8px;
     }
-    .et-board-head-title { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
-    .et-board-row {
-      width: 100%; display: flex; align-items: center; gap: 10px;
-      padding: 10px 0; border-top: 1px solid var(--line); text-align: left;
+    .jt-tile-icon {
+      width: 28px; height: 28px; border-radius: 9px;
+      background: var(--surface-subtle); border: 1px solid var(--line);
+      display: inline-flex; align-items: center; justify-content: center; color: var(--ink);
     }
-    .et-board-row:first-of-type { border-top: none; }
-    .et-board-row:active { opacity: 0.7; }
-    .et-board-name { font-size: 13.5px; font-weight: 600; color: var(--ink); width: 82px; flex-shrink: 0; }
-    .et-board-preview {
-      flex: 1; min-width: 0; font-size: 13px; color: var(--ink-3);
+    .jt-lounge-sec { padding: 12px 16px 8px; }
+    .jt-lounge-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }
+    .jt-lounge-title { font-size: 14.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+    .jt-lounge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .jt-lounge-card {
+      border: 1px solid var(--line); border-radius: 13px; background: var(--surface);
+      padding: 12px 13px; text-align: left; display: flex; flex-direction: column; gap: 4px;
+    }
+    .jt-lounge-card:active { background: var(--surface-subtle); }
+    .jt-lounge-card.wide { grid-column: span 2; flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+    .jt-lounge-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .jt-lounge-name { font-size: 13.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+    .jt-lounge-cnt {
+      font-size: 11px; font-weight: 600; color: var(--ink-3);
+      background: var(--surface-subtle); border-radius: 999px; padding: 1px 7px; flex-shrink: 0;
+    }
+    .jt-lounge-cnt.live { background: rgba(29,78,216,.12); color: var(--accent); }
+    .jt-lounge-sub {
+      font-size: 12px; color: var(--ink-3); line-height: 1.35;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    }
-    .et-board-preview.has { color: var(--ink-2); }
-    .et-new-dot {
-      flex-shrink: 0; width: 16px; height: 16px; border-radius: 4px;
-      background: var(--bad); color: #fff; font-size: 10px; font-weight: 700;
-      display: inline-flex; align-items: center; justify-content: center;
     }
     .guide-strip {
       display: flex; gap: 10px; overflow-x: auto; padding: 0 16px 14px;
@@ -1202,88 +1202,92 @@
       const c = curCampus();
       const cPosts = posts.filter(p => p.campusId === currentCampusId && !reportedPosts[p.id]);
       const cParties = parties.filter(p => p.campusId === currentCampusId);
-      const boards = [
-        { key: '자유', label: '자유게시판' },
-        { key: '관리비', label: '관리비게시판' },
-        { key: '집주인', label: '집주인게시판' },
-        { key: '질문', label: '질문게시판' },
-        { key: '나눔', label: '나눔 · 장터' }
+      const lounges = [
+        { key: '자유', label: '자취 일상', empty: '동네 이야기·혼밥·생활 팁' },
+        { key: '관리비', label: '관리비 · 요금', empty: '전기·수도·관리비 비교' },
+        { key: '집주인', label: '계약 · 집주인', empty: '특약·수리·보증금 후기' },
+        { key: '질문', label: '이웃 Q&A', empty: '방음·치안·동네 질문' },
+        { key: '나눔', label: '공동 배달 · 생수 나눔', empty: '배달비 나누고 생수 같이 사요', wide: true }
       ];
-      const latestFor = key => {
-        if (key === '나눔' && cParties.length) return { text: cParties[0].menu, isNew: (Date.now() - cParties[0].ts) < 86400000 };
-        const hit = cPosts.find(p => p.cat === key);
-        if (hit) return { text: hit.title, isNew: (Date.now() - hit.ts) < 86400000 };
-        return null;
+      const infoFor = key => {
+        if (key === '나눔') return { cnt: cParties.length, text: cParties[0]?.menu || '' };
+        const matched = cPosts.filter(p => p.cat === key);
+        return { cnt: matched.length, text: matched[0]?.title || '' };
       };
-      const firstCardTitle = c.rentRef ? `월세 중앙값 ${c.rentRef.one}` : `${c.name} 건물 검색`;
-      const firstCardSub = c.rentRef ? `평균 ${c.rentRef.avg} · 오피스텔 ${c.rentRef.off}` : `카카오 정밀 주소 검색으로 바로 찾기`;
+      const doneCnt = CHECK_ITEMS.filter(i => !!checkState[i.id]).length;
 
       heroEl.innerHTML = `
-        <div class="et-card-strip">
-          <button type="button" class="et-mini-card" id="etCardRent">
-            <span class="et-mini-title">${esc(firstCardTitle)}</span>
-            <span class="et-mini-sub">${esc(firstCardSub)}</span>
-            <span class="et-mini-link">이 집 후기 보기 ›</span>
+        <div class="jt-bento">
+          <button type="button" class="jt-tile jt-tile-main" id="jtTileRent">
+            <div>
+              <div class="jt-tile-k">${c.rentRef ? '국토교통부 실거래' : '우리 동네 시세'}</div>
+              <div class="jt-tile-big">${c.rentRef ? esc(c.rentRef.one) : '건물 검색'}</div>
+              <div class="jt-tile-meta">${c.rentRef ? `원룸 중앙값 기준<br/>전체 평균 ${esc(c.rentRef.avg)} · 오피스텔 ${esc(c.rentRef.off)}` : `${esc(c.name)} 주변<br/>카카오 정밀 주소 검색`}</div>
+            </div>
+            <div class="jt-tile-foot"><span>이 집 후기 보기</span><span>→</span></div>
           </button>
-          <button type="button" class="et-mini-card" id="etCardCheck">
-            <span class="et-mini-title">계약 전 10가지 체크</span>
-            <span class="et-mini-sub">등기부등본 · 수압 · 곰팡이 점검</span>
-            <span class="et-mini-link">체크하기 ›</span>
+
+          <button type="button" class="jt-tile" id="jtTileMap">
+            <div class="jt-tile-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div>
+              <div class="jt-tile-k">지도 탐색</div>
+              <div class="jt-tile-title">핀으로 집 찾기</div>
+            </div>
+          </button>
+
+          <button type="button" class="jt-tile" id="jtTileCheck">
+            <div class="jt-tile-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <div>
+              <div class="jt-tile-k">체크 ${doneCnt}/${CHECK_ITEMS.length}</div>
+              <div class="jt-tile-title">계약 전 점검표</div>
+            </div>
           </button>
         </div>
 
-        <div class="et-icon-row">
-          <button type="button" class="et-icon-btn" id="etGoWrite">
-            <span class="et-icon-circle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></span>
-            <span>글쓰기</span>
-          </button>
-          <button type="button" class="et-icon-btn" id="etGoSearch">
-            <span class="et-icon-circle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-            <span>건물검색</span>
-          </button>
-          <button type="button" class="et-icon-btn" id="etGoMap">
-            <span class="et-icon-circle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
-            <span>지도찍기</span>
-          </button>
-          <button type="button" class="et-icon-btn" id="etGoParty">
-            <span class="et-icon-circle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-            <span>공동배달</span>
-          </button>
-          <button type="button" class="et-icon-btn" id="etGoCheck">
-            <span class="et-icon-circle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
-            <span>체크리스트</span>
-          </button>
-        </div>
-
-        <div class="et-board-card">
-          <div class="et-board-head">
-            <span class="et-board-head-title">즐겨찾는 게시판</span>
-            <button type="button" class="link-btn" id="etBoardAll">전체 보기 ›</button>
+        <div class="jt-lounge-sec">
+          <div class="jt-lounge-head">
+            <span class="jt-lounge-title">토픽 라운지</span>
+            <button type="button" class="link-btn" id="jtLoungeAll">전체 피드</button>
           </div>
-          ${boards.map(b => {
-            const lt = latestFor(b.key);
-            return `<button type="button" class="et-board-row" data-bcat="${esc(b.key)}">
-              <span class="et-board-name">${esc(b.label)}</span>
-              <span class="et-board-preview ${lt ? 'has' : ''}">${lt ? esc(lt.text) : '첫 글을 기다리고 있어요'}</span>
-              ${lt && lt.isNew ? '<span class="et-new-dot">N</span>' : ''}
-            </button>`;
-          }).join('')}
+          <div class="jt-lounge-grid">
+            ${lounges.map(l => {
+              const info = infoFor(l.key);
+              if (l.wide) {
+                return `<button type="button" class="jt-lounge-card wide" data-lcat="${esc(l.key)}">
+                  <div style="min-width:0;">
+                    <div class="jt-lounge-name">${esc(l.label)}</div>
+                    <div class="jt-lounge-sub">${esc(info.text || l.empty)}</div>
+                  </div>
+                  <span class="jt-lounge-cnt ${info.cnt ? 'live' : ''}">${info.cnt ? info.cnt + '건 진행 중' : '모집 열기'}</span>
+                </button>`;
+              }
+              return `<button type="button" class="jt-lounge-card" data-lcat="${esc(l.key)}">
+                <div class="jt-lounge-top">
+                  <span class="jt-lounge-name">${esc(l.label)}</span>
+                  <span class="jt-lounge-cnt ${info.cnt ? 'live' : ''}">${info.cnt}</span>
+                </div>
+                <div class="jt-lounge-sub">${esc(info.text || l.empty)}</div>
+              </button>`;
+            }).join('')}
+          </div>
         </div>`;
 
-      document.getElementById('etCardRent').onclick = () => switchTab('reviews');
-      document.getElementById('etCardCheck').onclick = () => switchTab('my');
-      document.getElementById('etGoWrite').onclick = () => openWritePostModal('자유');
-      document.getElementById('etGoSearch').onclick = () => { switchTab('reviews'); setTimeout(() => { const inp = document.getElementById('addrInput'); if (inp) inp.focus(); }, 100); };
-      document.getElementById('etGoMap').onclick = () => { switchTab('reviews'); setTimeout(() => openPinPickerModal(''), 80); };
-      document.getElementById('etGoParty').onclick = () => openPartyModal();
-      document.getElementById('etGoCheck').onclick = () => switchTab('my');
-      document.getElementById('etBoardAll').onclick = () => {
+      document.getElementById('jtTileRent').onclick = () => switchTab('reviews');
+      document.getElementById('jtTileMap').onclick = () => { switchTab('reviews'); setTimeout(() => openPinPickerModal(''), 80); };
+      document.getElementById('jtTileCheck').onclick = () => switchTab('my');
+      document.getElementById('jtLoungeAll').onclick = () => {
         commCat = '전체'; renderCommPills(); renderPosts();
         const fl = document.getElementById('feedCountLabel'); if (fl) fl.scrollIntoView({ behavior: 'smooth', block: 'start' });
       };
-      heroEl.querySelectorAll('[data-bcat]').forEach(btn => {
+      heroEl.querySelectorAll('[data-lcat]').forEach(btn => {
         btn.onclick = () => {
-          commCat = btn.dataset.bcat; renderCommPills(); renderPosts();
+          const cat = btn.dataset.lcat;
+          if (cat === '나눔') { openPartyModal(); return; }
+          commCat = cat; renderCommPills(); renderPosts();
           const fl = document.getElementById('feedCountLabel'); if (fl) fl.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
       });
