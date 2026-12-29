@@ -616,6 +616,36 @@
     }
 
     /* Jiptalk Original Bento Home (v25) */
+    .jt-recent-strip {
+      display: flex; align-items: center; gap: 7px;
+      padding: 10px 16px 2px; overflow-x: auto; scrollbar-width: none;
+    }
+    .jt-recent-strip::-webkit-scrollbar { display: none; }
+    .jt-rchip {
+      display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0;
+      min-height: 34px; padding: 0 10px 0 12px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface);
+      font-size: 12.5px; color: var(--ink); font-weight: 500; white-space: nowrap;
+    }
+    .jt-rchip.active {
+      background: var(--ink); border-color: var(--ink); color: var(--bg); font-weight: 600;
+    }
+    .jt-rchip-price {
+      font-size: 12px; color: var(--accent); font-weight: 700;
+    }
+    .jt-rchip.active .jt-rchip-price { color: #93c5fd; }
+    .jt-rchip-del {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 16px; height: 16px; border-radius: 999px; opacity: 0.55;
+      font-size: 13px; line-height: 1; margin-left: 1px;
+    }
+    .jt-rchip-del:hover { opacity: 1; }
+    .jt-rchip-add {
+      display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0;
+      min-height: 34px; padding: 0 12px; border-radius: 999px;
+      border: 1px dashed var(--line-strong); background: transparent;
+      font-size: 12.5px; color: var(--muted); font-weight: 500; white-space: nowrap;
+    }
     .jt-bento {
       display: grid; grid-template-columns: 1.15fr 1fr; gap: 9px;
       padding: 12px 16px 6px;
@@ -1230,8 +1260,25 @@
           ].filter(Boolean).join(' · ')
         : '';
       const srcLine = c.rentRef ? (c.rentRef.src || '국토교통부 실거래가') : '';
+      let recentIds = load('jt_recent_campuses', []);
+      if (!Array.isArray(recentIds)) recentIds = [];
+      if (!c.isAll && !recentIds.includes(c.id)) {
+        recentIds = [c.id, ...recentIds].slice(0, 6);
+        save('jt_recent_campuses', recentIds);
+      }
+      const recentList = recentIds.map(id => allCampuses().find(u => u.id === id)).filter(Boolean);
+      const shortUni = n => n.replace(/여자대학교$/, '여대').replace(/과학기술대학교$/, '과기대').replace(/대학교$/, '대').replace(/^국립/, '');
+      const recentHtml = `
+        <div class="jt-recent-strip" aria-label="최근 본 대학 시세 비교">
+          ${recentList.map(u => `<div class="jt-rchip ${u.id === currentCampusId ? 'active' : ''}" data-rswitch="${esc(u.id)}">
+            <span>${esc(shortUni(u.name))}</span>
+            ${u.rentRef ? `<span class="jt-rchip-price">${esc(u.rentRef.one)}</span>` : ''}
+            <button type="button" class="jt-rchip-del" data-rdel="${esc(u.id)}" aria-label="${esc(u.name)} 제거">×</button>
+          </div>`).join('')}
+          <button type="button" class="jt-rchip-add" id="jtRecentAdd">+ 대학 비교</button>
+        </div>`;
 
-      heroEl.innerHTML = `
+      heroEl.innerHTML = `${recentHtml}
         <div class="jt-bento">
           <button type="button" class="jt-tile jt-tile-main" id="jtTileRent">
             <div>
@@ -1291,6 +1338,27 @@
           </div>
         </div>`;
 
+      heroEl.querySelectorAll('[data-rswitch]').forEach(chip => {
+        chip.onclick = e => {
+          if (e.target.closest('[data-rdel]')) return;
+          const uid = chip.dataset.rswitch;
+          currentCampusId = uid; save('jt_campus_v2', uid);
+          const rec = load('jt_recent_campuses', []).filter(x => x !== uid);
+          save('jt_recent_campuses', [uid, ...rec].slice(0, 6));
+          renderAll(); if (mapOpen) renderMainMap();
+        };
+      });
+      heroEl.querySelectorAll('[data-rdel]').forEach(btn => {
+        btn.onclick = e => {
+          e.stopPropagation();
+          const rid = btn.dataset.rdel;
+          const rec = load('jt_recent_campuses', []).filter(x => x !== rid);
+          save('jt_recent_campuses', rec);
+          renderHomeOverview();
+        };
+      });
+      const rAdd = document.getElementById('jtRecentAdd');
+      if (rAdd) rAdd.onclick = openCampusModal;
       document.getElementById('jtTileRent').onclick = () => curCampus().isAll ? openCampusModal() : switchTab('reviews');
       document.getElementById('jtTileMap').onclick = () => { switchTab('reviews'); setTimeout(() => openPinPickerModal(''), 80); };
       document.getElementById('jtTileCheck').onclick = () => switchTab('my');
@@ -2085,7 +2153,16 @@
       if (!list.length) { box.innerHTML = `<div class="muted" style="text-align:center;padding:24px 0;">검색 결과가 없습니다.</div>`; return; }
       const headerLabel = pickRegion === '전체' ? `가나다순 · ${list.length}` : `${esc(pickRegion)} · 가나다순 ${list.length}`;
       box.innerHTML = `<button type="button" class="uni-row ${currentCampusId === 'all' ? 'active' : ''}" data-uid="all" style="margin-bottom:8px;"><div><div class="uni-name">전체 · 전국 (학교 없이 보기)</div><div class="uni-area">전국 글과 후기를 한꺼번에 확인</div></div>${currentCampusId === 'all' ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>` + `<div><div class="uni-reg-lbl">${headerLabel}</div><div>${list.map(u => `<button type="button" class="uni-row ${u.id === currentCampusId ? 'active' : ''}" data-uid="${esc(u.id)}"><div><div class="uni-name">${esc(u.name)}</div><div class="uni-area">${esc(u.area)}</div></div>${u.id === currentCampusId ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>`).join('')}</div></div>`;
-      box.querySelectorAll('[data-uid]').forEach(b => { b.onclick = () => { currentCampusId = b.dataset.uid; save('jt_campus_v2', currentCampusId); closeModal(); renderAll(); if (mapOpen) renderMainMap(); }; });
+      box.querySelectorAll('[data-uid]').forEach(b => { b.onclick = () => {
+        const uid = b.dataset.uid;
+        currentCampusId = uid; save('jt_campus_v2', currentCampusId);
+        if (uid !== 'all') {
+          let rec = load('jt_recent_campuses', []);
+          if (!Array.isArray(rec)) rec = [];
+          save('jt_recent_campuses', [uid, ...rec.filter(x => x !== uid)].slice(0, 6));
+        }
+        closeModal(); renderAll(); if (mapOpen) renderMainMap();
+      }; });
     }
     document.getElementById('uniSearch').oninput = drawUnis;
     document.getElementById('addUniBtn').onclick = () => {
