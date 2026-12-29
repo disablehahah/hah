@@ -636,6 +636,25 @@
     }
     .range-val { width: 28px; text-align: right; font-weight: 800; color: var(--accent); font-size: 13px; flex-shrink: 0; }
     .bldg-sub-scores { font-size: 11px; color: var(--ink-3); margin-top: 3px; }
+
+    /* === v58 3-Pillar Differentiation (Free · Studio/Villa · 100% Anon) === */
+    .htype-strip {
+      display: flex; align-items: center; gap: 6px; padding: 7px 16px;
+      background: var(--surface); border-bottom: 1px solid var(--line);
+      overflow-x: auto; scrollbar-width: none;
+    }
+    .htype-strip::-webkit-scrollbar { display: none; }
+    .htype-lbl { font-size: 11px; font-weight: 700; color: var(--ink-3); flex-shrink: 0; margin-right: 2px; }
+    .htype-chip {
+      height: 24px; padding: 0 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+      color: var(--ink-2); background: var(--surface-subtle); border: 1px solid transparent; flex-shrink: 0;
+    }
+    .htype-chip.on { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); font-weight: 800; }
+    .anon-note {
+      font-size: 11.5px; color: var(--ink-3); background: var(--surface-subtle);
+      border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-top: 10px;
+      line-height: 1.45;
+    }
   </style>
   <script src="kakao-config.js"></script>
 </head>
@@ -699,6 +718,7 @@
       <button type="button" class="btn btn-ghost" id="searchClearBtn" style="height:36px;padding:0 10px;">닫기</button>
     </div>
 
+    <div class="htype-strip" id="boardHtypeStrip"></div>
     <div id="warmHelloBar" class="warm-hello"></div>
     <div id="hotWrap"></div>
     <div id="postList" class="post-list"></div>
@@ -709,7 +729,7 @@
     <div id="revRecentBar" class="rev-recent-bar hidden"></div>
     <section class="section">
       <div class="sec-title">집 후기</div>
-      <div class="sec-sub">이웃끼리 속닥속닥, 솔직한 실거주 이야기와 시세를 나눠 보세요.</div>
+      <div class="sec-sub">후기 강제·유료 열람 없이 원룸·빌라·오피스텔 실거주 후기를 무료로 볼 수 있어요.</div>
       <div class="search-row">
         <input class="input" id="addrQuery" type="search" placeholder="주소나 건물 이름 검색" />
         <button type="button" class="btn btn-accent" id="addrSearchBtn">검색</button>
@@ -1440,9 +1460,9 @@
   }
   function warmGreetingText() {
     const c = splitDistrictLabel(curCampus()).main;
-    if (lurkCampusId) return `<b>${esc(c)}</b> 건물·거주 익명 썰을 구경 중이에요 (읽기 전용)`;
-    if (feedScope === 'apt' && myApt) return `<b>${esc(myApt)}</b> 입주민 익명 공간 · 집주인·관리비·소음 솔직하게 나눠 보세요`;
-    return `<b>${esc(c)}</b> 익명 거주자 공간 · 당근에 못 올리는 집 얘기, 여기서만`;
+    if (lurkCampusId) return `<b>${esc(c)}</b> 무료 열람 중 · 원룸/빌라/오피스텔 100% 익명 썰 (읽기 전용)`;
+    if (feedScope === 'apt' && myApt) return `<b>${esc(myApt)}</b> 입주민 100% 익명 공간 · 열람 제한·유료 없음`;
+    return `<b>${esc(c)}</b> · 무료 전체 열람 · 원룸/빌라 특화 · 100% 익명`;
   }
   function renderBoard() {
     renderCatStrip();
@@ -1816,8 +1836,8 @@
           </div>
           <input class="input" id="cmpGgPlace" placeholder="만남 장소 / 시간 (예: 경비실 앞, 오늘 저녁 8시)" maxlength="30" value="${esc(editPost ? (editPost.ggPlace || '') : '')}" />
         </div>
-        <div class="field ${selCat==='관리비'?'':'hidden'}" id="cmpFeeWrap">
-          <label>관리비 요약 (선택 · 제목 앞에 자동 표시)</label>
+        <div class="field" id="cmpFeeWrap">
+          <label>주거유형 · 관리비 요약 (선택 · 피드 필터에 반영)</label>
           <div class="gg-grid-3">
             <select class="input" id="cmpFeeType" style="height:40px;">
               <option value="">주거유형 선택</option>
@@ -1844,6 +1864,9 @@
           <textarea class="textarea" id="cmpBody" style="min-height:170px;" placeholder="관리비 내역, 층간소음 시간대, 집주인·보증금 경험, 벌레·결로 하자를 익명으로 적어 주세요. (전화번호·정확한 호수·계좌·외부 링크는 자동 차단됩니다)">${esc(editPost ? editPost.body : '')}</textarea>
         </div>
         <div class="field">
+          <div class="anon-note">전화번호·정확한 호수·계좌·외부 링크는 자동 차단되며, 100% 익명으로 등록됩니다. 열람 유료·리뷰 강제는 없습니다.</div>
+        </div>
+        <div class="field">
           <label>사진 첨부 (선택)</label>
           <input type="file" id="cmpPhoto" accept="image/*" class="hidden" />
           <div class="photo-picker-row">
@@ -1864,7 +1887,7 @@
         document.querySelectorAll('#cmpCatRow [data-cc]').forEach(x => x.classList.toggle('on', x.dataset.cc === selCat));
         document.getElementById('cmpSubWrap').classList.toggle('hidden', selCat !== '친목');
         document.getElementById('cmpGgWrap').classList.toggle('hidden', selCat !== '공구');
-        const _fw = document.getElementById('cmpFeeWrap'); if (_fw) _fw.classList.toggle('hidden', selCat !== '관리비');
+        /* v58: keep housing-type selector visible for all categories */
         if (selCat !== '친목') selSub = '';
       };
     });
@@ -2492,10 +2515,20 @@
           </div>
         `).join('') : '<div class="sec-sub" style="text-align:center;padding:20px 0;">첫 실거주 후기를 남겨 보세요!</div>'}
       `,
-      foot: `<button type="button" class="btn btn-ghost" id="sheetOkBtn" style="width:100%;">확인</button>`
+      foot: `<div class="btn-row" style="margin:0;"><button type="button" class="btn btn-accent" id="sheetAskResBtn" style="flex:1.4;">거주자에게 익명 질문</button><button type="button" class="btn btn-ghost" id="sheetOkBtn" style="flex:0.8;">확인</button></div>`
     });
     document.getElementById('sheetWriteRevBtn').onclick = () => openReviewWriteModal(b);
     document.getElementById('sheetShareBldgBtn').onclick = () => shareDeepLink({ tab: 'reviews', bldg: b.id, campus: b.campusId }, `[집톡] ${b.name} 실거주 후기`);
+    const askBtn = document.getElementById('sheetAskResBtn');
+    if (askBtn) askBtn.onclick = () => {
+      if (lurkCampusId) { showToast('눈팅 중인 동네예요. 질문은 내 인증 동네에서만 쓸 수 있어요.'); return; }
+      closeModal();
+      switchTab('board');
+      openComposeModal({
+        presetCat: '보증금·계약',
+        presetTitle: `[${b.name}] 여기 실거주하시는 분께 질문 있어요`
+      });
+    };
     document.getElementById('sheetOkBtn').onclick = closeModal;
   }
   function openReviewWriteModal(b) {
@@ -2985,6 +3018,42 @@
     document.getElementById('rstNo').onclick = closeModal;
     document.getElementById('rstYes').onclick = () => { localStorage.clear(); location.reload(); };
   };
+
+
+  // === v58 Housing-type Filter (Studio/Villa/Officetel focus) ===
+  let boardHtype = '전체';
+  const BOARD_HTYPES = ['전체', '원룸', '투룸·빌라', '오피스텔', '아파트'];
+  function renderBoardHtypeStrip() {
+    const el = document.getElementById('boardHtypeStrip');
+    if (!el) return;
+    el.innerHTML = `<span class="htype-lbl">주거유형</span>` + BOARD_HTYPES.map(t =>
+      `<button type="button" class="htype-chip ${boardHtype===t?'on':''}" data-bht="${t}">${t}</button>`
+    ).join('');
+    el.querySelectorAll('[data-bht]').forEach(btn => {
+      btn.onclick = () => { boardHtype = btn.dataset.bht; renderBoard(); };
+    });
+  }
+  const _origRenderBoard58 = renderBoard;
+  renderBoard = function() {
+    renderBoardHtypeStrip();
+    _origRenderBoard58();
+    if (boardHtype !== '전체') {
+      const listEl = document.getElementById('postList');
+      if (listEl) {
+        const rows = [...listEl.querySelectorAll('.post-row')];
+        let shown = 0;
+        rows.forEach(r => {
+          const hit = r.textContent.includes(boardHtype);
+          r.style.display = hit ? '' : 'none';
+          if (hit) shown++;
+        });
+        if (!shown) {
+          listEl.insertAdjacentHTML('beforeend', `<div class="empty-wrap" style="padding:40px 20px;text-align:center;"><div class="empty-title" style="margin-bottom:4px;">${esc(boardHtype)} 익명 제보가 아직 없어요.</div><div class="sec-sub">첫 번째로 ${esc(boardHtype)} 소음·관리비·집주인 썰을 남겨 보세요.</div></div>`);
+        }
+      }
+    }
+  };
+  // === end v58 ===
 
   // Parse deep link (?tab=reviews&cmp=id1,id2&campus=...&post=...&bldg=...)
   let deepPostId = null, deepBldgId = null;
