@@ -1580,17 +1580,24 @@
             }, opts);
           } catch { resolve([]); }
         });
-        let kList = await runKakao({
-          location: new kakao.maps.LatLng(c.lat, c.lng),
-          radius: 15000,
-          sort: kakao.maps.services.SortBy.DISTANCE,
-          size: 10
-        });
-        if (kList.length) {
-          sourceLabel = '카카오 정밀 검색 · 주변 15km';
+        const isGlobalQuery = c.isAll || /(대학교|대학|캠퍼스|역\b|서울|부산|대구|인천|광주|대전|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주)/.test(q);
+        let kList = [];
+        if (isGlobalQuery) {
+          kList = await runKakao({ size: 10, sort: kakao.maps.services.SortBy.ACCURACY });
+          if (kList.length) sourceLabel = '카카오 전국 검색 · 정확도순';
         } else {
-          kList = await runKakao({ size: 10 });
-          if (kList.length) sourceLabel = '카카오 전국 검색';
+          kList = await runKakao({
+            location: new kakao.maps.LatLng(c.lat, c.lng),
+            radius: 15000,
+            sort: kakao.maps.services.SortBy.ACCURACY,
+            size: 10
+          });
+          if (kList.length) {
+            sourceLabel = '카카오 정밀 검색 · 주변 15km';
+          } else {
+            kList = await runKakao({ size: 10, sort: kakao.maps.services.SortBy.ACCURACY });
+            if (kList.length) sourceLabel = '카카오 전국 검색 · 정확도순';
+          }
         }
         if (kList.length) {
           data = kList.map(it => ({
