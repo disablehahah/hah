@@ -1687,11 +1687,28 @@
     }
   }
 
+  function formatGpsErr(err) {
+    if (!err) return '위치를 확인하지 못했습니다. 다시 시도해 주세요.';
+    if (err.code === 1) return '위치 권한이 차단돼 있습니다. 주소창 왼쪽 자물쇠(🔒) → 권한 → 위치 허용 또는 ⋮ → Chrome에서 열기를 눌러 주세요.';
+    if (err.code === 2) return '위치 신호를 잡지 못했습니다. Wi-Fi·GPS를 켜고 다시 시도해 주세요.';
+    if (err.code === 3) return '실내라서 GPS 응답이 늦어지고 있습니다. 지도에서 직접 위치를 선택해 주세요.';
+    return '위치 권한을 허용한 뒤 다시 시도해 주세요.';
+  }
+  function getFreshPosition(onOk, onErr, timeoutMs = 12000) {
+    if (!navigator.geolocation) return onErr({ code: 2 });
+    navigator.geolocation.getCurrentPosition(onOk, err => {
+      if (err && (err.code === 2 || err.code === 3)) {
+        navigator.geolocation.getCurrentPosition(onOk, onErr, { enableHighAccuracy: false, maximumAge: 15000, timeout: 10000 });
+      } else {
+        onErr(err);
+      }
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: timeoutMs });
+  }
   function findByMyGps() {
     const st = document.getElementById('addrStatus');
     if (!navigator.geolocation) { st.textContent = '위치 기능을 지원하지 않는 기기입니다.'; return; }
     st.textContent = '현재 위치 및 무결성 확인 중...';
-    navigator.geolocation.getCurrentPosition(async pos => {
+    getFreshPosition(async pos => {
       const check = verifyGpsIntegrity(pos, 300);
       if (!check.ok) { st.textContent = check.reason; return toast(check.reason); }
       const { lat, lng } = check;
@@ -1701,7 +1718,7 @@
       st.textContent = '현재 위치를 확인했습니다.';
       if (IS_WEB) openPinPickerModal('', { lat, lng, name, addr });
       else openBuildingSheet({ id: `gps-${lat.toFixed(4)}-${lng.toFixed(4)}`, name, address: addr, lat, lng, campusId: currentCampusId });
-    }, () => { st.textContent = '위치 권한을 허용한 뒤 다시 시도해 주세요.'; }, { enableHighAccuracy: true, maximumAge: 0, timeout: 9000 });
+    }, err => { st.textContent = formatGpsErr(err); }, 12000);
   }
 
   function openPinPickerModal(prefillName = '', startLoc = null) {
@@ -2710,7 +2727,7 @@
     const msg = document.getElementById('gpsMsg');
     if (!navigator.geolocation) { msg.textContent = '위치 기능을 지원하지 않는 기기입니다.'; return; }
     const c = curCampus(); msg.textContent = '위치 및 무결성 확인 중...';
-    navigator.geolocation.getCurrentPosition(pos => {
+    getFreshPosition(pos => {
       const check = verifyGpsIntegrity(pos, 250);
       if (!check.ok) { msg.textContent = check.reason; return toast(check.reason); }
       const km = haversineKm(check.lat, check.lng, c.lat, c.lng);
@@ -2719,7 +2736,7 @@
         msg.textContent = '인증이 완료되었습니다.';
         renderMy(); toast('인증이 완료되었습니다.');
       } else msg.textContent = `${c.name} 인근이 아닌 것으로 확인되었습니다.`;
-    }, () => { msg.textContent = '위치 권한을 허용한 뒤 다시 시도해 주세요.'; }, { enableHighAccuracy: true, maximumAge: 0, timeout: 8000 });
+    }, err => { msg.textContent = formatGpsErr(err); }, 10000);
   }
   function renderChecklist() {
     const done = CHECK_ITEMS.filter(i => !!checkState[i.id]).length;
