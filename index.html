@@ -912,6 +912,11 @@
   let searchQuery = '';
   let mapOpen = false;
   let revMapObj = null;
+  let revKakaoMap = null;
+  let revKakaoMarkers = [];
+  let revLeafletMarkers = [];
+  let revMapCampusId = null;
+  let revMapRendering = false;
   let openDetailPostId = null;
   let hasMorePosts = false;
   let loadingMorePosts = false;
@@ -2069,22 +2074,52 @@
   async function drawRevMap(list) {
     const box = document.getElementById('revMapBox');
     if (!box) return;
-    box.innerHTML = '';
-    const c = curCampus();
-    const ok = await ensureKakao();
-    if (ok && window.kakao?.maps) {
-      const map = new window.kakao.maps.Map(box, { center: new window.kakao.maps.LatLng(c.lat, c.lng), level: 5 });
-      list.forEach(b => {
-        const mk = new window.kakao.maps.Marker({ position: new window.kakao.maps.LatLng(b.lat, b.lng), map });
-        window.kakao.maps.event.addListener(mk, 'click', () => openBuildingSheet(b.id));
-      });
-      return;
-    }
-    if (window.L) {
-      const m = L.map(box).setView([c.lat, c.lng], 14);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '' }).addTo(m);
-      list.forEach(b => L.marker([b.lat, b.lng]).addTo(m).on('click', () => openBuildingSheet(b.id)));
-      revMapObj = m;
+    if (revMapRendering) return;
+    revMapRendering = true;
+    try {
+      const c = curCampus();
+      const ok = await ensureKakao();
+      if (ok && window.kakao?.maps) {
+        if (!revKakaoMap) {
+          if (revMapObj) { try { revMapObj.remove(); } catch {} revMapObj = null; revLeafletMarkers = []; }
+          box.innerHTML = '';
+          revKakaoMap = new window.kakao.maps.Map(box, { center: new window.kakao.maps.LatLng(c.lat, c.lng), level: 5 });
+        }
+        revKakaoMarkers.forEach(mk => mk.setMap(null));
+        revKakaoMarkers = list.map(b => {
+          const mk = new window.kakao.maps.Marker({ position: new window.kakao.maps.LatLng(b.lat, b.lng), map: revKakaoMap });
+          window.kakao.maps.event.addListener(mk, 'click', () => openBuildingSheet(b.id));
+          return mk;
+        });
+        const refreshKakao = () => {
+          if (!revKakaoMap) return;
+          revKakaoMap.relayout();
+          revKakaoMap.setCenter(new window.kakao.maps.LatLng(c.lat, c.lng));
+        };
+        requestAnimationFrame(refreshKakao);
+        setTimeout(refreshKakao, 120);
+        revMapCampusId = c.id;
+        return;
+      }
+      if (window.L) {
+        if (!revMapObj) {
+          box.innerHTML = '';
+          revMapObj = L.map(box).setView([c.lat, c.lng], 14);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '' }).addTo(revMapObj);
+        }
+        revLeafletMarkers.forEach(mk => { try { revMapObj.removeLayer(mk); } catch {} });
+        revLeafletMarkers = list.map(b => L.marker([b.lat, b.lng]).addTo(revMapObj).on('click', () => openBuildingSheet(b.id)));
+        const refreshLeaf = () => {
+          if (!revMapObj) return;
+          revMapObj.invalidateSize();
+          if (revMapCampusId !== c.id) revMapObj.setView([c.lat, c.lng], 14);
+        };
+        requestAnimationFrame(refreshLeaf);
+        setTimeout(refreshLeaf, 120);
+        revMapCampusId = c.id;
+      }
+    } finally {
+      revMapRendering = false;
     }
   }
   function openBuildingSheet(bldgId) {
@@ -2233,29 +2268,37 @@
           <input class="input" id="pinNameInp" placeholder="예: 해피빌, OO오피스텔" maxlength="40" />
         </div>
       `,
-      foot: `<button type="button" class="btn btn-primary" id="pinOkBtn" style="width:100%;height:44px;">이 건물로 후기 작성</button>`
+      foot: `<button type="button" class="btn btn-primary" id="pinOkBtn" style="width:100%;height:44px;">이 건물로 후기 작성</button>`,
+      onClose: () => { if (pinLeafMap) { try { pinLeafMap.remove(); } catch {} pinLeafMap = null; } }
     });
+    let pinLeafMap = null;
     const ok = await ensureKakao();
     const box = document.getElementById('pinMapBox');
+    if (!box) return;
     if (ok && window.kakao?.maps) {
       const m = new window.kakao.maps.Map(box, { center: new window.kakao.maps.LatLng(lat, lng), level: 4 });
       const mk = new window.kakao.maps.Marker({ position: new window.kakao.maps.LatLng(lat, lng), map: m });
+      setTimeout(() => { try { m.relayout(); m.setCenter(new window.kakao.maps.LatLng(lat, lng)); } catch {} }, 120);
       window.kakao.maps.event.addListener(m, 'click', async (ev) => {
         lat = ev.latLng.getLat(); lng = ev.latLng.getLng();
         mk.setPosition(ev.latLng);
         const geo = await reverseGeocodeKr(lat, lng);
         addr = geo?.full || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-        document.getElementById('pinAddrLbl').textContent = addr;
+        const lbl = document.getElementById('pinAddrLbl');
+        if (lbl) lbl.textContent = addr;
       });
     } else if (window.L) {
       const m = L.map(box).setView([lat, lng], 15);
+      pinLeafMap = m;
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '' }).addTo(m);
       const mk = L.marker([lat, lng]).addTo(m);
+      setTimeout(() => { try { m.invalidateSize(); } catch {} }, 120);
       m.on('click', async ev => {
         lat = ev.latlng.lat; lng = ev.latlng.lng; mk.setLatLng(ev.latlng);
         const geo = await reverseGeocodeKr(lat, lng);
         addr = geo?.full || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-        document.getElementById('pinAddrLbl').textContent = addr;
+        const lbl = document.getElementById('pinAddrLbl');
+        if (lbl) lbl.textContent = addr;
       });
     }
     document.getElementById('pinOkBtn').onclick = () => {
