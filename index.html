@@ -641,7 +641,7 @@
       <div class="sec-title">속닥속닥</div>
       <div class="sec-sub">이웃끼리만 아는 솔직한 실거주 이야기와 시세를 나눠 보세요.</div>
       <div class="search-row">
-        <input class="input" id="addrQuery" type="search" placeholder="예: 신림동, 망원동, 상남동, 빌라명" />
+        <input class="input" id="addrQuery" type="search" placeholder="주소나 건물 이름 검색" />
         <button type="button" class="btn btn-accent" id="addrSearchBtn">검색</button>
       </div>
       <div style="margin-top:8px;">
@@ -709,8 +709,8 @@
   <!-- Bottom nav (3 tabs) -->
   <nav class="bnav">
     <button type="button" class="bnav-btn on" data-tab="board">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-      <span>게시판</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5z"/></svg>
+      <span>홈</span>
     </button>
     <button type="button" class="bnav-btn" data-tab="reviews">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
@@ -874,9 +874,11 @@
 
   // State
   let customCampuses = load('jt_c_custom', []);
-  let currentCampusId = load('jt_campus_v2', 'all');
-  let recentCampuses = load('jt_recent_campuses', currentCampusId && currentCampusId !== 'all' ? [currentCampusId] : []);
-  if (!Array.isArray(recentCampuses)) recentCampuses = [];
+  try { localStorage.removeItem('jt_recent_campuses'); } catch {}
+  let currentCampusId = load('jt_campus_v3', 'snu');
+  let recentCampuses = load('jt_recent_campuses_v2', ['snu', 'gangnam', 'yonsei', 'dg-suseong']);
+  if (!Array.isArray(recentCampuses)) recentCampuses = ['snu', 'gangnam', 'yonsei', 'dg-suseong'];
+  recentCampuses = recentCampuses.filter(x => x !== 'gn-changnyeong');
   let posts = load('jt_c_posts', []);
   let comments = load('jt_c_comments', {});
   let buildings = load('jt_addr_bldgs', []);
@@ -1734,7 +1736,7 @@
         <div style="border-top:1px solid var(--line);padding-top:14px;">
           <div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:4px;">다른 동네 눈팅하기 (읽기 전용)</div>
           <div class="sec-sub" style="margin-bottom:8px;">궁금한 동네 분위기를 먼저 구경해 보세요.</div>
-          <input class="input" id="lurkSearch" placeholder="구경할 동네 검색 (예: 강남, 마포, 해운대)" style="margin-bottom:8px;" />
+          <input class="input" id="lurkSearch" placeholder="구경할 동네 검색" style="margin-bottom:8px;" />
           <div id="lurkList"></div>
         </div>
       `,
@@ -1867,7 +1869,7 @@
   function pushRecentCampus(id) {
     if (!id || id === 'all') return;
     recentCampuses = [id, ...recentCampuses.filter(x => x !== id)].slice(0, 6);
-    save('jt_recent_campuses', recentCampuses);
+    save('jt_recent_campuses_v2', recentCampuses);
   }
   function parseRentNum(s) {
     const m = String(s || '').match(/(\d+(?:\.\d+)?)/);
@@ -1880,7 +1882,7 @@
       full: true,
       body: `
         <div class="sec-sub" style="margin-bottom:10px;">집 후기·월세 시세를 비교할 동네를 여러 곳 선택해 주세요.</div>
-        <input class="input" id="rentCmpSearch" placeholder="동네·구·시 검색 (예: 강남, 마포, 창녕, 부산)" style="margin-bottom:10px;" />
+        <input class="input" id="rentCmpSearch" placeholder="동네·구·시 검색" style="margin-bottom:10px;" />
         <div id="rentCmpPickList"></div>
       `,
       foot: `<button type="button" class="btn btn-accent" id="rentCmpDoneBtn" style="width:100%;height:44px;">완료 (${recentCampuses.length}곳 선택됨)</button>`
@@ -1911,7 +1913,7 @@
           } else {
             recentCampuses = [id, ...recentCampuses].slice(0, 6);
           }
-          save('jt_recent_campuses', recentCampuses);
+          save('jt_recent_campuses_v2', recentCampuses);
           renderRevRecentBar();
           draw();
         };
@@ -1958,7 +1960,7 @@
       b.onclick = () => {
         const delId = b.dataset.rcDel;
         recentCampuses = recentCampuses.filter(x => x !== delId);
-        save('jt_recent_campuses', recentCampuses);
+        save('jt_recent_campuses_v2', recentCampuses);
         if (currentCampusId === delId) {
           currentCampusId = recentCampuses[0] || 'snu';
           save('jt_campus_v3', currentCampusId);
@@ -2369,7 +2371,7 @@
         <div id="aptSearchFallback" style="border-top:1px solid var(--line);padding-top:12px;">
           <div style="font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px;">GPS가 안 될 때 주소·아파트 검색으로 선택</div>
           <div class="search-row">
-            <input class="input" id="aptSearchInput" type="search" placeholder="예: 래미안, 자이, 역삼동 빌라" />
+            <input class="input" id="aptSearchInput" type="search" placeholder="아파트·건물명 검색" />
             <button type="button" class="btn btn-ghost" id="aptSearchBtn">검색</button>
           </div>
           <div id="aptPickWrap"></div>
@@ -2549,7 +2551,7 @@
       const valid = cmpParam.split(',').filter(id => allCampuses().some(x => x.id === id));
       if (valid.length) {
         recentCampuses = valid.slice(0, 6);
-        save('jt_recent_campuses', recentCampuses);
+        save('jt_recent_campuses_v2', recentCampuses);
         currentCampusId = valid[0];
         save('jt_campus_v2', currentCampusId);
       }
