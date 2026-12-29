@@ -752,10 +752,10 @@
   <header class="topbar">
     <div style="min-width:0;flex:1;">
       <button type="button" class="campus-btn" id="campusBtn">
-        <span class="campus-name" id="campusName">동네 · 대학 선택</span>
+        <span class="campus-name" id="campusName">우리 동네 선택</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:var(--ink-3);"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
-      <div class="campus-area" id="campusArea">2030 1인가구 · 취준생 주거 커뮤니티</div>
+      <div class="campus-area" id="campusArea">2030 1인가구 주거 · 소통</div>
     </div>
     <button type="button" class="icon-btn" id="themeBtn" aria-label="화면 테마 전환">
       <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -820,7 +820,7 @@
       <div class="search-row">
         <div class="search-wrap">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" class="input search-input" id="addrInput" placeholder="예: 대학로, 신림로, 장전동" />
+          <input type="search" class="input search-input" id="addrInput" placeholder="예: 신림동, 망원동, 상남동" />
         </div>
         <button type="button" class="btn-primary" id="addrSearchBtn" style="flex-shrink:0;min-height:42px;padding:0 16px;">검색</button>
       </div>
@@ -857,7 +857,7 @@
         <button type="button" class="link-btn" id="toggleMapBtn">지도 보기</button>
       </div>
       <div id="revMapWrap" class="hidden" style="margin-top:12px;">
-        <div class="muted" id="mapTitle">캠퍼스 주변 지도 · 지도를 눌러 위치 선택</div>
+        <div class="muted" id="mapTitle">우리 동네 지도 · 지도를 눌러 위치 선택</div>
         <div class="map-frame-wrap">
           <div class="map-box" id="revMapBox"></div>
           <button type="button" class="map-expand-btn" id="expandRevMapBtn" aria-label="지도 크게 보기">
@@ -995,110 +995,57 @@
   const IS_WEB = true;
 
   const DEFAULT_CAMPUSES = [
-    { id: 'cwnu', name: '창원대학교', region: '부산·경남', area: '경남 창원 · 의창구 사림동', lat: 35.2458, lng: 128.6812, rentRef: { one: '32만', avg: '45만', off: '64만', src: '국토부 실거래가 · 창원 의창구 사림동' } },
-    { id: 'kyungnam', name: '경남대학교', region: '부산·경남', area: '경남 창원 · 마산합포구 월영동', lat: 35.1823, lng: 128.5540, rentRef: { one: '35만', dep: '500만', src: '국토부 실거래가 · 월영동 192건 (25.12~26.11)' } },
-    { id: 'gnu', name: '경상국립대학교', region: '부산·경남', area: '경남 진주 · 가좌동', lat: 35.1544, lng: 128.0984, rentRef: { one: '35만', dep: '500만', src: '국토부 실거래가 · 가좌·호탄동 1,091건' } },
-    { id: 'inje', name: '인제대학교', region: '부산·경남', area: '경남 김해 · 어방동', lat: 35.2498, lng: 128.9024, rentRef: { one: '30만', dep: '300만', src: '국토부 실거래가 · 삼방동 456건' } },
-    { id: 'pnu', name: '부산대학교', region: '부산·경남', area: '부산 금정구 · 장전동', lat: 35.2335, lng: 129.0810, rentRef: { one: '30만', dep: '500만', off: '40만', src: '국토부 실거래가 · 장전동 1,890건' } },
-    { id: 'pknu', name: '국립부경대학교', region: '부산·경남', area: '부산 남구 · 대연동', lat: 35.1342, lng: 129.1030, rentRef: { one: '35만', dep: '500만', src: '국토부 실거래가 · 대연동 3,514건' } },
-    { id: 'donga', name: '동아대학교', region: '부산·경남', area: '부산 사하구 · 하단동', lat: 35.1145, lng: 128.9682, rentRef: { one: '35만', src: '국토부 시군구 실거래 (26.01~26.12)' } },
-    { id: 'kyungsung', name: '경성대학교', region: '부산·경남', area: '부산 남구 · 대연동', lat: 35.1379, lng: 129.0991, rentRef: { one: '35만', dep: '500만', src: '국토부 실거래가 · 대연동 3,514건' } },
-    { id: 'deu', name: '동의대학교', region: '부산·경남', area: '부산 부산진구 · 가야동', lat: 35.1436, lng: 129.0355, rentRef: { one: '33만', dep: '500만', src: '국토부 실거래가 · 가야동 555건' } },
-    { id: 'ulsan', name: '울산대학교', region: '부산·경남', area: '울산 남구 · 무거동', lat: 35.5439, lng: 129.2564, rentRef: { one: '37만', src: '국토부 시군구 실거래 · 울산 남구 (26.01~26.12)' } },
-    { id: 'snu', name: '서울대학교', region: '서울', area: '서울 관악구 · 신림·대학동', lat: 37.4599, lng: 126.9519, rentRef: { one: '48만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 관악구 (26.01~26.12)' } },
-    { id: 'yonsei', name: '연세대학교', region: '서울', area: '서울 서대문구 · 신촌동', lat: 37.5658, lng: 126.9386, rentRef: { one: '57만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 서대문구 (26.01~26.12)' } },
-    { id: 'korea', name: '고려대학교', region: '서울', area: '서울 성북구 · 안암동', lat: 37.5895, lng: 127.0323, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성북구 (26.01~26.12)' } },
-    { id: 'skku', name: '성균관대학교', region: '서울', area: '서울 종로구 · 혜화동', lat: 37.5872, lng: 126.9942, rentRef: { one: '58만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 종로구 (26.01~26.12)' } },
-    { id: 'hanyang', name: '한양대학교', region: '서울', area: '서울 성동구 · 왕십리·행당', lat: 37.5572, lng: 127.0453, rentRef: { one: '55만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성동구 (26.01~26.12)' } },
-    { id: 'cau', name: '중앙대학교', region: '서울', area: '서울 동작구 · 흑석동', lat: 37.5051, lng: 126.9571, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 동작구 (26.01~26.12)' } },
-    { id: 'khu', name: '경희대학교', region: '서울', area: '서울 동대문구 · 회기동', lat: 37.5962, lng: 127.0525, rentRef: { one: '55만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 동대문구 (26.01~26.12)' } },
-    { id: 'hufs', name: '한국외국어대학교', region: '서울', area: '서울 동대문구 · 이문동', lat: 37.5973, lng: 127.0588, rentRef: { one: '55만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 동대문구 (26.01~26.12)' } },
-    { id: 'konkuk', name: '건국대학교', region: '서울', area: '서울 광진구 · 화양동', lat: 37.5408, lng: 127.0793, rentRef: { one: '55만', dep: '1,000만', off: '89만', src: '국토부 실거래 · 광진구 4,575건 (26.01~26.12)' } },
-    { id: 'sejong', name: '세종대학교', region: '서울', area: '서울 광진구 · 군자동', lat: 37.5503, lng: 127.0731, rentRef: { one: '55만', dep: '1,000만', off: '89만', src: '국토부 실거래 · 광진구 군자동 (26.01~26.12)' } },
-    { id: 'hongik', name: '홍익대학교', region: '서울', area: '서울 마포구 · 상수·서교', lat: 37.5515, lng: 126.9250, rentRef: { one: '65만', dep: '1,000만', off: '76만', src: '국토부 실거래 · 마포구 3,625건 (26.01~26.12)' } },
-    { id: 'sogang', name: '서강대학교', region: '서울', area: '서울 마포구 · 대흥·신촌', lat: 37.5509, lng: 126.9410, rentRef: { one: '65만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 마포구 (26.01~26.12)' } },
-    { id: 'ewha', name: '이화여자대학교', region: '서울', area: '서울 서대문구 · 대현동', lat: 37.5618, lng: 126.9468, rentRef: { one: '57만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 서대문구 (26.01~26.12)' } },
-    { id: 'sookmyung', name: '숙명여자대학교', region: '서울', area: '서울 용산구 · 청파동', lat: 37.5459, lng: 126.9647, rentRef: { one: '60만', src: '국토부 시군구 실거래 · 용산구 (26.01~26.12)' } },
-    { id: 'kookmin', name: '국민대학교', region: '서울', area: '서울 성북구 · 정릉동', lat: 37.6109, lng: 126.9970, rentRef: { one: '50만', src: '국토부 시군구 실거래 · 성북구 (26.01~26.12)' } },
-    { id: 'ssu', name: '숭실대학교', region: '서울', area: '서울 동작구 · 상도동', lat: 37.4963, lng: 126.9574, rentRef: { one: '50만', dep: '1,000만', src: '국토부 실거래 · 상도동 (26.01~26.12)' } },
-    { id: 'dongguk', name: '동국대학교', region: '서울', area: '서울 중구 · 필동·충무로', lat: 37.5583, lng: 127.0002, rentRef: { one: '65만', src: '국토부 시군구 실거래 · 서울 중구 (26.01~26.12)' } },
-    { id: 'kw', name: '광운대학교', region: '서울', area: '서울 노원구 · 월계동', lat: 37.6195, lng: 127.0598, rentRef: { one: '44만', src: '국토부 시군구 실거래 · 노원구 (26.01~26.12)' } },
-    { id: 'seoultech', name: '서울과학기술대학교', region: '서울', area: '서울 노원구 · 공릉동', lat: 37.6317, lng: 127.0775, rentRef: { one: '44만', src: '국토부 시군구 실거래 · 노원구 (26.01~26.12)' } },
-    { id: 'uos', name: '서울시립대학교', region: '서울', area: '서울 동대문구 · 전농동', lat: 37.5838, lng: 127.0588, rentRef: { one: '55만', src: '국토부 시군구 실거래 · 동대문구 (26.01~26.12)' } },
-    { id: 'ajou', name: '아주대학교', region: '경기·인천', area: '경기 수원 · 영통구 원천동', lat: 37.2820, lng: 127.0462, rentRef: { one: '47만', avg: '43만', src: '국토부 실거래 · 수원 영통구/우만동 (26.01~26.12)' } },
-    { id: 'khu-g', name: '경희대학교 국제', region: '경기·인천', area: '경기 용인 · 기흥구 영통', lat: 37.2430, lng: 127.0811, rentRef: { one: '47만', src: '국토부 시군구 실거래 · 용인 기흥구 (26.01~26.12)' } },
-    { id: 'skku-n', name: '성균관대학교 자연', region: '경기·인천', area: '경기 수원 · 장안구 율전동', lat: 37.2938, lng: 126.9749, rentRef: { one: '40만', src: '국토부 시군구 실거래 · 수원 장안구 (26.01~26.12)' } },
-    { id: 'inha', name: '인하대학교', region: '경기·인천', area: '인천 미추홀구 · 용현동', lat: 37.4500, lng: 126.6535, rentRef: { one: '47만', dep: '500만', off: '65만', src: '국토부 실거래 · 용현동 1,054건 (25.12~26.11)' } },
-    { id: 'inu', name: '인천대학교', region: '경기·인천', area: '인천 연수구 · 송도동', lat: 37.3752, lng: 126.6329, rentRef: { one: '65만', dep: '500만', off: '70만', src: '국토부 실거래 · 연수구 734건 (26.01~26.12)' } },
-    { id: 'gachon', name: '가천대학교', region: '경기·인천', area: '경기 성남 · 수정구 복정동', lat: 37.4508, lng: 127.1288, rentRef: { one: '40만', avg: '45만', src: '국토부 실거래 · 성남 수정구/태평동 (26.01~26.12)' } },
-    { id: 'dankook', name: '단국대학교 죽전', region: '경기·인천', area: '경기 용인 · 수지구 죽전동', lat: 37.3219, lng: 127.1268, rentRef: { one: '52만', src: '국토부 시군구 실거래 · 용인 수지구 (26.01~26.12)' } },
-    { id: 'hy-erica', name: '한양대학교 ERICA', region: '경기·인천', area: '경기 안산 · 상록구 사동', lat: 37.2974, lng: 126.8355, rentRef: { one: '35만', src: '국토부 시군구 실거래 · 안산 상록구 (26.01~26.12)' } },
-    { id: 'knu', name: '경북대학교', region: '대구·경북', area: '대구 북구 · 산격동', lat: 35.8906, lng: 128.6121, rentRef: { one: '30만', dep: '300만', src: '국토부 실거래가 · 산격·복현동 897건' } },
-    { id: 'yu', name: '영남대학교', region: '대구·경북', area: '경북 경산 · 대동', lat: 35.8361, lng: 128.7544, rentRef: { one: '28만', dep: '150만', src: '국토부 실거래가 · 조영·대동 486건' } },
-    { id: 'kmu', name: '계명대학교', region: '대구·경북', area: '대구 달서구 · 신당동', lat: 35.8554, lng: 128.4875, rentRef: { one: '30만', src: '국토부 시군구 실거래 · 대구 달서구 (26.01~26.12)' } },
-    { id: 'daegu-med', name: '영대병원 · 대구남구', region: '대구·경북', area: '대구 남구 · 대명동', lat: 35.8391, lng: 128.5749, rentRef: { one: '30만', src: '국토부 시군구 실거래 · 대구 남구 (26.01~26.12)' } },
-    { id: 'postech', name: '포항공과대학교', region: '대구·경북', area: '경북 포항 · 남구 효자동', lat: 36.0142, lng: 129.3257, rentRef: { one: '30만', src: '국토부 시군구 실거래 · 포항 남구 (26.01~26.12)' } },
-    { id: 'cnu', name: '충남대학교', region: '대전·충청', area: '대전 유성구 · 궁동', lat: 36.3690, lng: 127.3447, rentRef: { one: '37만', dep: '500만', src: '국토부 실거래가 · 궁·죽동 938건' } },
-    { id: 'kaist', name: 'KAIST', region: '대전·충청', area: '대전 유성구 · 어은동', lat: 36.3721, lng: 127.3604, rentRef: { one: '35만', src: '국토부 시군구 실거래 · 대전 유성구 (26.01~26.12)' } },
-    { id: 'cbnu', name: '충북대학교', region: '대전·충청', area: '충북 청주 · 서원구 사창동', lat: 36.6285, lng: 127.4562, rentRef: { one: '36만', dep: '300만', src: '국토부 실거래가 · 복대·사창동 2,290건' } },
-    { id: 'koreatech', name: '단국대·상명대 천안', region: '대전·충청', area: '충남 천안 · 동남구 안서동', lat: 36.8350, lng: 127.1765, rentRef: { one: '44만', dep: '300만', src: '국토부 실거래가 · 안서·두정동 기준' } },
-    { id: 'jnu', name: '전남대학교', region: '광주·전라', area: '광주 북구 · 용봉동', lat: 35.1764, lng: 126.9058, rentRef: { one: '35만', dep: '200만', src: '국토부 실거래가 · 용봉·신안동 732건' } },
-    { id: 'chosun', name: '조선대학교', region: '광주·전라', area: '광주 동구 · 서석동', lat: 35.1422, lng: 126.9344, rentRef: { one: '36만', src: '국토부 시군구 실거래 · 광주 동구 (26.01~26.12)' } },
-    { id: 'jbnu', name: '전북대학교', region: '광주·전라', area: '전북 전주 · 덕진구 덕진동', lat: 35.8468, lng: 127.1293, rentRef: { one: '30만', dep: '300만', src: '국토부 실거래가 · 금암·덕진동 748건' } },
-    { id: 'kangwon', name: '강원대학교', region: '강원·제주', area: '강원 춘천 · 효자동', lat: 37.8693, lng: 127.7445, rentRef: { one: '35만', dep: '300만', src: '국토부 실거래가 · 효자·석사동 1,652건' } },
-    { id: 'jejunu', name: '제주대학교', region: '강원·제주', area: '제주 제주시 · 아라동', lat: 33.4559, lng: 126.5621, rentRef: { one: '47만', dep: '200만', src: '국토부 실거래가 · 아라일동 503건' } },
-    // 서울 추가 (국토부 2026.01~2026.12 통일 기준)
-    { id: 'hansung', name: '한성대학교', region: '서울', area: '서울 성북구 · 삼선동', lat: 37.5825, lng: 127.0103, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성북구 (26.01~26.12)' } },
-    { id: 'sungshin', name: '성신여자대학교', region: '서울', area: '서울 성북구 · 동선동', lat: 37.5913, lng: 127.0221, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성북구 (26.01~26.12)' } },
-    { id: 'duksung', name: '덕성여자대학교', region: '서울', area: '서울 도봉구 · 쌍문동', lat: 37.6512, lng: 127.0162, rentRef: { one: '45만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 도봉구 (26.01~26.12)' } },
-    { id: 'dongduk', name: '동덕여자대학교', region: '서울', area: '서울 성북구 · 하월곡동', lat: 37.6063, lng: 127.0419, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성북구 (26.01~26.12)' } },
-    { id: 'seokyeong', name: '서경대학교', region: '서울', area: '서울 성북구 · 정릉동', lat: 37.6149, lng: 127.0132, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성북구 (26.01~26.12)' } },
-    { id: 'sahmyook', name: '삼육대학교', region: '서울', area: '서울 노원구 · 공릉동', lat: 37.6435, lng: 127.1057, rentRef: { one: '44만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 노원구 (26.01~26.12)' } },
-    { id: 'swu', name: '서울여자대학교', region: '서울', area: '서울 노원구 · 공릉동', lat: 37.6281, lng: 127.0905, rentRef: { one: '44만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 노원구 (26.01~26.12)' } },
-    { id: 'mju_seoul', name: '명지대학교(서울)', region: '서울', area: '서울 서대문구 · 남가좌동', lat: 37.5802, lng: 126.9235, rentRef: { one: '57만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 서대문구 (26.01~26.12)' } },
-    { id: 'smu_seoul', name: '상명대학교(서울)', region: '서울', area: '서울 종로구 · 홍지동', lat: 37.6026, lng: 126.9553, rentRef: { one: '58만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 종로구 (26.01~26.12)' } },
-    { id: 'kyonggi_seoul', name: '경기대학교(서울)', region: '서울', area: '서울 서대문구 · 충정로', lat: 37.5653, lng: 126.9617, rentRef: { one: '57만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 서대문구 (26.01~26.12)' } },
-    { id: 'chongshin', name: '총신대학교', region: '서울', area: '서울 동작구 · 사당동', lat: 37.4889, lng: 126.9668, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 동작구 (26.01~26.12)' } },
-    { id: 'skhu', name: '성공회대학교', region: '서울', area: '서울 구로구 · 항동', lat: 37.4875, lng: 126.8256, rentRef: { one: '48만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 구로구 (26.01~26.12)' } },
-    { id: 'karts', name: '한국예술종합학교', region: '서울', area: '서울 성북구 · 석관동', lat: 37.6042, lng: 127.0569, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성북구 (26.01~26.12)' } },
-    { id: 'knsu', name: '한국체육대학교', region: '서울', area: '서울 송파구 · 오륜동', lat: 37.5194, lng: 127.1310, rentRef: { one: '64만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 송파구 (26.01~26.12)' } },
-    { id: 'snue', name: '서울교육대학교', region: '서울', area: '서울 서초구 · 서초동', lat: 37.4895, lng: 127.0156, rentRef: { one: '70만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 서초구 (26.01~26.12)' } },
-    // 경기·인천 추가
-    { id: 'kyonggi', name: '경기대학교(수원)', region: '경기·인천', area: '경기 수원 · 영통구 이의동', lat: 37.3005, lng: 127.0358, rentRef: { one: '47만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 수원 영통구 (26.01~26.12)' } },
-    { id: 'catholic', name: '가톨릭대학교', region: '경기·인천', area: '경기 부천 · 역곡동', lat: 37.4864, lng: 126.8018, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부천시 (26.01~26.12)' } },
-    { id: 'kau', name: '한국항공대학교', region: '경기·인천', area: '경기 고양 · 덕양구 화전동', lat: 37.6001, lng: 126.8655, rentRef: { one: '45만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 고양 덕양구 (26.01~26.12)' } },
-    { id: 'tukorea', name: '한국공학대학교', region: '경기·인천', area: '경기 시흥 · 정왕동', lat: 37.3401, lng: 126.7335, rentRef: { one: '41만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 시흥시 (26.01~26.12)' } },
-    { id: 'mju_yongin', name: '명지대학교(용인)', region: '경기·인천', area: '경기 용인 · 처인구 남동', lat: 37.2246, lng: 127.1879, rentRef: { one: '47만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 용인시 (26.01~26.12)' } },
-    { id: 'kangnam', name: '강남대학교', region: '경기·인천', area: '경기 용인 · 기흥구 구갈동', lat: 37.2757, lng: 127.1325, rentRef: { one: '45만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 용인 기흥구 (26.01~26.12)' } },
-    { id: 'anyang', name: '안양대학교', region: '경기·인천', area: '경기 안양 · 만안구 안양동', lat: 37.3917, lng: 126.9197, rentRef: { one: '44만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 안양 만안구 (26.01~26.12)' } },
-    { id: 'sungkyul', name: '성결대학교', region: '경기·인천', area: '경기 안양 · 만안구 안양동', lat: 37.3797, lng: 126.9287, rentRef: { one: '44만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 안양 만안구 (26.01~26.12)' } },
-    { id: 'hanshin', name: '한신대학교', region: '경기·인천', area: '경기 오산 · 양산동', lat: 37.1932, lng: 127.0226, rentRef: { one: '39만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 오산시 (26.01~26.12)' } },
-    { id: 'hufs_global', name: '한국외국어대학교(글로벌)', region: '경기·인천', area: '경기 용인 · 처인구 모현읍', lat: 37.3372, lng: 127.2654, rentRef: { one: '47만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 용인시 (26.01~26.12)' } },
-    // 대전·충청 추가
-    { id: 'cju', name: '청주대학교', region: '대전·충청', area: '충북 청주 · 청원구 내덕동', lat: 36.6524, lng: 127.4945, rentRef: { one: '38만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 청주 청원구 (26.01~26.12)' } },
-    { id: 'knue', name: '한국교원대학교', region: '대전·충청', area: '충북 청주 · 흥덕구 강내면', lat: 36.6095, lng: 127.3600, rentRef: { one: '45만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 청주 흥덕구 (26.01~26.12)' } },
-    { id: 'baekseok', name: '백석대학교', region: '대전·충청', area: '충남 천안 · 동남구 안서동', lat: 36.8398, lng: 127.1856, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 천안 동남구 (26.01~26.12)' } },
-    { id: 'hoseo', name: '호서대학교', region: '대전·충청', area: '충남 아산 · 배방읍', lat: 36.7366, lng: 127.0748, rentRef: { one: '39만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 아산시 (26.01~26.12)' } },
-    { id: 'sch', name: '순천향대학교', region: '대전·충청', area: '충남 아산 · 신창면', lat: 36.7697, lng: 126.9317, rentRef: { one: '39만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 아산시 (26.01~26.12)' } },
-    { id: 'kongju', name: '국립공주대학교', region: '대전·충청', area: '충남 공주 · 신관동', lat: 36.4691, lng: 127.1419, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 공주시 (26.01~26.12)' } },
-    { id: 'hannam', name: '한남대학교', region: '대전·충청', area: '대전 대덕구 · 오정동', lat: 36.3536, lng: 127.4209, rentRef: { one: '32만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 대전 대덕구 (26.01~26.12)' } },
-    { id: 'korea_sejong', name: '고려대학교(세종)', region: '대전·충청', area: '세종 조치원읍', lat: 36.6114, lng: 127.2872, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 세종시 (26.01~26.12)' } },
-    { id: 'hongik_sejong', name: '홍익대학교(세종)', region: '대전·충청', area: '세종 조치원읍', lat: 36.6203, lng: 127.2876, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 세종시 (26.01~26.12)' } },
-    // 부산·경남·대구·경북 추가
-    { id: 'bufs', name: '부산외국어대학교', region: '부산·경남', area: '부산 금정구 · 남산동', lat: 35.2673, lng: 129.0785, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산 금정구 (26.01~26.12)' } },
-    { id: 'silla', name: '신라대학교', region: '부산·경남', area: '부산 사상구 · 괘법동', lat: 35.1684, lng: 128.9963, rentRef: { one: '34만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산 사상구 (26.01~26.12)' } },
-    { id: 'dongseo', name: '동서대학교', region: '부산·경남', area: '부산 사상구 · 주례동', lat: 35.1455, lng: 129.0074, rentRef: { one: '34만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산 사상구 (26.01~26.12)' } },
-    { id: 'kmou', name: '국립한국해양대학교', region: '부산·경남', area: '부산 영도구 · 동삼동', lat: 35.0759, lng: 129.0894, rentRef: { one: '33만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산 영도구 (26.01~26.12)' } },
-    { id: 'unist', name: '울산과학기술원(UNIST)', region: '부산·경남', area: '울산 울주군 · 언양읍', lat: 35.5736, lng: 129.1897, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 울산 울주군 (26.01~26.12)' } },
-    { id: 'handong', name: '한동대학교', region: '대구·경북', area: '경북 포항 · 북구 흥해읍', lat: 36.1032, lng: 129.3883, rentRef: { one: '26만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 포항 북구 (26.01~26.12)' } },
-    { id: 'kumoh', name: '국립금오공과대학교', region: '대구·경북', area: '경북 구미 · 양호동', lat: 36.1457, lng: 128.3935, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 구미시 (26.01~26.12)' } },
-    { id: 'dcu', name: '대구가톨릭대학교', region: '대구·경북', area: '경북 경산 · 하양읍', lat: 35.9122, lng: 128.8077, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 경산시 (26.01~26.12)' } },
-    { id: 'daegu', name: '대구대학교', region: '대구·경북', area: '경북 경산 · 진량읍', lat: 35.9015, lng: 128.8509, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 경산시 (26.01~26.12)' } },
-    // 광주·전라·강원 추가
-    { id: 'wku', name: '원광대학교', region: '광주·전라', area: '전북 익산 · 신동', lat: 35.9693, lng: 126.9574, rentRef: { one: '32만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 익산시 (26.01~26.12)' } },
-    { id: 'scnu', name: '국립순천대학교', region: '광주·전라', area: '전남 순천 · 매곡동', lat: 34.9685, lng: 127.4796, rentRef: { one: '36만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 순천시 (26.01~26.12)' } },
-    { id: 'hallym', name: '한림대학교', region: '강원·제주', area: '강원 춘천 · 옥천동', lat: 37.8861, lng: 127.7377, rentRef: { one: '37만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 춘천시 (26.01~26.12)' } },
-    { id: 'yonsei_mirae', name: '연세대학교(미래)', region: '강원·제주', area: '강원 원주 · 흥업면', lat: 37.2817, lng: 127.9015, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 원주시 (26.01~26.12)' } }
+    // 서울 핵심 1인가구 생활권 (16)
+    { id: 'gangnam', name: '강남 · 역삼 · 선릉', region: '서울', area: '서울 강남구', lat: 37.4979, lng: 127.0276, rentRef: { one: '78만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 강남구 (26.01~26.12)' } },
+    { id: 'seocho', name: '서초 · 교대 · 양재', region: '서울', area: '서울 서초구', lat: 37.4895, lng: 127.0156, rentRef: { one: '70만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 서초구 (26.01~26.12)' } },
+    { id: 'songpa', name: '잠실 · 방이 · 오륜', region: '서울', area: '서울 송파구', lat: 37.5145, lng: 127.1059, rentRef: { one: '64만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 송파구 (26.01~26.12)' } },
+    { id: 'gangseo', name: '화곡 · 마곡 · 발산', region: '서울', area: '서울 강서구', lat: 37.5509, lng: 126.8495, rentRef: { one: '62만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 강서구 (26.01~26.12)' } },
+    { id: 'hongik', name: '홍대 · 합정 · 상수', region: '서울', area: '서울 마포구', lat: 37.5515, lng: 126.9250, rentRef: { one: '65만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 마포구 (26.01~26.12)' } },
+    { id: 'dongguk', name: '충무로 · 을지로 · 명동', region: '서울', area: '서울 중구', lat: 37.5583, lng: 127.0002, rentRef: { one: '65만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 서울 중구 (26.01~26.12)' } },
+    { id: 'sookmyung', name: '용산 · 청파 · 효창', region: '서울', area: '서울 용산구', lat: 37.5459, lng: 126.9647, rentRef: { one: '60만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 용산구 (26.01~26.12)' } },
+    { id: 'skku', name: '혜화 · 종로 · 광화문', region: '서울', area: '서울 종로구', lat: 37.5872, lng: 126.9942, rentRef: { one: '58만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 종로구 (26.01~26.12)' } },
+    { id: 'yonsei', name: '신촌 · 연희 · 남가좌', region: '서울', area: '서울 서대문구', lat: 37.5658, lng: 126.9386, rentRef: { one: '57만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 서대문구 (26.01~26.12)' } },
+    { id: 'hanyang', name: '왕십리 · 행당 · 성수', region: '서울', area: '서울 성동구', lat: 37.5572, lng: 127.0453, rentRef: { one: '55만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성동구 (26.01~26.12)' } },
+    { id: 'konkuk', name: '화양 · 건대 · 군자', region: '서울', area: '서울 광진구', lat: 37.5408, lng: 127.0793, rentRef: { one: '55만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 광진구 (26.01~26.12)' } },
+    { id: 'khu', name: '회기 · 전농 · 이문', region: '서울', area: '서울 동대문구', lat: 37.5962, lng: 127.0525, rentRef: { one: '55만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 동대문구 (26.01~26.12)' } },
+    { id: 'hansung', name: '삼선 · 성신 · 안암', region: '서울', area: '서울 성북구', lat: 37.5825, lng: 127.0103, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성북구 (26.01~26.12)' } },
+    { id: 'ssu', name: '상도 · 사당 · 흑석', region: '서울', area: '서울 동작구', lat: 37.4963, lng: 126.9574, rentRef: { one: '50만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 동작구 (26.01~26.12)' } },
+    { id: 'snu', name: '신림 · 봉천 · 관악', region: '서울', area: '서울 관악구', lat: 37.4783, lng: 126.9516, rentRef: { one: '48만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 관악구 (26.01~26.12)' } },
+    { id: 'kw', name: '공릉 · 월계 · 노원', region: '서울', area: '서울 노원구', lat: 37.6261, lng: 127.0725, rentRef: { one: '44만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 노원구 (26.01~26.12)' } },
+    // 경기·인천 핵심 1인가구 생활권 (10)
+    { id: 'inu', name: '송도 · 연수', region: '경기·인천', area: '인천 연수구', lat: 37.3752, lng: 126.6329, rentRef: { one: '65만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 인천 연수구 (26.01~26.12)' } },
+    { id: 'dankook', name: '죽전 · 수지', region: '경기·인천', area: '경기 용인 수지구', lat: 37.3219, lng: 127.1268, rentRef: { one: '52만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 용인 수지구 (26.01~26.12)' } },
+    { id: 'ajou', name: '영통 · 원천 · 광교', region: '경기·인천', area: '경기 수원 영통구', lat: 37.2820, lng: 127.0462, rentRef: { one: '47만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 수원 영통구 (26.01~26.12)' } },
+    { id: 'kangnam', name: '기흥 · 구갈', region: '경기·인천', area: '경기 용인 기흥구', lat: 37.2757, lng: 127.1325, rentRef: { one: '45만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 용인 기흥구 (26.01~26.12)' } },
+    { id: 'kau', name: '고양 · 덕양 · 화전', region: '경기·인천', area: '경기 고양 덕양구', lat: 37.6001, lng: 126.8655, rentRef: { one: '45만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 고양 덕양구 (26.01~26.12)' } },
+    { id: 'inha', name: '용현 · 주안 · 미추홀', region: '경기·인천', area: '인천 미추홀구', lat: 37.4500, lng: 126.6535, rentRef: { one: '43만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 미추홀구 (26.01~26.12)' } },
+    { id: 'tukorea', name: '정왕 · 시흥', region: '경기·인천', area: '경기 시흥시', lat: 37.3401, lng: 126.7335, rentRef: { one: '41만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 시흥시 (26.01~26.12)' } },
+    { id: 'gachon', name: '성남 수정 · 복정 · 태평', region: '경기·인천', area: '경기 성남 수정구', lat: 37.4508, lng: 127.1288, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 성남 수정구 (26.01~26.12)' } },
+    { id: 'catholic', name: '부천 · 역곡 · 중동', region: '경기·인천', area: '경기 부천시', lat: 37.4864, lng: 126.8018, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부천시 (26.01~26.12)' } },
+    { id: 'hy-erica', name: '안산 상록 · 사동', region: '경기·인천', area: '경기 안산 상록구', lat: 37.2974, lng: 126.8355, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 안산 상록구 (26.01~26.12)' } },
+    // 부산·경남 (7)
+    { id: 'ulsan', name: '울산 남구 · 삼산 · 무거', region: '부산·경남', area: '울산 남구', lat: 35.5439, lng: 129.2564, rentRef: { one: '37만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 울산 남구 (26.01~26.12)' } },
+    { id: 'pknu', name: '대연 · 용호 · 문현', region: '부산·경남', area: '부산 남구', lat: 35.1342, lng: 129.1030, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산 남구 (26.01~26.12)' } },
+    { id: 'donga', name: '하단 · 당리 · 사하', region: '부산·경남', area: '부산 사하구', lat: 35.1145, lng: 128.9682, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산 사하구 (26.01~26.12)' } },
+    { id: 'deu', name: '서면 · 가야 · 전포', region: '부산·경남', area: '부산 부산진구', lat: 35.1578, lng: 129.0591, rentRef: { one: '33만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산진구 (26.01~26.12)' } },
+    { id: 'pnu', name: '장전 · 온천장 · 금정', region: '부산·경남', area: '부산 금정구', lat: 35.2335, lng: 129.0810, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 부산 금정구 (26.01~26.12)' } },
+    { id: 'cwnu', name: '창원 사림 · 봉림 · 상남', region: '부산·경남', area: '경남 창원 의창구', lat: 35.2458, lng: 128.6812, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 창원 의창구 (26.01~26.12)' } },
+    { id: 'inje', name: '김해 어방 · 삼방 · 내외', region: '부산·경남', area: '경남 김해시', lat: 35.2498, lng: 128.9024, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 김해시 (26.01~26.12)' } },
+    // 대구·경북 (4)
+    { id: 'kmu', name: '대구 달서 · 신당 · 성서', region: '대구·경북', area: '대구 달서구', lat: 35.8554, lng: 128.4875, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 대구 달서구 (26.01~26.12)' } },
+    { id: 'yu', name: '경산 조영 · 대동 · 하양', region: '대구·경북', area: '경북 경산시', lat: 35.8361, lng: 128.7544, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 경산시 (26.01~26.12)' } },
+    { id: 'knu', name: '대구 북구 · 산격 · 복현', region: '대구·경북', area: '대구 북구', lat: 35.8906, lng: 128.6121, rentRef: { one: '29만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 대구 북구 (26.01~26.12)' } },
+    { id: 'postech', name: '포항 남구 · 효자 · 이동', region: '대구·경북', area: '경북 포항 남구', lat: 36.0142, lng: 129.3257, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 포항 남구 (26.01~26.12)' } },
+    // 대전·충청 (4)
+    { id: 'sejong', name: '세종 조치원 · 도담', region: '대전·충청', area: '세종시', lat: 36.4800, lng: 127.2890, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 세종시 (26.01~26.12)' } },
+    { id: 'baekseok', name: '천안 안서 · 두정 · 신부', region: '대전·충청', area: '충남 천안 동남구', lat: 36.8398, lng: 127.1856, rentRef: { one: '40만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 천안 동남구 (26.01~26.12)' } },
+    { id: 'cnu', name: '대전 유성 · 궁동 · 봉명', region: '대전·충청', area: '대전 유성구', lat: 36.3690, lng: 127.3447, rentRef: { one: '35만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 대전 유성구 (26.01~26.12)' } },
+    { id: 'cbnu', name: '청주 서원 · 사창 · 복대', region: '대전·충청', area: '충북 청주 서원구', lat: 36.6285, lng: 127.4562, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 청주 서원구 (26.01~26.12)' } },
+    // 광주·전라·강원·제주 (4)
+    { id: 'jnu', name: '광주 북구 · 용봉 · 문흥', region: '광주·전라', area: '광주 북구', lat: 35.1764, lng: 126.9058, rentRef: { one: '32만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 광주 북구 (26.01~26.12)' } },
+    { id: 'jbnu', name: '전주 덕진 · 금암 · 신시가지', region: '광주·전라', area: '전북 전주 덕진구', lat: 35.8468, lng: 127.1293, rentRef: { one: '30만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 전주 덕진구 (26.01~26.12)' } },
+    { id: 'kangwon', name: '춘천 효자 · 석사', region: '강원·제주', area: '강원 춘천시', lat: 37.8693, lng: 127.7445, rentRef: { one: '37만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 춘천시 (26.01~26.12)' } },
+    { id: 'jejunu', name: '제주 아라 · 연동 · 노형', region: '강원·제주', area: '제주 제주시', lat: 33.4890, lng: 126.4983, rentRef: { one: '43만', dep: '2,000만↓', scope: '구', src: '국토부 시군구 실거래 · 제주시 (26.01~26.12)' } }
   ];
 
   const REGIONS = ['전체', '서울', '경기·인천', '부산·경남', '대구·경북', '대전·충청', '광주·전라', '강원·제주'];
@@ -1206,7 +1153,7 @@
 
   // State
   let customCampuses = load('jt_c_custom', []);
-  const ALL_CAMPUS = { id: 'all', name: '동네 · 대학 선택', region: '전국', area: '2030 1인가구 · 취준생 주거 커뮤니티', lat: 36.3504, lng: 127.3845, rentRef: null, isAll: true };
+  const ALL_CAMPUS = { id: 'all', name: '우리 동네 선택', region: '전국', area: '2030 1인가구 주거 · 소통', lat: 36.3504, lng: 127.3845, rentRef: null, isAll: true };
   let currentCampusId = load('jt_campus_v2', 'all');
   let posts = load('jt_c_posts', []);
   let comments = load('jt_c_comments', {});
@@ -1259,7 +1206,7 @@
 
   function renderHeader() {
     const c = curCampus();
-    document.getElementById('campusName').textContent = c.isAll ? '동네 · 대학 선택' : c.name;
+    document.getElementById('campusName').textContent = c.isAll ? '우리 동네 선택' : c.name;
     document.getElementById('campusArea').textContent = c.area;
     document.getElementById('partySub').textContent = c.isAll ? '전국 이웃과 배달비 나누기' : `${c.name} 주변 이웃과 배달비 나누기`;
     document.getElementById('mapTitle').textContent = c.isAll ? '전국 주변 지도' : `${c.name} 주변 지도`;
@@ -1346,9 +1293,9 @@
             <div>
               <div class="jt-tile-k">${c.isAll ? '2030 1인가구 · 취준생 · 사회초년생' : `${esc(c.name)} 동네 소통`}</div>
               <div class="jt-tile-big">${c.isAll ? '집톡' : `글 ${cPosts.length}`}</div>
-              <div class="jt-tile-meta">${c.isAll ? `동네·대학을 고르면 이웃 소통과<br/>실거주 평점 후기가 바로 열려요` : `후기 ${cRevsAll.length}건${avgScore ? ' · 평균 ' + avgScore + '점' : ''}<br/>진행 중인 제보 ${cLiveCnt}건`}</div>
+              <div class="jt-tile-meta">${c.isAll ? `우리 동네를 고르면 이웃 소통과<br/>실거주 평점·시세가 바로 열려요` : `후기 ${cRevsAll.length}건${avgScore ? ' · 평균 ' + avgScore + '점' : ''}<br/>진행 중인 제보 ${cLiveCnt}건`}</div>
             </div>
-            <div class="jt-tile-foot"><span>${c.isAll ? '동네 · 대학 선택' : '평점 · 후기 보기'}</span><span>→</span></div>
+            <div class="jt-tile-foot"><span>${c.isAll ? '우리 동네 선택' : '평점 · 후기 보기'}</span><span>→</span></div>
           </button>
 
           <button type="button" class="jt-tile" id="jtTileMap">
@@ -1452,17 +1399,17 @@
     const validIds = recentIds.filter(id => allCampuses().some(u => u.id === id));
     if (validIds.length !== recentIds.length) save('jt_recent_campuses', validIds);
     const recentList = validIds.map(id => allCampuses().find(u => u.id === id)).filter(Boolean);
-    const shortUni = n => n.replace(/여자대학교$/, '여대').replace(/과학기술대학교$/, '과기대').replace(/대학교$/, '대').replace(/^국립/, '');
+    const shortUni = n => String(n || '').split(' · ')[0];
 
     bar.innerHTML = `
-      <div class="jt-recent-strip" aria-label="최근 본 대학 시세 비교">
+      <div class="jt-recent-strip" aria-label="최근 본 동네 시세 비교">
         ${recentList.map(u => `<div class="jt-rchip ${u.id === currentCampusId ? 'active' : ''}" data-rswitch="${esc(u.id)}">
           <span>${esc(shortUni(u.name))}</span>
           ${u.rentRef ? `<span class="jt-rchip-price">${esc(u.rentRef.one)}</span>` : ''}
           <button type="button" class="jt-rchip-del" data-rdel="${esc(u.id)}" aria-label="${esc(u.name)} 제거">×</button>
         </div>`).join('')}
         ${recentList.length >= 2 ? `<button type="button" class="jt-rchip-cmp" id="jtOpenCompareBtn">비교표</button>` : ''}
-        <button type="button" class="jt-rchip-add" id="jtRecentAdd">+ 대학 비교</button>
+        <button type="button" class="jt-rchip-add" id="jtRecentAdd">+ 동네 비교</button>
       </div>`;
 
     bar.querySelectorAll('[data-rswitch]').forEach(chip => {
@@ -1505,7 +1452,7 @@
     const sorted = [...list].sort((a, b) => numOf(a.rentRef?.one) - numOf(b.rentRef?.one));
     openModal(`
       <div class="sheet-head">
-        <div><div class="sheet-title">대학별 월세 비교</div><div class="muted">최근 본 ${sorted.length}곳 · 통일 기준(국토부 실거래) 낮은 순</div></div>
+        <div><div class="sheet-title">동네별 월세 비교</div><div class="muted">최근 본 ${sorted.length}곳 · 통일 기준(국토부 실거래) 낮은 순</div></div>
         <button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button>
       </div>
       <div class="muted" style="font-size:11.5px;background:var(--surface-2);padding:8px 10px;border-radius:8px;line-height:1.45;">
@@ -1513,7 +1460,7 @@
       </div>
       <div style="overflow-x:auto;">
         <table class="cmp-table">
-          <thead><tr><th>대학교</th><th>원룸 월세</th><th>정밀도 · 정보</th></tr></thead>
+          <thead><tr><th>동네</th><th>원룸 월세</th><th>정밀도 · 정보</th></tr></thead>
           <tbody>
             ${sorted.map(u => {
               const r = u.rentRef;
@@ -1530,11 +1477,11 @@
       </div>
       <div class="search-row">
         <button type="button" class="btn-outline" id="cmpShareBtn" style="flex:1;">비교 링크 복사</button>
-        <button type="button" class="btn-primary" id="cmpAddMore" style="flex:1;">+ 대학 추가</button>
+        <button type="button" class="btn-primary" id="cmpAddMore" style="flex:1;">+ 동네 추가</button>
       </div>
     `);
     document.getElementById('mClose').onclick = closeModal;
-    document.getElementById('cmpShareBtn').onclick = () => shareDeepLink({ campus: currentCampusId, tab: currentTab }, '집톡 대학별 월세 비교 링크를 복사했어요.');
+    document.getElementById('cmpShareBtn').onclick = () => shareDeepLink({ campus: currentCampusId, tab: currentTab }, '집톡 동네별 월세 비교 링크를 복사했어요.');
     document.getElementById('cmpAddMore').onclick = openCampusModal;
     document.querySelectorAll('[data-cmppick]').forEach(tr => {
       tr.onclick = () => {
@@ -2312,20 +2259,20 @@
     let pickCho = '전체';
     openModal(`
       <div class="sheet-head">
-        <div><div class="sheet-title">동네 · 대학 선택</div><div class="muted">전국 ${allCampuses().length}개 주요 대학가·생활권</div></div>
+        <div><div class="sheet-title">우리 동네 선택</div><div class="muted">전국 ${allCampuses().length}개 주요 1인가구 생활권</div></div>
         <button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button>
       </div>
       <div class="search-wrap">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="search" class="input search-input" id="uniSearch" placeholder="동네·대학·초성 검색 (예: 신촌, 한성대, ㅎㅅㄷ)" />
+        <input type="search" class="input search-input" id="uniSearch" placeholder="동네·구·초성 검색 (예: 신림, 마포, ㄱㄴ)" />
       </div>
       <div class="chip-row" id="uniChoPills" style="padding:2px 0;border-bottom:none;gap:5px;"></div>
       <div class="chip-row" id="uniRegionPills" style="padding:2px 0;border-bottom:none;"></div>
       <div class="uni-scroll" id="uniList"></div>
       <div style="border-top:1px solid var(--line);padding-top:12px;">
-        <div class="muted" style="margin-bottom:6px;">목록에 없는 대학교 직접 추가</div>
+        <div class="muted" style="margin-bottom:6px;">목록에 없는 동네 직접 추가</div>
         <div class="search-row">
-          <input type="text" class="input" id="customUniName" placeholder="예: 한국대학교 · ○○동" maxlength="28" />
+          <input type="text" class="input" id="customUniName" placeholder="예: 서울 영등포구 · 당산동" maxlength="28" />
           <button type="button" class="btn-outline" id="addUniBtn" style="flex-shrink:0;min-height:42px;">추가</button>
         </div>
       </div>
@@ -2355,7 +2302,7 @@
       if (pickCho !== '전체') parts.push(`'${esc(pickCho)}'`);
       parts.push(`가나다순 ${list.length}`);
       const headerLabel = parts.join(' · ');
-      box.innerHTML = (pickCho === '전체' && !q ? `<button type="button" class="uni-row ${currentCampusId === 'all' ? 'active' : ''}" data-uid="all" style="margin-bottom:8px;"><div><div class="uni-name">전체 · 전국 (학교 없이 보기)</div><div class="uni-area">전국 글과 후기를 한꺼번에 확인</div></div>${currentCampusId === 'all' ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>` : '') + `<div><div class="uni-reg-lbl">${headerLabel}</div><div>${list.map(u => `<button type="button" class="uni-row ${u.id === currentCampusId ? 'active' : ''}" data-uid="${esc(u.id)}"><div><div class="uni-name">${esc(u.name)}</div><div class="uni-area">${esc(u.area)}</div></div>${u.id === currentCampusId ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>`).join('')}</div></div>`;
+      box.innerHTML = (pickCho === '전체' && !q ? `<button type="button" class="uni-row ${currentCampusId === 'all' ? 'active' : ''}" data-uid="all" style="margin-bottom:8px;"><div><div class="uni-name">전체 · 전국 (동네 없이 보기)</div><div class="uni-area">전국 글과 후기를 한꺼번에 확인</div></div>${currentCampusId === 'all' ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>` : '') + `<div><div class="uni-reg-lbl">${headerLabel}</div><div>${list.map(u => `<button type="button" class="uni-row ${u.id === currentCampusId ? 'active' : ''}" data-uid="${esc(u.id)}"><div><div class="uni-name">${esc(u.name)}</div><div class="uni-area">${esc(u.area)}</div></div>${u.id === currentCampusId ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>`).join('')}</div></div>`;
       box.querySelectorAll('[data-uid]').forEach(b => { b.onclick = () => {
         const uid = b.dataset.uid;
         currentCampusId = uid; save('jt_campus_v2', currentCampusId);
@@ -2370,9 +2317,9 @@
     document.getElementById('uniSearch').oninput = drawUnis;
     document.getElementById('addUniBtn').onclick = () => {
       const raw = document.getElementById('customUniName').value.trim();
-      if (!raw) return toast('학교 이름을 입력해 주세요.');
+      if (!raw) return toast('동네 이름을 입력해 주세요.');
       const parts = raw.split('·').map(s => s.trim());
-      const nu = { id: 'custom-' + uid(), name: parts[0], region: '직접 추가', area: parts[1] || '캠퍼스 인근', lat: 37.5665, lng: 126.9780 };
+      const nu = { id: 'custom-' + uid(), name: parts[0], region: '직접 추가', area: parts[1] || '주변 생활권', lat: 37.5665, lng: 126.9780 };
       customCampuses.push(nu); save('jt_c_custom', customCampuses); currentCampusId = nu.id; save('jt_campus_v2', currentCampusId); closeModal(); renderAll(); toast(`${nu.name} 추가 완료`);
     };
     drawChos(); drawRegions(); drawUnis();
@@ -2782,7 +2729,7 @@
       if (params.tab && params.tab !== 'community') u.searchParams.set('tab', params.tab);
       const url = u.toString();
       if (navigator.share) {
-        navigator.share({ title: '집톡', text: '대학가 원룸 시세 · 실거주 후기', url }).catch(() => {});
+        navigator.share({ title: '집톡', text: '2030 1인가구 동네 소통 · 실거주 후기', url }).catch(() => {});
         return;
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
