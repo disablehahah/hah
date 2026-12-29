@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#2563EB" />
+  <meta name="theme-color" content="#0F9F6E" />
   <link rel="manifest" href="manifest.json" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://dapi.kakao.com https://*.daumcdn.net https://*.kakaocdn.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://*.kakaocdn.net; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com https://*.daumcdn.net https://*.kakaocdn.net; connect-src 'self' https://nominatim.openstreetmap.org https://dapi.kakao.com https://*.kakao.com https://*.kakaocdn.net https://*.daumcdn.net https://herxppjfthlixhfqybfy.supabase.co; frame-ancestors 'none'; base-uri 'self';" />
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
@@ -23,14 +23,14 @@
       --ink: #191f28;
       --ink-2: #4e5968;
       --ink-3: #8b95a1;
-      --accent: #2563EB;
-      --accent-soft: #EFF6FF;
-      --hot: #2563EB;
-      --hot-soft: #EFF6FF;
-      --social: #191f28;
-      --social-soft: #f5f6f8;
-      --report: #c2410c;
-      --report-soft: #fff7ed;
+      --accent: #0F9F6E;
+      --accent-soft: #ECFDF5;
+      --hot: #0F9F6E;
+      --hot-soft: #ECFDF5;
+      --social: #0F9F6E;
+      --social-soft: #ECFDF5;
+      --report: #B45309;
+      --report-soft: #FFFBEB;
       --danger: #e11d48;
       --nav-h: 58px;
       --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -44,14 +44,14 @@
       --ink: #f3f4f6;
       --ink-2: #b4bac5;
       --ink-3: #7f8896;
-      --accent: #60A5FA;
-      --accent-soft: #17253B;
-      --hot: #60A5FA;
-      --hot-soft: #17253B;
-      --social: #e5e7eb;
-      --social-soft: #232730;
-      --report: #fdba74;
-      --report-soft: #2c2015;
+      --accent: #34D399;
+      --accent-soft: #102920;
+      --hot: #34D399;
+      --hot-soft: #102920;
+      --social: #34D399;
+      --social-soft: #102920;
+      --report: #FBBF24;
+      --report-soft: #2C2210;
       --danger: #fb7185;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -192,45 +192,55 @@
     @keyframes spPop { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
     @keyframes spFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* High-density real Korean app post row */
+    /* Cozy 2000s~2010s Korean apartment-cafe high-density list */
     .post-list { display: flex; flex-direction: column; background: var(--surface); }
     .post-row {
-      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-      padding: 13px 16px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-bottom: 1px solid var(--line);
       text-align: left; width: 100%; background: var(--surface);
     }
     .post-row:active { background: var(--surface-subtle); }
     .post-main { flex: 1; min-width: 0; }
     .post-title-line {
-      display: flex; align-items: center; gap: 5px; min-width: 0; margin-bottom: 4px;
+      display: flex; align-items: center; gap: 4px; min-width: 0; margin-bottom: 3px;
     }
-    .tag {
-      flex-shrink: 0; font-size: 11px; font-weight: 700;
-      padding: 1px 6px; border-radius: 4px; line-height: 1.45;
-      background: var(--surface-subtle); color: var(--ink-2);
+    .cat-bracket {
+      flex-shrink: 0; font-size: 13px; font-weight: 700; color: var(--ink-2); white-space: nowrap;
     }
-    .tag.social { background: var(--surface-subtle); color: var(--ink); }
-    .tag.report { background: var(--report-soft); color: var(--report); }
-    .tag.sub { background: var(--accent-soft); color: var(--accent); }
+    .cat-bracket.gonggu { color: var(--accent); }
+    .cat-bracket.info { color: #0369a1; }
+    .cat-bracket.closed { color: var(--ink-3); }
+    .gonggu-state {
+      flex-shrink: 0; font-size: 10.5px; font-weight: 700; padding: 1px 5px; border-radius: 3px;
+      background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .gonggu-state.closed { background: var(--surface-subtle); color: var(--ink-3); }
     .post-title {
-      font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.015em;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
+      font-size: 14px; font-weight: 600; color: var(--ink); letter-spacing: -0.015em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto;
+    }
+    .post-cmt-inline {
+      flex-shrink: 0; font-size: 12.5px; font-weight: 700; color: var(--accent); white-space: nowrap;
+    }
+    .badge-new {
+      flex-shrink: 0; width: 14px; height: 14px; border-radius: 3px;
+      background: #e11d48; color: #ffffff; font-size: 9px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; line-height: 1;
     }
     .post-excerpt {
-      font-size: 13.5px; color: var(--ink-2); line-height: 1.45; margin-bottom: 7px;
-      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      font-size: 12.5px; color: var(--ink-3); line-height: 1.35; margin-bottom: 3px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .post-meta {
-      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-      font-size: 12px; color: var(--ink-3); font-weight: 400;
+      display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+      font-size: 11.5px; color: var(--ink-3); font-weight: 400;
     }
     .post-meta .m-loc { color: var(--ink-2); font-weight: 600; }
     .post-meta .m-like { color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; gap: 2px; }
     .post-meta .m-cmt { color: var(--ink-2); font-weight: 500; display: inline-flex; align-items: center; gap: 2px; }
     .post-thumb {
-      width: 58px; height: 58px; border-radius: 8px; object-fit: cover;
+      width: 48px; height: 48px; border-radius: 6px; object-fit: cover;
       flex-shrink: 0; border: 1px solid var(--line); background: var(--surface-subtle);
-      margin-top: 2px;
     }
     .load-more-btn {
       width: 100%; height: 48px; border-bottom: 1px solid var(--line);
@@ -266,7 +276,7 @@
       background: var(--accent); color: #ffffff;
       font-size: 14px; font-weight: 700;
       display: inline-flex; align-items: center; gap: 6px;
-      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.30);
+      box-shadow: 0 6px 18px rgba(15, 159, 110, 0.32);
     }
     .fab:active { transform: scale(0.96); }
 
@@ -551,9 +561,9 @@
 <body>
 <div id="jtSplash" aria-label="집톡">
   <svg class="sp-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="64" height="64" rx="18" fill="#2563EB"/>
+    <rect width="64" height="64" rx="18" fill="#0F9F6E"/>
     <path d="M17 31.5L32 19L47 31.5V45C47 46.1 46.1 47 45 47H19C17.9 47 17 46.1 17 45V31.5Z" fill="#FFFFFF"/>
-    <rect x="28" y="36" width="8" height="11" rx="2" fill="#2563EB"/>
+    <rect x="28" y="36" width="8" height="11" rx="2" fill="#0F9F6E"/>
   </svg>
   <div class="sp-word">집톡</div>
   <div class="sp-sub">jiptalk</div>
@@ -585,8 +595,8 @@
       <div class="cat-strip" id="catStrip"></div>
       <div class="board-bar-row2">
         <div class="scope-toggle">
-          <button type="button" class="scope-btn on" id="scopeLocalBtn">내 동네</button>
-          <button type="button" class="scope-btn" id="scopeAllBtn">전국</button>
+          <button type="button" class="scope-btn" id="scopeAptBtn">우리 아파트</button>
+          <button type="button" class="scope-btn on" id="scopeLocalBtn">우리 동네</button>
         </div>
         <button type="button" class="icon-btn" id="searchToggleBtn" aria-label="검색" style="width:28px;height:28px;">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -645,6 +655,10 @@
     <button type="button" class="menu-row" id="myAuthBtn">
       <div><div class="menu-label">GPS 동네 인증</div><div class="menu-sub" id="myAuthSub">GPS로 현재 동네 인증하기</div></div>
       <span class="menu-right"><span class="auth-badge" id="myAuthBadge">미인증</span><span style="color:var(--ink-3);">›</span></span>
+    </button>
+    <button type="button" class="menu-row" id="myAptBtn">
+      <div><div class="menu-label">우리 아파트 · 건물 설정</div><div class="menu-sub" id="myAptSub">입력하면 우리 아파트 글만 모아볼 수 있어요</div></div>
+      <span style="color:var(--ink-3);">›</span>
     </button>
     <button type="button" class="menu-row" id="myNickBtn">
       <div><div class="menu-label">닉네임 변경</div><div class="menu-sub" id="myNickSub">익명</div></div>
@@ -826,8 +840,8 @@
   ];
 
   const REGIONS = ['전체', '서울', '경기', '인천', '경남', '부산·울산', '대구·경북', '대전·세종·충청', '광주·전라', '강원·제주'];
-  const BOARD_CATS = ['전체', '인기', '자유', '친목', '제보'];
-  const WRITE_CATS = ['자유', '친목', '제보'];
+  const BOARD_CATS = ['전체', '인기', '자유', '공구', '정보', '생활', '친목'];
+  const WRITE_CATS = ['자유', '공구', '정보', '생활', '친목'];
   const SOCIAL_SUBTAGS = ['혼밥', '산책', '배달나눔', '동네친구', '운동'];
   const ALL_DISTRICT = { id: 'all', name: '우리 동네 선택', region: '전국', area: '눌러서 내 동네 인증하기', lat: 36.3504, lng: 127.3845, isAll: true };
 
@@ -855,9 +869,10 @@
   let theme = load('jt_c_theme', 'light');
   let verifiedRegion = load('jt_verified_region', null);
 
+  let myApt = load('jt_my_apt', '');
   let currentTab = 'board';
   let boardCat = '전체';
-  let feedScope = 'all'; // 기본값 '전국' (초기 유령 앱 방지)
+  let feedScope = 'local'; // 기본값 '우리 동네' ('apt' | 'local')
   let searchOpen = false;
   let searchQuery = '';
   let mapOpen = false;
@@ -964,7 +979,7 @@
       method: 'POST', headers: { Prefer: 'return=minimal' },
       body: JSON.stringify({
         id: p.id, campus_id: p.campusId, cat: p.cat,
-        title: p.subtag ? `[${p.subtag}] ${p.title}` : p.title,
+        title: encodePostTitle(p),
         body: p.body, author: p.author || '익명', likes: p.likes || 0,
         photo: p.photo || null, ts: p.createdAt
       })
@@ -1004,12 +1019,37 @@
     if (m) return { subtag: m[1], title: m[2] };
     return { subtag: '', title: String(rawTitle || '') };
   }
+  function parsePostMetaTitle(raw) {
+    let s = String(raw || '');
+    let apt = '';
+    const mApt = s.match(/^\[apt:([^\]]+)\]\s*/);
+    if (mApt) { apt = mApt[1].trim(); s = s.slice(mApt[0].length); }
+    let gongguStatus = '';
+    const mGs = s.match(/^\[(모집중|마감)\]\s*/);
+    if (mGs) { gongguStatus = mGs[1]; s = s.slice(mGs[0].length); }
+    let subtag = '';
+    const mSub = s.match(/^\[([^\]]{1,8})\]\s*/);
+    if (mSub) { subtag = mSub[1]; s = s.slice(mSub[0].length); }
+    return { apt, gongguStatus, subtag, title: s.trim() };
+  }
+  function encodePostTitle(p) {
+    const parts = [];
+    if (p.apt) parts.push(`[apt:${p.apt}]`);
+    if (p.cat === '공구') parts.push(`[${p.gongguStatus || '모집중'}]`);
+    else if (p.subtag) parts.push(`[${p.subtag}]`);
+    return (parts.length ? parts.join(' ') + ' ' : '') + p.title;
+  }
   function mapPostRow(r, prev) {
-    const pt = parseTitleSubtag(r.title);
-    const normCat = (r.cat === '관리비' || r.cat === '집주인' || r.cat === '질문') ? '제보'
-      : (r.cat === '나눔' ? '친목' : (WRITE_CATS.includes(r.cat) ? r.cat : '자유'));
+    const pt = parsePostMetaTitle(r.title);
+    const normCat = (r.cat === '관리비' || r.cat === '제보') ? '생활'
+      : (r.cat === '집주인' || r.cat === '질문') ? '정보'
+      : (r.cat === '나눔') ? '공구'
+      : (WRITE_CATS.includes(r.cat) ? r.cat : '자유');
     return {
-      id: r.id, campusId: r.campus_id, cat: normCat, subtag: pt.subtag,
+      id: r.id, campusId: r.campus_id, cat: normCat,
+      apt: pt.apt || (prev ? prev.apt : ''),
+      gongguStatus: normCat === '공구' ? (pt.gongguStatus || (prev ? prev.gongguStatus : '모집중')) : '',
+      subtag: pt.subtag,
       title: pt.title, body: r.body, author: r.author || '익명',
       likes: Number(r.likes || 0), photo: r.photo || null,
       createdAt: Number(r.ts || r.created_at || Date.now()),
@@ -1189,7 +1229,7 @@
     const c = curCampus();
     const lbl = splitDistrictLabel(c);
     document.getElementById('campusName').textContent = lbl.main;
-    document.getElementById('campusSub').textContent = lbl.sub;
+    document.getElementById('campusSub').textContent = myApt ? `${myApt} · ${lbl.sub}` : lbl.sub;
     updateNotifBadge();
   }
   function getMyNotifs() {
@@ -1242,10 +1282,18 @@
   }
   function renderBoard() {
     renderCatStrip();
+    document.getElementById('scopeAptBtn').classList.toggle('on', feedScope === 'apt');
     document.getElementById('scopeLocalBtn').classList.toggle('on', feedScope === 'local');
-    document.getElementById('scopeAllBtn').classList.toggle('on', feedScope === 'all');
 
-    const base = posts.filter(p => !reportedPosts[p.id] && (feedScope === 'all' ? true : inCampus(p.campusId)));
+    const aptNorm = (myApt || '').trim().toLowerCase();
+    const base = posts.filter(p => {
+      if (reportedPosts[p.id]) return false;
+      if (feedScope === 'apt') {
+        if (!aptNorm) return false;
+        return String(p.apt || '').trim().toLowerCase() === aptNorm;
+      }
+      return inCampus(p.campusId);
+    });
 
     // HOT 2-line summary
     const hotEl = document.getElementById('hotWrap');
@@ -1257,8 +1305,8 @@
       hotEl.innerHTML = `<div class="hot-box">${hotCandidates.map(p => `
         <button type="button" class="hot-row" data-pid="${esc(p.id)}">
           <span class="hot-badge">HOT</span>
-          <span class="hot-title">${p.subtag ? `[${esc(p.subtag)}] ` : ''}${esc(p.title)}</span>
-          <span class="hot-meta">♥ ${p.likes||0} · 💬 ${comments[p.id]?.length||0}</span>
+          <span class="hot-title">[${esc(p.cat)}] ${esc(p.title)}</span>
+          <span class="hot-meta">[${comments[p.id]?.length||0}]</span>
         </button>
       `).join('')}</div>`;
       hotEl.querySelectorAll('[data-pid]').forEach(btn => btn.onclick = () => openPostDetail(btn.dataset.pid));
@@ -1272,43 +1320,60 @@
     }
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
-      list = list.filter(p => (p.title + ' ' + p.body + ' ' + (p.subtag||'')).toLowerCase().includes(q));
+      list = list.filter(p => (p.title + ' ' + p.body + ' ' + (p.subtag||'') + ' ' + (p.apt||'')).toLowerCase().includes(q));
     }
 
     const listEl = document.getElementById('postList');
     if (!list.length) {
-      const c = curCampus();
+      if (feedScope === 'apt') {
+        listEl.innerHTML = `
+          <div class="empty-wrap" style="padding:56px 20px;text-align:center;">
+            <div class="empty-title" style="margin-bottom:4px;">${!aptNorm ? '우리 아파트 이름을 먼저 설정해 주세요.' : '아직 우리 아파트 첫 글이 없어요'}</div>
+            <div class="sec-sub" style="margin-bottom:16px;">${!aptNorm ? '내 정보 탭에서 아파트·건물 이름을 입력하면 모아볼 수 있어요.' : `${esc(myApt)} 이웃들의 첫 소식을 기다리고 있어요.`}</div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              ${!aptNorm ? '<button type="button" class="btn btn-accent" id="setAptNowBtn">아파트 이름 설정</button>' : ''}
+              <button type="button" class="btn btn-ghost" id="switchLocalNow">우리 동네 글 보기</button>
+            </div>
+          </div>`;
+        const sa = document.getElementById('setAptNowBtn');
+        if (sa) sa.onclick = openAptModal;
+        const sl = document.getElementById('switchLocalNow');
+        if (sl) sl.onclick = () => { feedScope = 'local'; renderBoard(); };
+        return;
+      }
       listEl.innerHTML = `
         <div class="empty-wrap" style="padding:56px 20px;text-align:center;">
           <div class="empty-title" style="margin-bottom:4px;">${searchQuery ? '검색 결과가 없어요.' : '아직 올라온 글이 없어요.'}</div>
-          <div class="sec-sub" style="margin-bottom:${feedScope==='local' && !c.isAll ? '16px' : '0'};">${searchQuery ? '다른 검색어로 찾아보세요.' : '우측 하단 버튼으로 첫 이야기를 남겨 보세요.'}</div>
-          ${feedScope==='local' && !c.isAll ? '<button type="button" class="btn btn-ghost" id="switchAllNow">전국 글 보기</button>' : ''}
+          <div class="sec-sub">${searchQuery ? '다른 검색어로 찾아보세요.' : '우측 하단 버튼으로 첫 이야기를 남겨 보세요.'}</div>
         </div>`;
-      const sw = document.getElementById('switchAllNow');
-      if (sw) sw.onclick = () => { feedScope = 'all'; renderBoard(); };
       return;
     }
 
+    const nowMs = Date.now();
     listEl.innerHTML = list.map(p => {
       const cCnt = comments[p.id]?.length || 0;
       const isLiked = !!likes[p.id];
-      const dShort = feedScope === 'all' ? shortDistrictName(p.campusId) : '';
+      const isNew = (nowMs - Number(p.createdAt || 0)) < 86400000;
+      const isGonggu = p.cat === '공구';
+      const gs = isGonggu ? (p.gongguStatus || '모집중') : '';
+      const bracketCls = isGonggu ? (gs === '마감' ? 'cat-bracket closed' : 'cat-bracket gonggu') : (p.cat === '정보' ? 'cat-bracket info' : 'cat-bracket');
       return `
         <button type="button" class="post-row" data-pid="${esc(p.id)}">
           <div class="post-main">
             <div class="post-title-line">
-              <span class="${tagClass(p.cat)}">${esc(p.cat)}</span>
-              ${p.subtag ? `<span class="tag sub">${esc(p.subtag)}</span>` : ''}
-              <span class="post-title">${esc(p.title)}</span>
+              <span class="${bracketCls}">[${esc(p.cat)}]</span>
+              ${isGonggu ? `<span class="gonggu-state ${gs==='마감'?'closed':''}">${esc(gs)}</span>` : ''}
+              <span class="post-title" style="${gs==='마감'?'color:var(--ink-3);':''}">${esc(p.title)}</span>
+              ${cCnt > 0 ? `<span class="post-cmt-inline">[${cCnt}]</span>` : ''}
+              ${isNew ? `<span class="badge-new" aria-label="새 글">N</span>` : ''}
             </div>
-            <div class="post-excerpt">${esc(p.body)}</div>
             <div class="post-meta">
-              ${dShort ? `<span class="m-loc">${esc(dShort)}</span><span>·</span>` : ''}
-              <span class="m-like">${isLiked?'♥':'♡'} ${p.likes||0}</span>
-              <span>·</span>
-              <span class="m-cmt">댓글 ${cCnt}</span>
+              ${p.apt ? `<span class="m-loc">${esc(p.apt)}</span><span>·</span>` : ''}
+              <span>${esc(p.author || '익명')}</span>
               <span>·</span>
               <span>${relTime(p.createdAt)}</span>
+              <span>·</span>
+              <span class="m-like">${isLiked?'♥':'♡'} ${p.likes||0}</span>
             </div>
           </div>
           ${p.photo ? `<img class="post-thumb" src="${p.photo}" alt="" loading="lazy" />` : ''}
@@ -1332,8 +1397,9 @@
       full: true,
       body: `
         <div class="detail-head">
-          <span class="${tagClass(p.cat)}">${esc(p.cat)}</span>
-          ${p.subtag ? `<span class="tag sub">${esc(p.subtag)}</span>` : ''}
+          <span class="cat-bracket ${p.cat==='공구' ? (p.gongguStatus==='마감'?'closed':'gonggu') : ''}">[${esc(p.cat)}]</span>
+          ${p.cat === '공구' ? `<span class="gonggu-state ${p.gongguStatus==='마감'?'closed':''}" id="dtGongguBadge">${esc(p.gongguStatus || '모집중')}</span>` : ''}
+          ${p.apt ? `<strong>${esc(p.apt)}</strong><span>·</span>` : ''}
           <strong>${esc(p.author || '익명')}</strong>
           <span>· ${relTime(p.createdAt)}</span>
           <span>· ${esc(dName.split(' (')[0])}</span>
@@ -1344,6 +1410,7 @@
         <div class="detail-actions">
           <div class="act-group">
             <button type="button" class="act-btn ${isLiked?'liked':''}" id="dtLikeBtn">♥ 공감 ${p.likes||0}</button>
+            ${isMine && p.cat === '공구' ? `<button type="button" class="act-btn" id="dtToggleGongguBtn" style="color:var(--accent);border-color:var(--accent);">${p.gongguStatus==='마감'?'다시 모집중으로':'공구 마감하기'}</button>` : ''}
           </div>
           <div class="act-group">
             ${isMine
@@ -1377,6 +1444,17 @@
       document.getElementById('dtLikeBtn').textContent = `♥ 공감 ${p.likes}`;
       sbUpdatePost(p.id, { likes: p.likes });
       renderBoard(); renderMyTab();
+    };
+    const tgBtn = document.getElementById('dtToggleGongguBtn');
+    if (tgBtn) tgBtn.onclick = () => {
+      p.gongguStatus = p.gongguStatus === '마감' ? '모집중' : '마감';
+      save('jt_c_posts', posts);
+      sbUpdatePost(p.id, { title: encodePostTitle(p) });
+      const bdg = document.getElementById('dtGongguBadge');
+      if (bdg) { bdg.textContent = p.gongguStatus; bdg.classList.toggle('closed', p.gongguStatus === '마감'); }
+      tgBtn.textContent = p.gongguStatus === '마감' ? '다시 모집중으로' : '공구 마감하기';
+      renderBoard();
+      showToast(`공구 상태가 [${p.gongguStatus}]으로 바뀌었어요.`);
     };
     const editBtn = document.getElementById('dtEditBtn');
     if (editBtn) editBtn.onclick = () => openComposeModal({ editPost: p });
@@ -1526,20 +1604,24 @@
       if (editPost) {
         editPost.cat = selCat; editPost.subtag = selSub;
         editPost.title = title; editPost.body = body; editPost.photo = photoData;
+        if (selCat === '공구' && !editPost.gongguStatus) editPost.gongguStatus = '모집중';
+        if (selCat !== '공구') editPost.gongguStatus = '';
         save('jt_c_posts', posts);
-        sbUpdatePost(editPost.id, { cat: selCat, title: selSub ? `[${selSub}] ${title}` : title, body, photo: photoData });
+        sbUpdatePost(editPost.id, { cat: selCat, title: encodePostTitle(editPost), body, photo: photoData });
         closeModal(); renderBoard(); showToast('글이 수정되었어요.');
       } else {
         const p = {
           id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
           campusId: curCampus().id, cat: selCat, subtag: selSub,
+          apt: myApt || '',
+          gongguStatus: selCat === '공구' ? '모집중' : '',
           title, body, author: myNick || '익명', likes: 0, photo: photoData,
           createdAt: Date.now(), authorId: anonId
         };
         posts.unshift(p); myPostIds[p.id] = true;
         save('jt_c_posts', posts); save('jt_my_posts', myPostIds);
         sbInsertPost(p);
-        closeModal(); renderBoard(); renderMyTab(); showToast('글이 등록되었어요!');
+        closeModal(); renderBoard(); renderMyTab(); showToast(selCat === '공구' ? '공구 [모집중] 글이 등록됐어요!' : '글이 등록되었어요!');
       }
     };
   }
@@ -1966,6 +2048,8 @@
       ab.classList.toggle('ok', isAuth);
     }
     document.getElementById('myNickSub').textContent = myNick || '익명';
+    const aptSub = document.getElementById('myAptSub');
+    if (aptSub) aptSub.textContent = myApt ? `현재: ${myApt}` : '입력하면 우리 아파트 글만 모아볼 수 있어요';
     applyTheme();
   }
   function openMyPostsModal() {
@@ -2011,8 +2095,28 @@
   document.getElementById('modalRoot').onclick = (e) => { if (e.target.id === 'modalRoot') closeModal(); };
   document.getElementById('lightbox').onclick = () => document.getElementById('lightbox').classList.remove('open');
 
+  function openAptModal() {
+    openModal({
+      title: '우리 아파트 · 건물 설정',
+      body: `
+        <div class="field">
+          <label>아파트 또는 건물 이름</label>
+          <input class="input" id="aptNameInput" placeholder="예: 자이아파트, 센트럴빌라" maxlength="24" value="${esc(myApt)}" />
+          <div class="sec-sub" style="margin-top:6px;">입력한 이름으로 <strong>우리 아파트</strong> 게시판이 필터링되고, 글 쓸 때도 자동으로 표시돼요.</div>
+        </div>
+      `,
+      foot: `<button type="button" class="btn btn-accent" id="saveAptBtn" style="width:100%;height:44px;">저장하기</button>`
+    });
+    document.getElementById('saveAptBtn').onclick = () => {
+      myApt = document.getElementById('aptNameInput').value.trim();
+      save('jt_my_apt', myApt);
+      closeModal(); renderAll();
+      showToast(myApt ? `${myApt}으로 설정됐어요.` : '아파트 설정이 해제됐어요.');
+    };
+  }
+  document.getElementById('scopeAptBtn').onclick = () => { feedScope = 'apt'; renderBoard(); };
   document.getElementById('scopeLocalBtn').onclick = () => { feedScope = 'local'; renderBoard(); };
-  document.getElementById('scopeAllBtn').onclick = () => { feedScope = 'all'; renderBoard(); };
+  document.getElementById('myAptBtn').onclick = openAptModal;
   document.getElementById('searchToggleBtn').onclick = () => {
     searchOpen = !searchOpen;
     document.getElementById('searchDrawer').classList.toggle('hidden', !searchOpen);
