@@ -5,7 +5,7 @@
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#059669",
+  "theme_color": "#0F9F6E",
   "icons": [
     {
       "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%230F9F6E'/%3E%3Cpath d='M51 94.5L96 57L141 94.5V135C141 138.3 138.3 141 135 141H57C53.7 141 51 138.3 51 135V94.5Z' fill='%23FFFFFF'/%3E%3Crect x='84' y='108' width='24' height='33' rx='6' fill='%230F9F6E'/%3E%3C/svg%3E",

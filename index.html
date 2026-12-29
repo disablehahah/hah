@@ -3,52 +3,50 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#059669" />
+  <meta name="theme-color" content="#0F9F6E" />
   <link rel="manifest" href="manifest.json" />
   <title>집톡</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
-      --bg: #F2F4F6;
-      --surface: #FFFFFF;
-      --surface-subtle: #F7F8FA;
-      --line: #E5E8EB;
-      --line-strong: #D1D6DB;
-      --ink: #111827;
-      --ink-2: #4B5563;
-      --ink-3: #8B95A1;
-      --accent: #059669;
-      --accent-soft: #E8F8F1;
-      --hot: #E11D48;
-      --hot-soft: #FFF1F2;
-      --social: #059669;
-      --social-soft: #E8F8F1;
-      --report: #D97706;
-      --report-soft: #FEF3C7;
-      --danger: #E11D48;
-      --card-shadow: 0 2px 10px rgba(17, 24, 39, 0.045);
-      --nav-h: 60px;
+      --bg: #FAF9F6;
+      --surface: #FAF9F6;
+      --surface-subtle: #F2EFE8;
+      --line: #EBE7DE;
+      --line-strong: #DAD4C8;
+      --ink: #191f28;
+      --ink-2: #4e5968;
+      --ink-3: #8b95a1;
+      --accent: #0F9F6E;
+      --accent-soft: #ECFDF5;
+      --hot: #0F9F6E;
+      --hot-soft: #ECFDF5;
+      --social: #0F9F6E;
+      --social-soft: #ECFDF5;
+      --report: #B45309;
+      --report-soft: #FFFBEB;
+      --danger: #e11d48;
+      --nav-h: 58px;
       --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     html.dark {
-      --bg: #0D1117;
-      --surface: #161B22;
-      --surface-subtle: #1F242C;
-      --line: #2B313B;
-      --line-strong: #3B4350;
-      --ink: #F3F4F6;
-      --ink-2: #B1BAC4;
-      --ink-3: #7D8590;
+      --bg: #0f1115;
+      --surface: #15181e;
+      --surface-subtle: #1e222a;
+      --line: #232730;
+      --line-strong: #343a46;
+      --ink: #f3f4f6;
+      --ink-2: #b4bac5;
+      --ink-3: #7f8896;
       --accent: #34D399;
       --accent-soft: #102920;
-      --hot: #FB7185;
-      --hot-soft: #2E141B;
+      --hot: #34D399;
+      --hot-soft: #102920;
       --social: #34D399;
       --social-soft: #102920;
       --report: #FBBF24;
       --report-soft: #2C2210;
-      --danger: #FB7185;
-      --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+      --danger: #fb7185;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -638,221 +636,15 @@
     }
     .range-val { width: 28px; text-align: right; font-weight: 800; color: var(--accent); font-size: 13px; flex-shrink: 0; }
     .bldg-sub-scores { font-size: 11px; color: var(--ink-3); margin-top: 3px; }
-
-    /* === v56 Heavyweight Polish, Interactions & Super-App Hub === */
-    .app-shell { box-shadow: 0 0 36px rgba(15, 23, 42, 0.08); }
-    @keyframes tabFadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    main:not(.hidden) { animation: tabFadeIn 0.22s var(--ease); }
-    @keyframes popBounce {
-      0% { transform: scale(1); }
-      35% { transform: scale(1.24); }
-      65% { transform: scale(0.92); }
-      100% { transform: scale(1); }
-    }
-    .pop-anim { animation: popBounce 0.34s var(--ease); }
-    .btn:active, .cat-chip:active, .qa-item:active, .menu-row:active, .stat-cell:active, .rx-btn:active, .badge-tile:active {
-      transform: scale(0.96);
-    }
-    .ptr-bar {
-      height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;
-      font-size: 12px; font-weight: 700; color: var(--accent);
-      background: var(--surface-subtle); transition: height 0.18s var(--ease);
-    }
-    .ptr-bar.active { height: 40px; border-bottom: 1px solid var(--line); }
-
-    .qa-card {
-      margin: 10px 12px 0; padding: 14px 10px 12px;
-      background: var(--surface); border-radius: 18px;
-      box-shadow: var(--card-shadow); border: 1px solid var(--line);
-    }
-    .qa-head { display: flex; justify-content: space-between; align-items: center; padding: 0 6px 10px; }
-    .qa-title { font-size: 13px; font-weight: 800; color: var(--ink); letter-spacing: -0.2px; }
-    .qa-sub { font-size: 11px; color: var(--ink-3); font-weight: 600; }
-    .qa-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px 4px; }
-    .qa-item {
-      display: flex; flex-direction: column; align-items: center; gap: 5px;
-      padding: 6px 2px; border-radius: 12px; transition: transform 0.12s, background 0.12s;
-    }
-    .qa-item:hover { background: var(--surface-subtle); }
-    .qa-ico {
-      width: 42px; height: 42px; border-radius: 14px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 19px; background: var(--surface-subtle); border: 1px solid var(--line);
-    }
-    .qa-ico.c-green { background: #E8F8F1; border-color: #C6F0DD; }
-    .qa-ico.c-blue  { background: #EFF6FF; border-color: #DBEAFE; }
-    .qa-ico.c-amber { background: #FEF3C7; border-color: #FDE68A; }
-    .qa-ico.c-rose  { background: #FFF1F2; border-color: #FFE4E6; }
-    .qa-ico.c-violet{ background: #F5F3FF; border-color: #EDE9FE; }
-    .qa-ico.c-slate { background: #F1F5F9; border-color: #E2E8F0; }
-    html.dark .qa-ico.c-green { background: #102920; border-color: #164E38; }
-    html.dark .qa-ico.c-blue  { background: #15243A; border-color: #1E3A5F; }
-    html.dark .qa-ico.c-amber { background: #2D220F; border-color: #5C4315; }
-    html.dark .qa-ico.c-rose  { background: #2D161C; border-color: #5A2431; }
-    html.dark .qa-ico.c-violet{ background: #221B36; border-color: #3D2F66; }
-    html.dark .qa-ico.c-slate { background: #1E242D; border-color: #333C49; }
-    .qa-lbl { font-size: 11.5px; font-weight: 700; color: var(--ink-2); letter-spacing: -0.2px; }
-
-    .rent-mini-card {
-      margin: 10px 12px 0; padding: 14px 16px;
-      background: var(--surface); border-radius: 18px;
-      box-shadow: var(--card-shadow); border: 1px solid var(--line);
-      display: flex; flex-direction: column; gap: 8px;
-      text-align: left; width: calc(100% - 24px);
-    }
-    .rent-mini-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .rent-mini-badge {
-      font-size: 10.5px; font-weight: 800; color: var(--accent);
-      background: var(--accent-soft); padding: 3px 8px; border-radius: 99px;
-    }
-    .rent-mini-val { font-size: 19px; font-weight: 900; color: var(--ink); letter-spacing: -0.4px; }
-    .rent-mini-val span { color: var(--accent); }
-    .rent-pos-track {
-      position: relative; height: 8px; border-radius: 99px;
-      background: linear-gradient(90deg, #10B981 0%, #F59E0B 55%, #EF4444 100%);
-      margin: 4px 0 2px;
-    }
-    .rent-pos-dot {
-      position: absolute; top: 50%; width: 16px; height: 16px;
-      border-radius: 50%; background: var(--surface);
-      border: 3.5px solid var(--ink); transform: translate(-50%, -50%);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-    }
-    .rent-pos-labels {
-      display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink-3); font-weight: 700;
-    }
-
-    .board-feed-wrap {
-      margin: 10px 12px 16px; background: var(--surface);
-      border-radius: 18px; overflow: hidden;
-      border: 1px solid var(--line); box-shadow: var(--card-shadow);
-    }
-    .board-feed-wrap .warm-hello {
-      padding: 11px 16px; background: var(--surface-subtle);
-      border-bottom: 1px solid var(--line); font-weight: 600;
-    }
-    .board-feed-wrap .post-list { background: var(--surface); }
-
-    .rank-row {
-      display: flex; flex-direction: column; gap: 4px;
-      padding: 10px 2px; border-bottom: 1px solid var(--line); cursor: pointer;
-    }
-    .rank-row:last-child { border-bottom: none; }
-    .rank-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
-    .rank-num { display: inline-flex; width: 22px; font-weight: 900; color: var(--accent); }
-    .rank-bar-track { height: 8px; border-radius: 99px; background: var(--surface-subtle); overflow: hidden; }
-    .rank-bar-fill { height: 100%; border-radius: 99px; background: var(--accent); transition: width 0.35s var(--ease); }
-    .rank-bar-fill.high { background: #E11D48; }
-    .rank-seg { display: flex; gap: 6px; margin-bottom: 10px; }
-    .rank-seg button {
-      flex: 1; height: 36px; border-radius: 10px; font-size: 12.5px; font-weight: 800;
-      background: var(--surface-subtle); color: var(--ink-2); border: 1px solid var(--line);
-    }
-    .rank-seg button.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-
-    .rx-bar {
-      display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
-      margin: 12px 0 4px; padding: 10px 0;
-      border-top: 1px dashed var(--line); border-bottom: 1px dashed var(--line);
-    }
-    .rx-btn {
-      display: inline-flex; align-items: center; gap: 4px;
-      height: 32px; padding: 0 10px; border-radius: 99px;
-      background: var(--surface-subtle); border: 1px solid var(--line);
-      font-size: 12px; font-weight: 700; color: var(--ink-2);
-      transition: transform 0.12s, background 0.12s, border-color 0.12s;
-    }
-    .rx-btn.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 800; }
-    .bm-btn.on { background: #FEF3C7; border-color: #F59E0B; color: #B45309; }
-
-    .rl-box {
-      padding: 28px 16px; border-radius: 18px;
-      background: var(--surface-subtle); border: 2px solid var(--line-strong);
-      text-align: center; margin: 10px 0 14px;
-    }
-    .rl-emoji { font-size: 46px; line-height: 1.1; margin-bottom: 8px; display: inline-block; }
-    .rl-name { font-size: 24px; font-weight: 900; color: var(--ink); letter-spacing: -0.5px; }
-    .rl-sub { font-size: 12.5px; color: var(--ink-3); margin-top: 4px; font-weight: 600; }
-
-    .calc-result {
-      padding: 16px; border-radius: 14px;
-      background: var(--accent-soft); border: 1px solid var(--accent); margin-top: 12px;
-    }
-    .calc-big { font-size: 24px; font-weight: 900; color: var(--accent); letter-spacing: -0.5px; }
-    .calc-row { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-2); margin-top: 6px; font-weight: 600; }
-
-    .chk-prog { height: 10px; border-radius: 99px; background: var(--surface-subtle); overflow: hidden; margin: 6px 0 14px; }
-    .chk-prog-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.25s var(--ease); }
-    .chk-row {
-      display: flex; align-items: center; gap: 10px; padding: 11px 4px;
-      border-bottom: 1px solid var(--line); cursor: pointer;
-    }
-    .chk-box {
-      width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--line-strong);
-      display: flex; align-items: center; justify-content: center; font-size: 13px;
-      color: #fff; flex-shrink: 0; font-weight: 900;
-    }
-    .chk-row.done .chk-box { background: var(--accent); border-color: var(--accent); }
-    .chk-row.done .chk-txt { text-decoration: line-through; color: var(--ink-3); }
-    .chk-txt { font-size: 13.5px; font-weight: 600; color: var(--ink); }
-
-    .manner-card {
-      margin: 12px; padding: 16px;
-      background: var(--surface); border-radius: 18px;
-      border: 1px solid var(--line); box-shadow: var(--card-shadow);
-    }
-    .manner-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .manner-label { font-size: 13px; font-weight: 800; color: var(--ink); }
-    .manner-temp { font-size: 20px; font-weight: 900; color: var(--accent); }
-    .manner-track { height: 10px; border-radius: 99px; background: var(--surface-subtle); overflow: hidden; }
-    .manner-fill {
-      height: 100%; border-radius: 99px;
-      background: linear-gradient(90deg, #10B981, #F59E0B, #EF4444);
-      transition: width 0.45s var(--ease);
-    }
-    .manner-hint { font-size: 11.5px; color: var(--ink-3); margin-top: 6px; font-weight: 600; }
-    .stat-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 12px 12px; }
-    .stat-4 .stat-cell {
-      background: var(--surface); border: 1px solid var(--line);
-      border-radius: 14px; padding: 12px 6px; text-align: center;
-      box-shadow: var(--card-shadow); cursor: pointer;
-    }
-    .stat-4 .stat-num { font-size: 18px; font-weight: 900; color: var(--ink); }
-    .stat-4 .stat-lbl { font-size: 11px; color: var(--ink-3); font-weight: 700; margin-top: 2px; }
-    .badge-card {
-      margin: 0 12px 12px; padding: 14px;
-      background: var(--surface); border-radius: 18px;
-      border: 1px solid var(--line); box-shadow: var(--card-shadow);
-    }
-    .badge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
-    .badge-tile {
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      padding: 8px 4px; border-radius: 12px; background: var(--surface-subtle);
-      border: 1px solid var(--line); opacity: 0.45; filter: grayscale(0.8);
-      transition: transform 0.12s, opacity 0.2s;
-    }
-    .badge-tile.earned { opacity: 1; filter: none; background: var(--accent-soft); border-color: var(--accent); }
-    .badge-ico { font-size: 20px; }
-    .badge-name { font-size: 10.5px; font-weight: 800; color: var(--ink); text-align: center; }
-    .menu-card {
-      margin: 0 12px 24px; background: var(--surface);
-      border-radius: 18px; border: 1px solid var(--line);
-      box-shadow: var(--card-shadow); overflow: hidden;
-    }
-    .menu-card .menu-row:last-child { border-bottom: none; }
-    #tab-reviews .section, #tab-reviews #revRentBanner, #tab-reviews .rev-filter-bar { background: var(--surface); }
   </style>
   <script src="kakao-config.js"></script>
 </head>
 <body>
 <div id="jtSplash" aria-label="집톡">
   <svg class="sp-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect width="64" height="64" rx="18" fill="#059669"/>
+    <rect width="64" height="64" rx="18" fill="#0F9F6E"/>
     <path d="M17 31.5L32 19L47 31.5V45C47 46.1 46.1 47 45 47H19C17.9 47 17 46.1 17 45V31.5Z" fill="#FFFFFF"/>
-    <rect x="28" y="36" width="8" height="11" rx="2" fill="#059669"/>
+    <rect x="28" y="36" width="8" height="11" rx="2" fill="#0F9F6E"/>
   </svg>
   <div class="sp-word">집톡</div>
   <div class="sp-sub">jiptalk</div>
@@ -907,29 +699,9 @@
       <button type="button" class="btn btn-ghost" id="searchClearBtn" style="height:36px;padding:0 10px;">닫기</button>
     </div>
 
-    <div class="ptr-bar" id="ptrBar">↻ 아래로 당겨서 새로고침</div>
-    <div class="qa-card">
-      <div class="qa-head">
-        <span class="qa-title">동네 생활 퀵 메뉴</span>
-        <span class="qa-sub">눌러서 바로 써 보기</span>
-      </div>
-      <div class="qa-grid">
-        <button type="button" class="qa-item" id="qaGongguBtn"><span class="qa-ico c-green">⚡</span><span class="qa-lbl">번개 공구</span></button>
-        <button type="button" class="qa-item" id="qaReportBtn"><span class="qa-ico c-amber">🚨</span><span class="qa-lbl">생활 제보</span></button>
-        <button type="button" class="qa-item" id="qaCalcBtn"><span class="qa-ico c-blue">💸</span><span class="qa-lbl">전월세 계산</span></button>
-        <button type="button" class="qa-item" id="qaRankBtn"><span class="qa-ico c-rose">📈</span><span class="qa-lbl">시세 랭킹</span></button>
-        <button type="button" class="qa-item" id="qaRouletteBtn"><span class="qa-ico c-violet">🎲</span><span class="qa-lbl">오늘 뭐먹지</span></button>
-        <button type="button" class="qa-item" id="qaCheckBtn"><span class="qa-ico c-green">✅</span><span class="qa-lbl">입주 체크</span></button>
-        <button type="button" class="qa-item" id="qaCompareBtn"><span class="qa-ico c-blue">⚖️</span><span class="qa-lbl">동네 비교</span></button>
-        <button type="button" class="qa-item" id="qaBookmarkBtn"><span class="qa-ico c-slate">🔖</span><span class="qa-lbl">스크랩</span></button>
-      </div>
-    </div>
-    <button type="button" class="rent-mini-card" id="homeRentMiniCard"></button>
-    <div class="board-feed-wrap">
-      <div id="warmHelloBar" class="warm-hello"></div>
-      <div id="hotWrap"></div>
-      <div id="postList" class="post-list"></div>
-    </div>
+    <div id="warmHelloBar" class="warm-hello"></div>
+    <div id="hotWrap"></div>
+    <div id="postList" class="post-list"></div>
   </main>
 
   <!-- Tab 2: 집 후기 (심플 주소 검색 + 시세 비교 + 건물 평점) -->
@@ -976,61 +748,39 @@
 
   <!-- Tab 3: 내 정보 -->
   <main id="tab-my" class="hidden">
-    <div class="manner-card">
-      <div class="manner-top">
-        <span class="manner-label">이웃 신뢰 온도</span>
-        <span class="manner-temp" id="mannerTempLbl">36.5°C</span>
-      </div>
-      <div class="manner-track"><div class="manner-fill" id="mannerFillBar" style="width:36.5%;"></div></div>
-      <div class="manner-hint" id="mannerHint">첫 동네 인증·글쓰기·공구 참여로 온도를 올려 보세요!</div>
+    <div class="stat-3">
+      <div class="stat-cell"><div class="stat-num" id="statMyPosts">0</div><div class="stat-lbl">내가 쓴 글</div></div>
+      <div class="stat-cell"><div class="stat-num" id="statMyReviews">0</div><div class="stat-lbl">집 후기</div></div>
+      <div class="stat-cell"><div class="stat-num" id="statMyLikes">0</div><div class="stat-lbl">받은 공감</div></div>
     </div>
-    <div class="stat-4">
-      <button type="button" class="stat-cell" id="statMyPostsBtn"><div class="stat-num" id="statMyPosts">0</div><div class="stat-lbl">내 글</div></button>
-      <button type="button" class="stat-cell" id="statMyGongguBtn"><div class="stat-num" id="statMyGonggu">0</div><div class="stat-lbl">참여 공구</div></button>
-      <button type="button" class="stat-cell" id="statMyScrapBtn"><div class="stat-num" id="statMyScraps">0</div><div class="stat-lbl">스크랩</div></button>
-      <button type="button" class="stat-cell" id="statMyRevBtn"><div class="stat-num" id="statMyReviews">0</div><div class="stat-lbl">집 후기</div></button>
-    </div>
-    <div class="badge-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-size:13px;font-weight:800;">나의 동네 배지</span>
-        <span id="badgeCountLbl" style="font-size:11.5px;font-weight:700;color:var(--accent);">0/8 달성</span>
-      </div>
-      <div class="badge-grid" id="myBadgeGrid"></div>
-    </div>
-    <div class="menu-card">
-      <button type="button" class="menu-row" id="myAuthBtn">
-        <div><div class="menu-label">GPS 동네 인증</div><div class="menu-sub" id="myAuthSub">GPS로 현재 동네 인증하기</div></div>
-        <span class="menu-right"><span class="auth-badge" id="myAuthBadge">미인증</span><span style="color:var(--ink-3);">›</span></span>
-      </button>
-      <button type="button" class="menu-row" id="myAptBtn">
-        <div><div class="menu-label">우리 아파트 찾기</div><div class="menu-sub" id="myAptSub">GPS 자동 감지 또는 주소 검색으로 선택</div></div>
-        <span class="menu-right"><span class="auth-badge" id="myAptBadge">미설정</span><span style="color:var(--ink-3);">›</span></span>
-      </button>
-      <button type="button" class="menu-row" id="myNickBtn">
-        <div><div class="menu-label">닉네임 변경</div><div class="menu-sub" id="myNickSub">익명</div></div>
-        <span style="color:var(--ink-3);">›</span>
-      </button>
-      <button type="button" class="menu-row" id="myPostsBtn">
-        <div><div class="menu-label">내가 쓴 글 보기</div><div class="menu-sub">작성한 글 모아보기 및 수정·삭제</div></div>
-        <span style="color:var(--ink-3);">›</span>
-      </button>
-      <button type="button" class="menu-row" id="myGongguBtn">
-        <div><div class="menu-label">내가 참여한 공구</div><div class="menu-sub" id="myGongguSub">참여 중인 공동구매 모아보기</div></div>
-        <span style="color:var(--ink-3);">›</span>
-      </button>
-      <button type="button" class="menu-row" id="myScrapBtn">
-        <div><div class="menu-label">스크랩한 글</div><div class="menu-sub" id="myScrapSub">다시 보고 싶은 글 모아보기</div></div>
-        <span style="color:var(--ink-3);">›</span>
-      </button>
-      <button type="button" class="menu-row" id="openTermsBtn">
-        <div><div class="menu-label">이용약관 · 커뮤니티 원칙</div><div class="menu-sub">개인정보·외부 링크 자동 차단 안내</div></div>
-        <span style="color:var(--ink-3);">›</span>
-      </button>
-      <button type="button" class="menu-row" id="resetDataBtn">
-        <div><div class="menu-label" style="color:var(--danger);">기기 데이터 초기화</div><div class="menu-sub">이 기기에 저장된 설정·초안 비우기</div></div>
-        <span style="color:var(--ink-3);">›</span>
-      </button>
-    </div>
+    <button type="button" class="menu-row" id="myAuthBtn">
+      <div><div class="menu-label">GPS 동네 인증</div><div class="menu-sub" id="myAuthSub">GPS로 현재 동네 인증하기</div></div>
+      <span class="menu-right"><span class="auth-badge" id="myAuthBadge">미인증</span><span style="color:var(--ink-3);">›</span></span>
+    </button>
+    <button type="button" class="menu-row" id="myAptBtn">
+      <div><div class="menu-label">우리 아파트 찾기</div><div class="menu-sub" id="myAptSub">GPS 자동 감지 또는 주소 검색으로 선택</div></div>
+      <span class="menu-right"><span class="auth-badge" id="myAptBadge">미설정</span><span style="color:var(--ink-3);">›</span></span>
+    </button>
+    <button type="button" class="menu-row" id="myNickBtn">
+      <div><div class="menu-label">닉네임 변경</div><div class="menu-sub" id="myNickSub">익명</div></div>
+      <span style="color:var(--ink-3);">›</span>
+    </button>
+    <button type="button" class="menu-row" id="myPostsBtn">
+      <div><div class="menu-label">내가 쓴 글 보기</div><div class="menu-sub">작성한 글 모아보기 및 수정·삭제</div></div>
+      <span style="color:var(--ink-3);">›</span>
+    </button>
+    <button type="button" class="menu-row" id="myGongguBtn">
+      <div><div class="menu-label">내가 참여한 공구</div><div class="menu-sub" id="myGongguSub">참여 중인 공동구매 모아보기</div></div>
+      <span style="color:var(--ink-3);">›</span>
+    </button>
+    <button type="button" class="menu-row" id="openTermsBtn">
+      <div><div class="menu-label">이용약관 · 커뮤니티 원칙</div><div class="menu-sub">개인정보·외부 링크 자동 차단 안내</div></div>
+      <span style="color:var(--ink-3);">›</span>
+    </button>
+    <button type="button" class="menu-row" id="resetDataBtn">
+      <div><div class="menu-label" style="color:var(--danger);">기기 데이터 초기화</div><div class="menu-sub">이 기기에 저장된 설정·초안 비우기</div></div>
+      <span style="color:var(--ink-3);">›</span>
+    </button>
   </main>
 
   <!-- Single FAB -->
@@ -1870,17 +1620,10 @@
             </div>`;
         })() : ''}
         <div class="detail-body">${esc(p.body)}</div>
-        <div class="rx-bar" id="dtRxBar">
-          ${[['like','👍','좋아요'],['heart','❤️','공감'],['tip','💡','유용해요'],['cheer','👏','응원해요']].map(([k,emo,lbl]) => {
-            const on = myReactions[p.id] === k;
-            return `<button type="button" class="rx-btn ${on?'on':''}" data-rx="${k}">${emo} ${lbl}${on?' 1':''}</button>`;
-          }).join('')}
-        </div>
         ${p.photo ? `<img class="detail-photo" id="detailPhotoImg" src="${p.photo}" alt="첨부 사진" />` : ''}
         <div class="detail-actions">
           <div class="act-group">
             <button type="button" class="act-btn ${isLiked?'liked':''}" id="dtLikeBtn">♥ 공감 ${p.likes||0}</button>
-            <button type="button" class="act-btn bm-btn ${myBookmarks[p.id]?'on':''}" id="dtBookmarkBtn">${myBookmarks[p.id]?'🔖 저장됨':'🔖 스크랩'}</button>
             <button type="button" class="act-btn" id="dtShareBtn">공유</button>
             ${isMine && p.cat === '공구' ? `<button type="button" class="act-btn" id="dtToggleGongguBtn" style="color:var(--accent);border-color:var(--accent);">${p.gongguStatus==='마감'?'다시 모집중으로':'공구 마감하기'}</button>` : ''}
           </div>
@@ -1917,36 +1660,8 @@
       sbUpdatePost(p.id, { likes: p.likes });
       renderBoard(); renderMyTab();
     };
-    const bmBtn = document.getElementById('dtBookmarkBtn');
-    if (bmBtn) bmBtn.onclick = () => {
-      const on = !myBookmarks[p.id];
-      if (on) myBookmarks[p.id] = true; else delete myBookmarks[p.id];
-      save('jt_bookmarks_v1', myBookmarks);
-      bmBtn.classList.toggle('on', on);
-      bmBtn.classList.remove('pop-anim'); void bmBtn.offsetWidth; bmBtn.classList.add('pop-anim');
-      bmBtn.textContent = on ? '🔖 저장됨' : '🔖 스크랩';
-      renderMyTab();
-      showToast(on ? '스크랩에 담았어요.' : '스크랩에서 뺐어요.');
-    };
     const shBtn = document.getElementById('dtShareBtn');
     if (shBtn) shBtn.onclick = () => shareDeepLink({ post: p.id, campus: p.campusId }, `[집톡] ${p.title}`);
-    document.querySelectorAll('#dtRxBar [data-rx]').forEach(btn => {
-      btn.onclick = () => {
-        const k = btn.dataset.rx;
-        const was = myReactions[p.id] === k;
-        if (was) delete myReactions[p.id]; else myReactions[p.id] = k;
-        save('jt_reactions_v1', myReactions);
-        const lblMap = {like:'👍 좋아요',heart:'❤️ 공감',tip:'💡 유용해요',cheer:'👏 응원해요'};
-        document.querySelectorAll('#dtRxBar [data-rx]').forEach(b => {
-          const bk = b.dataset.rx;
-          const isOn = myReactions[p.id] === bk;
-          b.classList.toggle('on', isOn);
-          b.textContent = lblMap[bk] + (isOn ? ' 1' : '');
-        });
-        btn.classList.remove('pop-anim'); void btn.offsetWidth; btn.classList.add('pop-anim');
-        if (!was) showToast('리액션을 남겼어요!');
-      };
-    });
     const jgBtn = document.getElementById('dtJoinGongguBtn');
     if (jgBtn) jgBtn.onclick = () => {
       if (lurkCampusId) { showToast('눈팅 중인 동네예요. 공구 참여는 내 인증 동네에서만 가능해요.'); return; }
@@ -2581,20 +2296,6 @@
             <div class="rent-stat-val accent">월 ${esc(r.one)}</div>
           </div>
         </div>
-        ${(() => {
-          const st = getNationalRentStats();
-          const v = parseRentNum(r.one);
-          const pct = Math.max(4, Math.min(96, Math.round(((v - st.min) / Math.max(1, st.max - st.min)) * 100)));
-          const diff = v - st.avg;
-          return `<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);">
-            <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px;">
-              <span style="color:var(--ink-2);">전국 ${st.count}개 권역 중 위치</span>
-              <span style="color:${diff <= 0 ? 'var(--accent)' : '#E11D48'};">전국 평균(${st.avg}만) 대비 ${diff > 0 ? '+' + diff : diff}만</span>
-            </div>
-            <div class="rent-pos-track"><div class="rent-pos-dot" style="left:${pct}%;"></div></div>
-            <div class="rent-pos-labels"><span>최저 ${st.min}만</span><span>평균 ${st.avg}만</span><span>최고 ${st.max}만</span></div>
-          </div>`;
-        })()}
         <div class="rent-banner-src">${esc(r.src || '국토부 실거래가 참고 (전용 23㎡ 이하 신규 계약)')}</div>
       </div>`;
   }
@@ -2604,26 +2305,22 @@
       .filter(c => c && c.rentRef && c.rentRef.one)
       .sort((a, b) => parseRentNum(a.rentRef.one) - parseRentNum(b.rentRef.one));
     if (items.length < 2) { showToast('2곳 이상 선택하면 비교할 수 있어요.'); return; }
-    const maxRent = Math.max(...items.map(c => parseRentNum(c.rentRef.one)), 1);
-    const minRent = Math.min(...items.map(c => parseRentNum(c.rentRef.one)));
-    const barsHtml = items.map((c, idx) => {
+    const rowsHtml = items.map((c, idx) => {
       const lbl = splitDistrictLabel(c);
-      const val = parseRentNum(c.rentRef.one);
-      const pct = Math.max(12, Math.round((val / maxRent) * 100));
-      const diff = val - minRent;
-      return `<div class="rank-row" data-cmp-id="${esc(c.id)}">
-        <div class="rank-top">
-          <span><span class="rank-num">${idx + 1}</span><strong>${esc(lbl.main)}</strong> <span style="font-size:11px;color:var(--ink-3);">${esc(c.area)}</span></span>
-          <strong style="color:${diff === 0 ? 'var(--accent)' : 'var(--ink)'};">월 ${esc(c.rentRef.one)} ${diff > 0 ? `<span style="font-size:11px;color:#E11D48;">(+${diff}만)</span>` : '<span style="font-size:10.5px;color:var(--accent);">최저</span>'}</strong>
-        </div>
-        <div class="rank-bar-track"><div class="rank-bar-fill ${pct > 82 ? 'high' : ''}" style="width:${pct}%;"></div></div>
-      </div>`;
+      return `<tr class="cmp-row" data-cmp-id="${esc(c.id)}">
+        <td><strong>${idx + 1}. ${esc(lbl.main)}</strong><div style="font-size:11px;color:var(--ink-3);">${esc(c.area)}</div></td>
+        <td class="num">${esc(c.rentRef.dep || '2,000만↓')}</td>
+        <td class="num" style="color:var(--accent);font-weight:800;">월 ${esc(c.rentRef.one)}</td>
+      </tr>`;
     }).join('');
     openModal({
-      title: '동네별 월세 비교 차트',
+      title: '동네별 월세 비교',
       body: `
       <div class="sec-sub" style="margin-bottom:8px;">통일 기준: 국토부 실거래 참고 (보증금 2,000만↓ · 낮은 월세 순)</div>
-      <div>${barsHtml}</div>
+      <table class="cmp-table">
+        <thead><tr><th>동네</th><th class="num">보증금</th><th class="num">원룸 월세</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
       <div class="sec-sub" style="margin-top:10px;">항목을 누르면 해당 동네로 바로 이동해요.</div>
     `,
       foot: `<button type="button" class="btn btn-accent" id="cmpConfirmBtn" style="width:100%;height:44px;">확인</button>`
@@ -2961,7 +2658,7 @@
     const myLikes = mine.reduce((s, p) => s + (p.likes || 0), 0);
     document.getElementById('statMyPosts').textContent = String(mine.length);
     document.getElementById('statMyReviews').textContent = String(reviews.length);
-    const _sl = document.getElementById('statMyLikes'); if (_sl) _sl.textContent = String(myLikes);
+    document.getElementById('statMyLikes').textContent = String(myLikes);
     document.getElementById('myAuthSub').textContent = curCampus().isAll ? 'GPS로 현재 동네 인증하기' : `현재: ${curCampus().name}`;
     const ab = document.getElementById('myAuthBadge');
     if (ab) {
@@ -3275,342 +2972,6 @@
     document.getElementById('rstNo').onclick = closeModal;
     document.getElementById('rstYes').onclick = () => { localStorage.clear(); location.reload(); };
   };
-
-
-  // === v56 State & Interactive Features ===
-  let myBookmarks = load('jt_bookmarks_v1', {});
-  let myReactions = load('jt_reactions_v1', {});
-  let myChecklist = load('jt_checklist_v1', {});
-  const CHECKLIST_12 = [
-    '수압·배수 확인 (세면대·변기·샤워기 동시)',
-    '벽지·천장 곰팡이·결로·누수 자국 체크',
-    '창문 방향(남향/동향) 및 낮 채광 확인',
-    '이중창 여부와 외풍·방음 두드려 보기',
-    '옵션 가전(에어컨·세탁기·냉장고) 작동 테스트',
-    '관리비 포함 항목(수도·인터넷·가스) 문서 확인',
-    '콘센트 위치·개수 및 휴대폰 데이터 잘 터지는지',
-    '현관 도어락·CCTV·창문 방범창 확인',
-    '쓰레기 분리수거장·음식물 처리 동선 체크',
-    '주변 밤길 가로등·편의점·세탁방 거리 확인',
-    '등기부등본 근저당·소유자 일치 여부 확인',
-    '전입신고·확정일자·전세보증보험 가능 여부'
-  ];
-  const ROULETTE_MENUS = [
-    { cat: '전체', e: '🍲', n: '김치찌개 + 계란말이', s: '실패 없는 한국인 자취 국밥' },
-    { cat: '국물', e: '🍜', n: '얼큰 짬뽕', s: '속 확 풀리는 따끈한 한 그릇' },
-    { cat: '혼밥', e: '🍱', n: '제육덮밥', s: '든든하게 배 채우는 정석' },
-    { cat: '가성비', e: '🍙', n: '편의점 삼각김밥 + 컵라면', s: '5,000원 컷 야식 조합' },
-    { cat: '야식', e: '🍗', n: '양념 반 후라이드 반', s: '오늘 하루 수고한 나에게' },
-    { cat: '혼밥', e: '🍛', n: '일본식 돈까스 카레', s: '달달짭짤 기분 전환' },
-    { cat: '국물', e: '🥘', n: '순두부찌개', s: '따뜻하고 가벼운 저녁' },
-    { cat: '야식', e: '🌶️', n: '떡볶이 + 순대 + 튀김', s: '동네 분식 최강 트리오' },
-    { cat: '가성비', e: '🥚', n: '간장계란밥 + 스팸', s: '5분 만에 뚝딱 집밥' },
-    { cat: '혼밥', e: '🥗', n: '포케 / 연어덮밥', s: '오늘은 좀 산뜻하게' },
-    { cat: '국물', e: '🥟', n: '칼국수 + 김치만두', s: '따끈하고 든든한 면치기' },
-    { cat: '야식', e: '🍕', n: '페퍼로니 피자', s: '이웃과 공구로 나눠 먹기 딱' },
-    { cat: '가성비', e: '🍝', n: '마늘 올리브 파스타', s: '집에 있는 재료로 10분 컷' },
-    { cat: '혼밥', e: '🍚', n: '비빔밥', s: '남은 반찬 털어 넣기 최고' }
-  ];
-
-  function getNationalRentStats() {
-    const vals = allCampuses()
-      .map(c => c.rentRef && c.rentRef.one ? parseRentNum(c.rentRef.one) : 0)
-      .filter(v => v > 0);
-    if (!vals.length) return { min: 30, avg: 50, max: 80, count: 0 };
-    const sum = vals.reduce((a, b) => a + b, 0);
-    return { min: Math.min(...vals), max: Math.max(...vals), avg: Math.round(sum / vals.length), count: vals.length };
-  }
-
-  function renderHomeRentMiniCard() {
-    const el = document.getElementById('homeRentMiniCard');
-    if (!el) return;
-    const c = curCampus();
-    const st = getNationalRentStats();
-    const r = c && c.rentRef && c.rentRef.one ? c.rentRef : null;
-    const lbl = c ? splitDistrictLabel(c) : { main: '우리 동네' };
-    if (!r) {
-      el.innerHTML = `<div class="rent-mini-top"><span class="rent-mini-badge">국토부 ${st.count}개 권역 시세</span><span style="font-size:12px;color:var(--ink-3);font-weight:700;">랭킹 보기 ›</span></div>
-        <div class="rent-mini-val">전국 평균 월 <span>${st.avg}만</span>원</div>`;
-    } else {
-      const v = parseRentNum(r.one);
-      const pct = Math.max(4, Math.min(96, Math.round(((v - st.min) / Math.max(1, st.max - st.min)) * 100)));
-      const diff = v - st.avg;
-      el.innerHTML = `
-        <div class="rent-mini-top">
-          <span class="rent-mini-badge">국토부 실거래 시세</span>
-          <span style="font-size:11.5px;font-weight:800;color:${diff <= 0 ? 'var(--accent)' : '#E11D48'};">전국 평균 대비 ${diff > 0 ? '+' + diff : diff}만 ›</span>
-        </div>
-        <div class="rent-mini-val">${esc(lbl.main)} 원룸 중앙값 <span>월 ${esc(r.one)}</span></div>
-        <div class="rent-pos-track"><div class="rent-pos-dot" style="left:${pct}%;"></div></div>
-        <div class="rent-pos-labels"><span>최저 ${st.min}만</span><span>평균 ${st.avg}만</span><span>최고 ${st.max}만</span></div>`;
-    }
-    el.onclick = () => openRentRankingModal('low');
-  }
-
-  function openRentRankingModal(mode = 'low') {
-    const valid = allCampuses().filter(c => c.rentRef && c.rentRef.one);
-    const render = (m) => {
-      const list = [...valid].sort((a, b) => m === 'high'
-        ? parseRentNum(b.rentRef.one) - parseRentNum(a.rentRef.one)
-        : parseRentNum(a.rentRef.one) - parseRentNum(b.rentRef.one)
-      ).slice(0, 10);
-      const maxV = Math.max(...list.map(x => parseRentNum(x.rentRef.one)), 1);
-      openModal({
-        title: '📈 전국 원룸 시세 랭킹',
-        body: `
-          <div class="rank-seg">
-            <button type="button" class="${m === 'low' ? 'on' : ''}" id="rkLowBtn">가성비 TOP 10 (저렴순)</button>
-            <button type="button" class="${m === 'high' ? 'on' : ''}" id="rkHighBtn">높은 월세 TOP 10</button>
-          </div>
-          <div class="sec-sub" style="margin-bottom:6px;">국토부 시군구 실거래 참고 (보증금 2,000만↓ · 총 ${valid.length}개 권역)</div>
-          <div>
-            ${list.map((c, i) => {
-              const l = splitDistrictLabel(c);
-              const v = parseRentNum(c.rentRef.one);
-              const pct = Math.max(12, Math.round((v / maxV) * 100));
-              return `<div class="rank-row" data-rk-id="${esc(c.id)}">
-                <div class="rank-top">
-                  <span><span class="rank-num">${i + 1}</span><strong>${esc(l.main)}</strong> <span style="font-size:11px;color:var(--ink-3);">${esc(c.area)}</span></span>
-                  <strong style="color:${m === 'high' ? '#E11D48' : 'var(--accent)'};">월 ${esc(c.rentRef.one)}</strong>
-                </div>
-                <div class="rank-bar-track"><div class="rank-bar-fill ${m === 'high' ? 'high' : ''}" style="width:${pct}%;"></div></div>
-              </div>`;
-            }).join('')}
-          </div>`,
-        foot: `<button type="button" class="btn btn-accent" id="rkCloseBtn" style="width:100%;">확인</button>`
-      });
-      document.getElementById('rkLowBtn').onclick = () => render('low');
-      document.getElementById('rkHighBtn').onclick = () => render('high');
-      document.getElementById('rkCloseBtn').onclick = closeModal;
-      document.querySelectorAll('[data-rk-id]').forEach(el => {
-        el.onclick = () => {
-          const cid = el.dataset.rkId;
-          if (!recentCampuses.includes(cid)) {
-            recentCampuses.unshift(cid);
-            recentCampuses = recentCampuses.slice(0, 6);
-            save('jt_recent_campuses_v2', recentCampuses);
-          }
-          currentCampusId = cid; save('jt_campus_v3', cid);
-          closeModal(); switchTab('reviews'); renderAll();
-          showToast('해당 동네 시세와 후기로 이동했어요.');
-        };
-      });
-    };
-    render(mode);
-  }
-
-  function openRentCalcModal() {
-    openModal({
-      title: '💸 전월세 · 실부담 계산기',
-      body: `
-        <div class="field"><label>보증금 (만원)</label><input class="input" type="number" id="ccDep" value="1000" min="0" step="100" /></div>
-        <div class="field"><label>월세 (만원)</label><input class="input" type="number" id="ccRent" value="50" min="0" step="1" /></div>
-        <div class="field"><label>관리비 (만원)</label><input class="input" type="number" id="ccFee" value="7" min="0" step="1" /></div>
-        <div class="field"><label>전월세 전환율 (%) · 연 이자 비교</label><input class="input" type="number" id="ccRate" value="5.0" min="1" max="15" step="0.1" /></div>
-        <div class="calc-result" id="ccOut"></div>`,
-      foot: `<button type="button" class="btn btn-accent" id="ccOkBtn" style="width:100%;">확인</button>`
-    });
-    const calc = () => {
-      const dep = Math.max(0, Number(document.getElementById('ccDep').value) || 0);
-      const rent = Math.max(0, Number(document.getElementById('ccRent').value) || 0);
-      const fee = Math.max(0, Number(document.getElementById('ccFee').value) || 0);
-      const rate = Math.max(0.5, Number(document.getElementById('ccRate').value) || 5);
-      const realMonth = rent + fee;
-      const yearCost = realMonth * 12;
-      const eqJeonse = Math.round(dep + (rent * 12) / (rate / 100));
-      const depUp1000 = Math.max(0, rent - Math.round((1000 * (rate / 100)) / 12 * 10) / 10);
-      document.getElementById('ccOut').innerHTML = `
-        <div style="font-size:12px;font-weight:700;color:var(--ink-2);">매달 실제 나가는 돈 (월세+관리비)</div>
-        <div class="calc-big">월 ${realMonth.toLocaleString()}만원</div>
-        <div class="calc-row"><span>1년 주거비 총액</span><strong>${yearCost.toLocaleString()}만원</strong></div>
-        <div class="calc-row"><span>전세 환산 시 (연 ${rate}%)</span><strong>약 ${eqJeonse.toLocaleString()}만원</strong></div>
-        <div class="calc-row"><span>보증금 +1,000만 올리면 월세</span><strong>약 ${depUp1000}만원</strong></div>`;
-    };
-    ['ccDep','ccRent','ccFee','ccRate'].forEach(id => { document.getElementById(id).oninput = calc; });
-    calc();
-    document.getElementById('ccOkBtn').onclick = closeModal;
-  }
-
-  function openRouletteModal() {
-    let pickCat = '전체';
-    const render = () => {
-      const pool = pickCat === '전체' ? ROULETTE_MENUS : ROULETTE_MENUS.filter(x => x.cat === pickCat);
-      openModal({
-        title: '🎲 오늘 뭐먹지? 동네 룰렛',
-        body: `
-          <div class="cat-strip" style="padding:0 0 10px;">
-            ${['전체','혼밥','국물','야식','가성비'].map(c => `<button type="button" class="cat-chip ${pickCat===c?'on':''}" data-rcat="${c}">${c}</button>`).join('')}
-          </div>
-          <div class="rl-box">
-            <div class="rl-emoji" id="rlEmoji">🎰</div>
-            <div class="rl-name" id="rlName">버튼을 눌러 돌려 보세요!</div>
-            <div class="rl-sub" id="rlSub">자취생·이웃 인기 메뉴 ${pool.length}개 대기 중</div>
-          </div>`,
-        foot: `<button type="button" class="btn btn-accent" id="rlSpinBtn" style="width:100%;height:46px;font-size:15px;">🎲 룰렛 돌리기!</button>`
-      });
-      document.querySelectorAll('[data-rcat]').forEach(b => { b.onclick = () => { pickCat = b.dataset.rcat; render(); }; });
-      document.getElementById('rlSpinBtn').onclick = () => {
-        const btn = document.getElementById('rlSpinBtn');
-        btn.disabled = true; btn.textContent = '고르는 중...';
-        let ticks = 0;
-        const em = document.getElementById('rlEmoji');
-        const nm = document.getElementById('rlName');
-        const sb = document.getElementById('rlSub');
-        const timer = setInterval(() => {
-          const item = pool[Math.floor(Math.random() * pool.length)];
-          em.textContent = item.e; nm.textContent = item.n; sb.textContent = item.s;
-          ticks++;
-          if (ticks >= 14) {
-            clearInterval(timer);
-            em.classList.remove('pop-anim'); void em.offsetWidth; em.classList.add('pop-anim');
-            btn.disabled = false; btn.textContent = '🔄 다시 돌리기';
-            showToast(`오늘 메뉴는 '${item.n}' 어때요?`);
-          }
-        }, 70);
-      };
-    };
-    render();
-  }
-
-  function openChecklistModal() {
-    const render = () => {
-      const doneCount = CHECKLIST_12.filter((_, i) => myChecklist[i]).length;
-      const pct = Math.round((doneCount / CHECKLIST_12.length) * 100);
-      openModal({
-        title: `✅ 입주·집보기 체크 (${doneCount}/${CHECKLIST_12.length})`,
-        body: `
-          <div class="sec-sub">방 보러 갈 때 놓치기 쉬운 12가지를 톡톡 체크하세요.</div>
-          <div class="chk-prog"><div class="chk-prog-fill" style="width:${pct}%;"></div></div>
-          <div>
-            ${CHECKLIST_12.map((txt, i) => `
-              <div class="chk-row ${myChecklist[i] ? 'done' : ''}" data-chk="${i}">
-                <div class="chk-box">${myChecklist[i] ? '✓' : ''}</div>
-                <div class="chk-txt">${esc(txt)}</div>
-              </div>`).join('')}
-          </div>`,
-        foot: `<div class="btn-row" style="margin:0;">
-          <button type="button" class="btn btn-ghost" id="chkResetBtn">초기화</button>
-          <button type="button" class="btn btn-accent" id="chkDoneBtn">확인</button>
-        </div>`
-      });
-      document.querySelectorAll('[data-chk]').forEach(row => {
-        row.onclick = () => {
-          const i = row.dataset.chk;
-          if (myChecklist[i]) delete myChecklist[i]; else myChecklist[i] = true;
-          save('jt_checklist_v1', myChecklist); render(); renderMyTab();
-        };
-      });
-      document.getElementById('chkResetBtn').onclick = () => { myChecklist = {}; save('jt_checklist_v1', myChecklist); render(); renderMyTab(); };
-      document.getElementById('chkDoneBtn').onclick = closeModal;
-    };
-    render();
-  }
-
-  function openMyScrapsModal() {
-    const list = posts.filter(p => myBookmarks[p.id]);
-    openModal({
-      title: `🔖 스크랩한 글 (${list.length})`,
-      body: list.length ? list.map(p => `
-        <button type="button" class="uni-row" data-scpid="${esc(p.id)}">
-          <div style="min-width:0;flex:1;padding-right:8px;">
-            <div class="uni-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[${esc(p.cat)}] ${esc(p.title)}</div>
-            <div class="uni-area">♥ ${p.likes||0} · 💬 ${comments[p.id]?.length||0} · ${relTime(p.createdAt)}</div>
-          </div>
-          <span style="color:var(--ink-3);">›</span>
-        </button>`).join('') : '<div class="empty-wrap"><div class="empty-title">아직 스크랩한 글이 없어요</div><div class="sec-sub">글 상세에서 🔖 스크랩을 눌러 담아 두세요.</div></div>'
-    });
-    document.querySelectorAll('[data-scpid]').forEach(b => { b.onclick = () => { const pid = b.dataset.scpid; closeModal(); openPostDetail(pid); }; });
-  }
-
-  function computeMannerAndBadges() {
-    const mine = posts.filter(p => myPostIds[p.id]);
-    const myLikes = mine.reduce((s, p) => s + (p.likes || 0), 0);
-    const ggCount = posts.filter(p => p.cat === '공구' && (myGongguJoins[p.id] || myPostIds[p.id])).length;
-    const scrapCount = Object.keys(myBookmarks).length;
-    const chkCount = Object.keys(myChecklist).length;
-    const rxCount = Object.keys(myReactions).length;
-    const temp = Math.min(99.0, 36.5 + (verifiedRegion ? 1.5 : 0) + (myAptVerified ? 2.5 : 0) + mine.length * 0.8 + myLikes * 0.4 + ggCount * 1.2 + scrapCount * 0.2 + rxCount * 0.2 + (chkCount >= 6 ? 1.0 : 0));
-    const badges = [
-      { ico: '📍', name: '동네 인증', ok: !!verifiedRegion, desc: 'GPS 동네 인증 완료' },
-      { ico: '🏢', name: '진짜 입주민', ok: !!myAptVerified, desc: 'GPS 350m 아파트 인증' },
-      { ico: '✍️', name: '첫 이웃글', ok: mine.length >= 1, desc: '글 1개 이상 작성' },
-      { ico: '⚡', name: '공구 참여', ok: ggCount >= 1, desc: '공동구매 1회 이상' },
-      { ico: '🔖', name: '알뜰 스크랩', ok: scrapCount >= 1, desc: '스크랩 1개 이상' },
-      { ico: '👍', name: '리액션 요정', ok: rxCount >= 1, desc: '공감 리액션 남기기' },
-      { ico: '✅', name: '꼼꼼 임장러', ok: chkCount >= 6, desc: '체크리스트 6개 이상' },
-      { ico: '🏠', name: '집 후기 기여', ok: reviews.length >= 1, desc: '실거주 후기 1개 이상' }
-    ];
-    return { temp: Math.round(temp * 10) / 10, badges, ggCount, scrapCount };
-  }
-
-  const _origRenderMyTab = renderMyTab;
-  renderMyTab = function() {
-    _origRenderMyTab();
-    const { temp, badges, ggCount, scrapCount } = computeMannerAndBadges();
-    const tempEl = document.getElementById('mannerTempLbl');
-    if (tempEl) tempEl.textContent = `${temp.toFixed(1)}°C`;
-    const fillEl = document.getElementById('mannerFillBar');
-    if (fillEl) fillEl.style.width = `${Math.max(12, Math.min(100, temp))}%`;
-    const hintEl = document.getElementById('mannerHint');
-    if (hintEl) hintEl.textContent = temp >= 40 ? '이웃들이 믿고 찾는 우리 동네 단골이에요!' : '동네 인증·글쓰기·공구·리액션으로 온도를 올려 보세요!';
-    const gEl = document.getElementById('statMyGonggu');
-    if (gEl) gEl.textContent = String(ggCount);
-    const sEl = document.getElementById('statMyScraps');
-    if (sEl) sEl.textContent = String(scrapCount);
-    const scSub = document.getElementById('myScrapSub');
-    if (scSub) scSub.textContent = scrapCount ? `저장된 글 ${scrapCount}개 모아보기` : '다시 보고 싶은 글 모아보기';
-    const bGrid = document.getElementById('myBadgeGrid');
-    const bCnt = document.getElementById('badgeCountLbl');
-    const earned = badges.filter(b => b.ok).length;
-    if (bCnt) bCnt.textContent = `${earned}/${badges.length} 달성`;
-    if (bGrid) {
-      bGrid.innerHTML = badges.map(b => `<button type="button" class="badge-tile ${b.ok ? 'earned' : ''}" data-bdesc="${esc(b.name)}: ${esc(b.desc)}"><span class="badge-ico">${b.ico}</span><span class="badge-name">${esc(b.name)}</span></button>`).join('');
-      bGrid.querySelectorAll('[data-bdesc]').forEach(el => { el.onclick = () => showToast(el.dataset.bdesc); });
-    }
-  };
-
-  const _origRenderAll = renderAll;
-  renderAll = function() {
-    _origRenderAll();
-    renderHomeRentMiniCard();
-  };
-  document.getElementById('qaGongguBtn').onclick = () => { currentCat = '공구'; renderBoard(); showToast('번개 공구 글만 모아봤어요.'); };
-  document.getElementById('qaReportBtn').onclick = () => { currentCat = '생활'; renderBoard(); showToast('생활 제보·이웃 소식만 모아봤어요.'); };
-  document.getElementById('qaCalcBtn').onclick = openRentCalcModal;
-  document.getElementById('qaRankBtn').onclick = () => openRentRankingModal('low');
-  document.getElementById('qaRouletteBtn').onclick = openRouletteModal;
-  document.getElementById('qaCheckBtn').onclick = openChecklistModal;
-  document.getElementById('qaCompareBtn').onclick = openRentCompareModal;
-  document.getElementById('qaBookmarkBtn').onclick = openMyScrapsModal;
-  document.getElementById('myScrapBtn').onclick = openMyScrapsModal;
-  document.getElementById('statMyPostsBtn').onclick = openMyPostsModal;
-  document.getElementById('statMyGongguBtn').onclick = openMyGongguModal;
-  document.getElementById('statMyScrapBtn').onclick = openMyScrapsModal;
-  document.getElementById('statMyRevBtn').onclick = () => switchTab('reviews');
-
-  let ptrStartY = 0, ptrReady = false;
-  const boardMain = document.getElementById('tab-board');
-  const ptrBar = document.getElementById('ptrBar');
-  boardMain.addEventListener('touchstart', (e) => {
-    if (window.scrollY <= 2) ptrStartY = e.touches[0].clientY; else ptrStartY = 0;
-  }, { passive: true });
-  boardMain.addEventListener('touchmove', (e) => {
-    if (!ptrStartY) return;
-    const dy = e.touches[0].clientY - ptrStartY;
-    if (dy > 55 && window.scrollY <= 2) {
-      ptrReady = true; ptrBar.classList.add('active'); ptrBar.textContent = '↻ 손을 떼면 새로고침돼요';
-    }
-  }, { passive: true });
-  boardMain.addEventListener('touchend', async () => {
-    if (ptrReady) {
-      ptrReady = false; ptrStartY = 0;
-      ptrBar.textContent = '불러오는 중...';
-      await syncFromSupabase(); renderHomeRentMiniCard();
-      setTimeout(() => { ptrBar.classList.remove('active'); showToast('최신 동네 소식으로 업데이트했어요.'); }, 260);
-    }
-    ptrStartY = 0;
-  });
-  // === end v56 ===
 
   // Parse deep link (?tab=reviews&cmp=id1,id2&campus=...&post=...&bldg=...)
   let deepPostId = null, deepBldgId = null;
