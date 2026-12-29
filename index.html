@@ -15,11 +15,11 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #ffffff;
-      --surface-subtle: #f5f6f8;
-      --line: #f1f2f4;
-      --line-strong: #dfe2e6;
+      --bg: #FAF9F6;
+      --surface: #FAF9F6;
+      --surface-subtle: #F2EFE8;
+      --line: #EBE7DE;
+      --line-strong: #DAD4C8;
       --ink: #191f28;
       --ink-2: #4e5968;
       --ink-3: #8b95a1;
@@ -192,6 +192,12 @@
     @keyframes spPop { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
     @keyframes spFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
+    .warm-hello {
+      padding: 10px 16px 6px; font-size: 12px; font-weight: 500;
+      color: var(--ink-2); letter-spacing: -0.01em;
+      background: var(--bg);
+    }
+    .warm-hello b { color: var(--accent); font-weight: 700; }
     /* Cozy 2000s~2010s Korean apartment-cafe high-density list */
     .post-list { display: flex; flex-direction: column; background: var(--surface); }
     .post-row {
@@ -623,6 +629,7 @@
       <button type="button" class="btn btn-ghost" id="searchClearBtn" style="height:36px;padding:0 10px;">닫기</button>
     </div>
 
+    <div id="warmHelloBar" class="warm-hello"></div>
     <div id="hotWrap"></div>
     <div id="postList" class="post-list"></div>
   </main>
@@ -631,8 +638,8 @@
   <main id="tab-reviews" class="hidden">
     <div id="revRecentBar" class="rev-recent-bar hidden"></div>
     <section class="section">
-      <div class="sec-title">집 후기 검색</div>
-      <div class="sec-sub">주소나 건물 이름을 찾아 실거주 평점을 남겨 보세요.</div>
+      <div class="sec-title">속닥속닥</div>
+      <div class="sec-sub">이웃끼리만 아는 솔직한 실거주 이야기와 시세를 나눠 보세요.</div>
       <div class="search-row">
         <input class="input" id="addrQuery" type="search" placeholder="예: 신림동, 망원동, 상남동, 빌라명" />
         <button type="button" class="btn btn-accent" id="addrSearchBtn">검색</button>
@@ -707,7 +714,7 @@
     </button>
     <button type="button" class="bnav-btn" data-tab="reviews">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-      <span>집 후기</span>
+      <span>속닥속닥</span>
     </button>
     <button type="button" class="bnav-btn" data-tab="my">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -1306,10 +1313,20 @@
     if (cat === '제보') return 'tag report';
     return 'tag';
   }
+  function warmGreetingText() {
+    const h = new Date().getHours();
+    const c = splitDistrictLabel(curCampus()).main;
+    const tone = h < 6 ? '고요한 새벽이에요' : h < 11 ? '좋은 아침이에요' : h < 17 ? '포근한 오후예요' : h < 21 ? '따뜻한 저녁이에요' : '편안한 밤이에요';
+    if (lurkCampusId) return `${tone} · <b>${esc(c)}</b> 이웃들의 이야기를 구경 중이에요`;
+    if (feedScope === 'apt' && myApt) return `${tone} · <b>${esc(myApt)}</b> 이웃들에게 안부 한 줄 남겨 보세요`;
+    return `${tone} · <b>${esc(c)}</b> 이웃들과 소소한 얘기 나눠 보세요`;
+  }
   function renderBoard() {
     renderCatStrip();
     document.getElementById('scopeAptBtn').classList.toggle('on', feedScope === 'apt');
     document.getElementById('scopeLocalBtn').classList.toggle('on', feedScope === 'local');
+    const wh = document.getElementById('warmHelloBar');
+    if (wh) wh.innerHTML = warmGreetingText();
 
     const aptNorm = (myApt || '').trim().toLowerCase();
     const base = posts.filter(p => {
@@ -1380,8 +1397,8 @@
       }
       listEl.innerHTML = `
         <div class="empty-wrap" style="padding:56px 20px;text-align:center;">
-          <div class="empty-title" style="margin-bottom:4px;">${searchQuery ? '검색 결과가 없어요.' : '아직 올라온 글이 없어요.'}</div>
-          <div class="sec-sub">${searchQuery ? '다른 검색어로 찾아보세요.' : '우측 하단 버튼으로 첫 이야기를 남겨 보세요.'}</div>
+          <div class="empty-title" style="margin-bottom:6px;">${searchQuery ? '찾으시는 이야기가 아직 없어요.' : '이웃들의 첫 인사를 기다리고 있어요.'}</div>
+          <div class="sec-sub">${searchQuery ? '다른 검색어로 천천히 찾아보세요.' : '오늘 동네 소식이나 작은 나눔 한 줄 남겨 보세요.'}</div>
         </div>`;
       return;
     }
