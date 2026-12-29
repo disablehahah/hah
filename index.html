@@ -516,33 +516,39 @@
     .comp-guard.warn { color: var(--bad); }
     .comp-guard.warn .comp-guard-dot { background: var(--bad); }
 
-    /* Splash Loading Screen (집톡~) */
+    /* Editorial Launch Splash */
     #jtSplash {
       position: fixed; inset: 0; z-index: 9999;
       background: var(--bg); color: var(--ink);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-      transition: opacity .38s ease, visibility .38s ease;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity .45s cubic-bezier(.22,1,.36,1), transform .45s cubic-bezier(.22,1,.36,1), visibility .45s ease;
     }
-    #jtSplash.done { opacity: 0; visibility: hidden; pointer-events: none; }
-    .splash-mark {
-      font-size: 38px; font-weight: 800; letter-spacing: -0.04em; color: var(--ink);
-      display: inline-flex; align-items: baseline; gap: 1px;
+    #jtSplash.done { opacity: 0; transform: scale(1.015); visibility: hidden; pointer-events: none; }
+    .splash-inner {
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      animation: jtReveal .65s cubic-bezier(.22,1,.36,1) both;
     }
-    .splash-wave {
-      display: inline-block; color: var(--accent);
-      animation: jtWave 0.72s ease-in-out infinite alternate;
+    @keyframes jtReveal {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    @keyframes jtWave { from { transform: translateY(0) rotate(-6deg); } to { transform: translateY(-6px) rotate(8deg); } }
-    .splash-sub { font-size: 13.5px; color: var(--ink-3); font-weight: 500; letter-spacing: -0.01em; }
-    .splash-bar {
-      width: 112px; height: 3px; border-radius: 999px; background: var(--line);
-      overflow: hidden; margin-top: 10px;
+    .splash-logo {
+      width: 52px; height: 52px; border-radius: 15px;
+      background: var(--ink); color: var(--bg);
+      display: flex; align-items: center; justify-content: center;
     }
-    .splash-bar > i {
-      display: block; height: 100%; width: 42%; border-radius: 999px; background: var(--ink);
-      animation: jtSlide 0.85s ease-in-out infinite;
+    .splash-logo path {
+      stroke-dasharray: 84; stroke-dashoffset: 84;
+      animation: jtDraw .75s cubic-bezier(.22,1,.36,1) .08s forwards;
     }
-    @keyframes jtSlide { 0% { transform: translateX(-100%); } 100% { transform: translateX(260%); } }
+    @keyframes jtDraw { to { stroke-dashoffset: 0; } }
+    .splash-wordmark {
+      font-size: 24px; font-weight: 700; letter-spacing: -0.045em; color: var(--ink); line-height: 1;
+    }
+    .splash-brand-sub {
+      font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--ink-3); margin-top: -6px;
+    }
 
     /* Photo Attach & Moderation */
     .comp-photo-bar { display: flex; align-items: center; gap: 10px; }
@@ -586,10 +592,16 @@
   </style>
 </head>
 <body>
-<div id="jtSplash" aria-label="집톡 로딩 중">
-  <div class="splash-mark"><span>집톡</span><span class="splash-wave">~</span></div>
-  <div class="splash-sub">우리 동네 자취 이야기</div>
-  <div class="splash-bar"><i></i></div>
+<div id="jtSplash" aria-label="집톡">
+  <div class="splash-inner">
+    <div class="splash-logo">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"/>
+      </svg>
+    </div>
+    <div class="splash-wordmark">집톡</div>
+    <div class="splash-brand-sub">jiptalk</div>
+  </div>
 </div>
 <div class="app">
   <header class="topbar">
@@ -1354,9 +1366,9 @@
       loadLeaflet(() => {
         const box = document.getElementById('sheetMapBox');
         if (!box) return;
-        const m = L.map(box, { center: [curBldg.lat, curBldg.lng], zoom: 16, scrollWheelZoom: false, attributionControl: false });
+        const m = L.map(box, { center: [curBldg.lat, curBldg.lng], zoom: 16, scrollWheelZoom: false, dragging: true, tap: false, attributionControl: false });
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19 }).addTo(m);
-        const mk = L.marker([curBldg.lat, curBldg.lng], { icon: createPinIcon(true), draggable: true }).addTo(m);
+        const mk = L.marker([curBldg.lat, curBldg.lng], { icon: createPinIcon(true), draggable: true, autoPan: true }).addTo(m);
 
         async function moveSheetPin(lat, lng) {
           mk.setLatLng([lat, lng]);
@@ -1382,7 +1394,8 @@
           const p = mk.getLatLng();
           moveSheetPin(p.lat, p.lng);
         });
-        setTimeout(() => m.invalidateSize(false), 80);
+        setTimeout(() => m.invalidateSize(false), 60);
+        setTimeout(() => m.invalidateSize(false), 260);
       });
     }
   }
