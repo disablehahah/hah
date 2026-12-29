@@ -890,6 +890,8 @@
   } catch {}
   currentCampusId = load('jt_campus_v3', 'snu');
   let verifiedRegion = load('jt_verified_region_v3', null);
+  let verifiedCampusId = load('jt_verified_campus_v3', null);
+  let lurkCampusId = null; // Read-only peeking campus id
 
   let myApt = load('jt_my_apt_v2', '');
   let myAptVerified = load('jt_my_apt_verified_v2', false);
@@ -1252,8 +1254,8 @@
   function renderHeader() {
     const c = curCampus();
     const lbl = splitDistrictLabel(c);
-    document.getElementById('campusName').textContent = lbl.main;
-    document.getElementById('campusSub').textContent = myApt ? `${myApt} · ${lbl.sub}` : lbl.sub;
+    document.getElementById('campusName').textContent = lurkCampusId ? `${lbl.main} (눈팅)` : lbl.main;
+    document.getElementById('campusSub').textContent = lurkCampusId ? `읽기 전용 구경 중 · ${lbl.sub}` : (myApt ? `${myApt} · ${lbl.sub}` : lbl.sub);
     updateNotifBadge();
   }
   function getMyNotifs() {
@@ -1321,12 +1323,17 @@
 
     // HOT 2-line summary
     const hotEl = document.getElementById('hotWrap');
+    const lurkBanner = lurkCampusId ? `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 14px 4px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;">
+        <span>👀 다른 동네 눈팅 중 (읽기 전용)</span>
+        <button type="button" id="exitLurkBtn" style="font-size:11.5px;font-weight:800;color:var(--accent);text-decoration:underline;">내 동네로</button>
+      </div>` : '';
     const hotCandidates = [...base]
       .filter(p => (p.likes || 0) + (comments[p.id]?.length || 0) > 0)
       .sort((a, b) => ((b.likes||0)*2 + (comments[b.id]?.length||0)) - ((a.likes||0)*2 + (comments[a.id]?.length||0)))
       .slice(0, 2);
     if (hotCandidates.length && !searchQuery) {
-      hotEl.innerHTML = `<div class="hot-box">${hotCandidates.map(p => `
+      hotEl.innerHTML = lurkBanner + `<div class="hot-box">${hotCandidates.map(p => `
         <button type="button" class="hot-row" data-pid="${esc(p.id)}">
           <span class="hot-badge">HOT</span>
           <span class="hot-title">[${esc(p.cat)}] ${esc(p.title)}</span>
@@ -1334,7 +1341,13 @@
         </button>
       `).join('')}</div>`;
       hotEl.querySelectorAll('[data-pid]').forEach(btn => btn.onclick = () => openPostDetail(btn.dataset.pid));
-    } else hotEl.innerHTML = '';
+    } else hotEl.innerHTML = lurkBanner;
+    const exLurk = document.getElementById('exitLurkBtn');
+    if (exLurk) exLurk.onclick = () => {
+      lurkCampusId = null;
+      if (verifiedCampusId) currentCampusId = verifiedCampusId;
+      renderAll();
+    };
 
     let list = [...base];
     if (boardCat === '인기') {
@@ -1524,6 +1537,10 @@
 
   // Compose Modal
   function openComposeModal({ presetCat = '', presetSub = '', presetTitle = '', editPost = null } = {}) {
+    if (!editPost && lurkCampusId) {
+      showToast('눈팅 중인 동네예요. 글쓰기는 내 인증 동네에서만 가능해요.');
+      return;
+    }
     let selCat = editPost ? editPost.cat : (WRITE_CATS.includes(presetCat) ? presetCat : (WRITE_CATS.includes(boardCat) ? boardCat : '자유'));
     let selSub = editPost ? (editPost.subtag || '') : presetSub;
     let photoData = editPost ? (editPost.photo || null) : null;
@@ -1676,27 +1693,75 @@
   function openDistrictModal() {
     const cur = curCampus();
     const isVer = !!verifiedRegion;
+    let q = '';
     openModal({
-      title: '내 동네 인증',
+      title: '내 동네 인증 · 구경',
       full: true,
       body: `
         <div style="padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface-subtle);margin-bottom:14px;">
           <div style="font-size:15px;font-weight:800;margin-bottom:4px;">내 위치로 동네 인증</div>
-          <div class="sec-sub" style="margin-bottom:12px;">검색으로 다른 동네를 고를 수 없어요. GPS로 확인된 내 주변 동네만 표시돼요.</div>
+          <div class="sec-sub" style="margin-bottom:12px;">글쓰기·댓글·공구는 GPS로 인증된 <strong>내 동네</strong>에서만 가능해요.</div>
           <button type="button" class="btn btn-accent" id="modalGpsBtn" style="width:100%;height:44px;">내 위치로 동네 인증하기</button>
           <div id="modalGpsStatus" class="sec-sub" style="margin-top:8px;"></div>
         </div>
-        <div id="nearDistWrap">
-          <div style="font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px;">${isVer ? '현재 인증된 내 동네' : '아직 GPS 인증 전이에요'}</div>
-          <div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);">
-            <div style="font-size:15px;font-weight:800;color:var(--ink);">${esc(splitDistrictLabel(cur).main)}</div>
-            <div class="sec-sub" style="margin-top:3px;">${esc(cur.area)} · ${isVer ? 'GPS 인증 완료' : '위 버튼으로 실제 위치를 확인해 주세요'}</div>
+        <div id="nearDistWrap" style="margin-bottom:14px;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px;">${isVer ? '현재 내 동네' : '아직 GPS 인증 전이에요'}</div>
+          <div style="border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div>
+              <div style="font-size:14.5px;font-weight:800;color:var(--ink);">${esc(splitDistrictLabel(cur).main)}</div>
+              <div class="sec-sub" style="margin-top:2px;">${esc(cur.area)} · ${isVer ? (lurkCampusId ? '눈팅 중' : '인증됨') : '미인증'}</div>
+            </div>
+            ${lurkCampusId && verifiedCampusId ? `<button type="button" class="btn btn-ghost" id="backHomeDistBtn" style="height:34px;padding:0 10px;font-size:12px;">내 동네로</button>` : ''}
           </div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding-top:14px;">
+          <div style="font-size:13px;font-weight:800;color:var(--ink);margin-bottom:4px;">다른 동네 눈팅하기 (읽기 전용)</div>
+          <div class="sec-sub" style="margin-bottom:8px;">궁금한 동네 분위기를 먼저 구경해 보세요.</div>
+          <input class="input" id="lurkSearch" placeholder="구경할 동네 검색 (예: 강남, 마포, 해운대)" style="margin-bottom:8px;" />
+          <div id="lurkList"></div>
         </div>
       `,
       foot: `<button type="button" class="btn btn-accent" id="distConfirmBtn" style="width:100%;height:44px;">확인</button>`
     });
     document.getElementById('distConfirmBtn').onclick = closeModal;
+    const bhBtn = document.getElementById('backHomeDistBtn');
+    if (bhBtn) bhBtn.onclick = () => {
+      lurkCampusId = null; currentCampusId = verifiedCampusId;
+      closeModal(); renderAll();
+    };
+    const drawLurk = () => {
+      const box = document.getElementById('lurkList');
+      if (!box) return;
+      const ql = q.toLowerCase();
+      let list = [...allCampuses()].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      if (ql) {
+        list = list.filter(x => x.name.toLowerCase().includes(ql) || x.area.toLowerCase().includes(ql) || getChosung(x.name).includes(ql));
+      } else {
+        list = list.filter(x => ['gangnam','yonsei','busan','songpa','seongsu'].includes(x.id)).slice(0, 5);
+        if (!list.length) list = [...allCampuses()].slice(0, 5);
+      }
+      box.innerHTML = list.length ? `<div class="apt-pick-list">${list.slice(0, 12).map(d => `
+        <button type="button" class="apt-pick-row" data-lurk-id="${esc(d.id)}">
+          <div>
+            <div class="apt-pick-name">${esc(splitDistrictLabel(d).main)}</div>
+            <div class="apt-pick-addr">${esc(d.area)}</div>
+          </div>
+          <span class="apt-badge" style="background:var(--surface-subtle);color:var(--ink-2);">눈팅</span>
+        </button>
+      `).join('')}</div>` : '<div class="sec-sub" style="padding:12px 0;text-align:center;">일치하는 동네가 없어요.</div>';
+      box.querySelectorAll('[data-lurk-id]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.lurkId;
+          lurkCampusId = (id === verifiedCampusId) ? null : id;
+          currentCampusId = id;
+          closeModal(); renderAll();
+          const nm = splitDistrictLabel(curCampus()).main;
+          showToast(lurkCampusId ? `${nm} 눈팅 중 (읽기 전용)` : `내 동네로 돌아왔어요.`);
+        };
+      });
+    };
+    drawLurk();
+    document.getElementById('lurkSearch').oninput = e => { q = e.target.value.trim(); drawLurk(); };
     document.getElementById('modalGpsBtn').onclick = async () => {
       const st = document.getElementById('modalGpsStatus');
       const wrap = document.getElementById('nearDistWrap');
@@ -1734,9 +1799,12 @@
         }
         if (!matched) matched = nearby[0];
         if (matched) {
+          lurkCampusId = null;
+          verifiedCampusId = matched.id;
           currentCampusId = matched.id;
           verifiedRegion = matched.region || '인증됨';
           save('jt_campus_v3', currentCampusId);
+          save('jt_verified_campus_v3', verifiedCampusId);
           save('jt_verified_region_v3', verifiedRegion);
           pushRecentCampus(currentCampusId);
           renderAll();
@@ -1759,14 +1827,17 @@
         `;
         wrap.querySelectorAll('[data-near-id]').forEach(btn => {
           btn.onclick = () => {
+            lurkCampusId = null;
+            verifiedCampusId = btn.dataset.nearId;
             currentCampusId = btn.dataset.nearId;
             verifiedRegion = curCampus().region || '인증됨';
             save('jt_campus_v3', currentCampusId);
+            save('jt_verified_campus_v3', verifiedCampusId);
             save('jt_verified_region_v3', verifiedRegion);
             pushRecentCampus(currentCampusId);
             closeModal(); renderAll();
             const nm = splitDistrictLabel(curCampus()).main;
-            showToast(`${nm}${eulRo(nm)} 설정됐어요.`);
+            showToast(`${nm}${eulRo(nm)} 인증됐어요.`);
           };
         });
       } catch (err) {
