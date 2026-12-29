@@ -676,7 +676,7 @@
       <div class="cat-strip" id="catStrip"></div>
       <div class="board-bar-row2">
         <div class="scope-toggle">
-          <button type="button" class="scope-btn" id="scopeAptBtn">우리 아파트</button>
+          <button type="button" class="scope-btn" id="scopeAptBtn">우리 건물</button>
           <button type="button" class="scope-btn on" id="scopeLocalBtn">우리 동네</button>
         </div>
         <div class="bar-right">
@@ -758,7 +758,7 @@
       <span class="menu-right"><span class="auth-badge" id="myAuthBadge">미인증</span><span style="color:var(--ink-3);">›</span></span>
     </button>
     <button type="button" class="menu-row" id="myAptBtn">
-      <div><div class="menu-label">우리 아파트 찾기</div><div class="menu-sub" id="myAptSub">GPS 자동 감지 또는 주소 검색으로 선택</div></div>
+      <div><div class="menu-label">우리 건물·아파트 인증</div><div class="menu-sub" id="myAptSub">GPS 자동 감지 또는 주소 검색으로 선택</div></div>
       <span class="menu-right"><span class="auth-badge" id="myAptBadge">미설정</span><span style="color:var(--ink-3);">›</span></span>
     </button>
     <button type="button" class="menu-row" id="myNickBtn">
@@ -945,8 +945,8 @@
   ];
 
   const REGIONS = ['전체', '서울', '경기', '인천', '경남', '부산·울산', '대구·경북', '대전·세종·충청', '광주·전라', '강원·제주'];
-  const BOARD_CATS = ['전체', '인기', '자유', '공구', '정보', '생활', '친목'];
-  const WRITE_CATS = ['자유', '공구', '정보', '생활', '친목'];
+  const BOARD_CATS = ['전체', '인기', '층간소음', '관리비', '집주인', '하자·벌레', '보증금·계약', '공구'];
+  const WRITE_CATS = ['층간소음', '관리비', '집주인', '하자·벌레', '보증금·계약', '공구'];
   const SOCIAL_SUBTAGS = ['혼밥', '산책', '배달나눔', '동네친구', '운동'];
   const ALL_DISTRICT = { id: 'all', name: '우리 동네 선택', region: '전국', area: '눌러서 내 동네 인증하기', lat: 36.3504, lng: 127.3845, isAll: true };
 
@@ -1193,10 +1193,11 @@
   }
   function mapPostRow(r, prev) {
     const pt = parsePostMetaTitle(r.title);
-    const normCat = (r.cat === '관리비' || r.cat === '제보') ? '생활'
-      : (r.cat === '집주인' || r.cat === '질문') ? '정보'
+    const normCat = WRITE_CATS.includes(r.cat) ? r.cat
+      : (r.cat === '제보' || r.cat === '생활') ? '층간소음'
+      : (r.cat === '질문' || r.cat === '정보') ? '보증금·계약'
       : (r.cat === '나눔') ? '공구'
-      : (WRITE_CATS.includes(r.cat) ? r.cat : '자유');
+      : '층간소음';
     return {
       id: r.id, campusId: r.campus_id, cat: normCat,
       apt: pt.apt || (prev ? prev.apt : ''),
@@ -1438,12 +1439,10 @@
     return 'tag';
   }
   function warmGreetingText() {
-    const h = new Date().getHours();
     const c = splitDistrictLabel(curCampus()).main;
-    const tone = h < 6 ? '고요한 새벽이에요' : h < 11 ? '좋은 아침이에요' : h < 17 ? '포근한 오후예요' : h < 21 ? '따뜻한 저녁이에요' : '편안한 밤이에요';
-    if (lurkCampusId) return `${tone} · <b>${esc(c)}</b> 이웃들의 이야기를 구경 중이에요`;
-    if (feedScope === 'apt' && myApt) return `${tone} · <b>${esc(myApt)}</b> 이웃들에게 안부 한 줄 남겨 보세요`;
-    return `${tone} · <b>${esc(c)}</b> 이웃들과 소소한 얘기 나눠 보세요`;
+    if (lurkCampusId) return `<b>${esc(c)}</b> 건물·거주 익명 썰을 구경 중이에요 (읽기 전용)`;
+    if (feedScope === 'apt' && myApt) return `<b>${esc(myApt)}</b> 입주민 익명 공간 · 집주인·관리비·소음 솔직하게 나눠 보세요`;
+    return `<b>${esc(c)}</b> 익명 거주자 공간 · 당근에 못 올리는 집 얘기, 여기서만`;
   }
   function renderBoard() {
     renderCatStrip();
@@ -1513,7 +1512,7 @@
       if (feedScope === 'apt') {
         listEl.innerHTML = `
           <div class="empty-wrap" style="padding:56px 20px;text-align:center;">
-            <div class="empty-title" style="margin-bottom:4px;">${!aptNorm ? '우리 아파트를 먼저 찾아 주세요.' : '아직 우리 아파트 첫 글이 없어요'}</div>
+            <div class="empty-title" style="margin-bottom:4px;">${!aptNorm ? '우리 아파트를 먼저 찾아 주세요.' : '아직 우리 건물 첫 제보가 없어요'}</div>
             <div class="sec-sub" style="margin-bottom:16px;">${!aptNorm ? 'GPS 자동 감지나 주소 검색으로 선택하면 입주민 글만 모아볼 수 있어요.' : `${esc(myApt)} 이웃들의 첫 소식을 기다리고 있어요.`}</div>
             <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
               ${!aptNorm ? '<button type="button" class="btn btn-accent" id="setAptNowBtn">우리 아파트 찾기</button>' : ''}
@@ -1528,8 +1527,8 @@
       }
       listEl.innerHTML = `
         <div class="empty-wrap" style="padding:56px 20px;text-align:center;">
-          <div class="empty-title" style="margin-bottom:6px;">${searchQuery ? '찾으시는 이야기가 아직 없어요.' : '이웃들의 첫 인사를 기다리고 있어요.'}</div>
-          <div class="sec-sub">${searchQuery ? '다른 검색어로 천천히 찾아보세요.' : '오늘 동네 소식이나 작은 나눔 한 줄 남겨 보세요.'}</div>
+          <div class="empty-title" style="margin-bottom:6px;">${searchQuery ? '찾으시는 이야기가 아직 없어요.' : '아직 올라온 익명 제보가 없어요.'}</div>
+          <div class="sec-sub">${searchQuery ? '다른 검색어로 천천히 찾아보세요.' : '관리비·층간소음·집주인·하자 썰을 익명으로 첫 제보해 보세요.'}</div>
         </div>`;
       return;
     }
@@ -1547,7 +1546,7 @@
           <div class="post-main">
             <div class="post-title-line">
               <span class="${bracketCls}">[${esc(p.cat)}]</span>
-              ${isGonggu ? `<span class="gonggu-state ${gs==='마감'?'closed':''}">${esc(gs)}</span>` : ''}
+              ${isGonggu ? `<span class="gonggu-state ${gs==='마감'?'closed':''}">${esc(gs)}</span>` : (p.subtag ? `<span class="gonggu-state" style="background:var(--surface-subtle);color:var(--ink-2);">${esc(p.subtag)}</span>` : '')}
               <span class="post-title" style="${gs==='마감'?'color:var(--ink-3);':''}">${esc(p.title)}</span>
               ${cCnt > 0 ? `<span class="post-cmt-inline">[${cCnt}]</span>` : ''}
               ${isNew ? `<span class="badge-new" aria-label="새 글">N</span>` : ''}
@@ -1794,7 +1793,7 @@
       showToast('눈팅 중인 동네예요. 글쓰기는 내 인증 동네에서만 가능해요.');
       return;
     }
-    let selCat = editPost ? editPost.cat : (WRITE_CATS.includes(presetCat) ? presetCat : (WRITE_CATS.includes(boardCat) ? boardCat : '자유'));
+    let selCat = editPost ? editPost.cat : (WRITE_CATS.includes(presetCat) ? presetCat : (WRITE_CATS.includes(boardCat) ? boardCat : '층간소음'));
     let selSub = editPost ? (editPost.subtag || '') : presetSub;
     let photoData = editPost ? (editPost.photo || null) : null;
 
@@ -1817,6 +1816,19 @@
           </div>
           <input class="input" id="cmpGgPlace" placeholder="만남 장소 / 시간 (예: 경비실 앞, 오늘 저녁 8시)" maxlength="30" value="${esc(editPost ? (editPost.ggPlace || '') : '')}" />
         </div>
+        <div class="field ${selCat==='관리비'?'':'hidden'}" id="cmpFeeWrap">
+          <label>관리비 요약 (선택 · 제목 앞에 자동 표시)</label>
+          <div class="gg-grid-3">
+            <select class="input" id="cmpFeeType" style="height:40px;">
+              <option value="">주거유형 선택</option>
+              <option value="원룸">원룸</option>
+              <option value="투룸·빌라">투룸·빌라</option>
+              <option value="오피스텔">오피스텔</option>
+              <option value="아파트">아파트</option>
+            </select>
+            <input class="input" id="cmpFeeAmt" type="number" min="0" max="200" placeholder="월 관리비 (만원)" />
+          </div>
+        </div>
         <div class="field ${selCat==='친목'?'':'hidden'}" id="cmpSubWrap">
           <label>친목 태그 (선택)</label>
           <div class="pill-row" id="cmpSubRow">
@@ -1825,11 +1837,11 @@
         </div>
         <div class="field">
           <label>제목</label>
-          <input class="input" id="cmpTitle" placeholder="한눈에 들어오는 제목을 적어 주세요" maxlength="60" value="${esc(editPost ? editPost.title : presetTitle)}" />
+          <input class="input" id="cmpTitle" placeholder="예: 이번 달 원룸 관리비 13만원 실화인가요?" maxlength="60" value="${esc(editPost ? editPost.title : presetTitle)}" />
         </div>
         <div class="field">
           <label>내용</label>
-          <textarea class="textarea" id="cmpBody" style="min-height:170px;" placeholder="동네 소식, 친목 제안, 단수·소음 제보를 자유롭게 적어 주세요. (전화번호·호수·계좌·외부 링크는 자동 차단됩니다)">${esc(editPost ? editPost.body : '')}</textarea>
+          <textarea class="textarea" id="cmpBody" style="min-height:170px;" placeholder="관리비 내역, 층간소음 시간대, 집주인·보증금 경험, 벌레·결로 하자를 익명으로 적어 주세요. (전화번호·정확한 호수·계좌·외부 링크는 자동 차단됩니다)">${esc(editPost ? editPost.body : '')}</textarea>
         </div>
         <div class="field">
           <label>사진 첨부 (선택)</label>
@@ -1852,6 +1864,7 @@
         document.querySelectorAll('#cmpCatRow [data-cc]').forEach(x => x.classList.toggle('on', x.dataset.cc === selCat));
         document.getElementById('cmpSubWrap').classList.toggle('hidden', selCat !== '친목');
         document.getElementById('cmpGgWrap').classList.toggle('hidden', selCat !== '공구');
+        const _fw = document.getElementById('cmpFeeWrap'); if (_fw) _fw.classList.toggle('hidden', selCat !== '관리비');
         if (selCat !== '친목') selSub = '';
       };
     });
