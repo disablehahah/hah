@@ -1315,13 +1315,14 @@
     openModal(`
       <div class="sheet-head">
         <div style="min-width:0;">
-          <div class="sheet-title">${esc(bldg.name)}</div>
-          <div class="muted" style="margin-top:2px;">${esc(bldg.address)}</div>
+          <div class="sheet-title" id="sheetBldgName">${esc(bldg.name)}</div>
+          <div class="muted" id="sheetBldgAddr" style="margin-top:2px;">${esc(bldg.address)}</div>
         </div>
         <button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button>
       </div>
       ${mapHtml}
-      <a class="kakao-btn" href="${kakaoUrl}" target="_blank" rel="noopener noreferrer">
+      <div class="muted" style="font-size:11.5px;margin-top:-2px;">지도를 누르거나 핀을 끌어 정확한 위치로 옮길 수 있어요.</div>
+      <a class="kakao-btn" id="sheetKakaoLink" href="${kakaoUrl}" target="_blank" rel="noopener noreferrer">
         <span><span class="kakao-dot"></span>카카오맵 로드뷰 · 길찾기</span>
         ${ICON_CHEVRON_R}
       </a>
@@ -1345,16 +1346,42 @@
         </div>`).join('')}
       </div>
     `);
+    let curBldg = { ...bldg };
     document.getElementById('mClose').onclick = closeModal;
-    document.getElementById('writeBldgRevBtn').onclick = () => openWriteReviewForBuilding(bldg);
+    document.getElementById('writeBldgRevBtn').onclick = () => openWriteReviewForBuilding(curBldg);
 
     if (IS_WEB) {
       loadLeaflet(() => {
         const box = document.getElementById('sheetMapBox');
         if (!box) return;
-        const m = L.map(box, { center: [bldg.lat, bldg.lng], zoom: 16, scrollWheelZoom: false, attributionControl: false });
+        const m = L.map(box, { center: [curBldg.lat, curBldg.lng], zoom: 16, scrollWheelZoom: false, attributionControl: false });
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19 }).addTo(m);
-        L.marker([bldg.lat, bldg.lng], { icon: createPinIcon(false) }).addTo(m).bindPopup(`<strong>${esc(bldg.name)}</strong>`).openPopup();
+        const mk = L.marker([curBldg.lat, curBldg.lng], { icon: createPinIcon(true), draggable: true }).addTo(m);
+
+        async function moveSheetPin(lat, lng) {
+          mk.setLatLng([lat, lng]);
+          m.panTo([lat, lng], { animate: true });
+          const nmEl = document.getElementById('sheetBldgName');
+          const adEl = document.getElementById('sheetBldgAddr');
+          const kEl = document.getElementById('sheetKakaoLink');
+          if (adEl) adEl.textContent = '주소 확인 중...';
+          curBldg = { ...curBldg, id: `pin-${lat.toFixed(5)}-${lng.toFixed(5)}`, lat, lng };
+          const rg = await reverseGeocodeKr(lat, lng);
+          if (rg) {
+            curBldg = { ...curBldg, name: rg.name || curBldg.name, address: rg.full || rg.name || '' };
+            if (nmEl) nmEl.textContent = curBldg.name;
+            if (adEl) adEl.textContent = curBldg.address;
+          } else if (adEl) {
+            adEl.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+          }
+          if (kEl) kEl.href = `https://map.kakao.com/link/map/${encodeURIComponent(curBldg.name)},${lat},${lng}`;
+        }
+
+        m.on('click', e => moveSheetPin(e.latlng.lat, e.latlng.lng));
+        mk.on('dragend', () => {
+          const p = mk.getLatLng();
+          moveSheetPin(p.lat, p.lng);
+        });
         setTimeout(() => m.invalidateSize(false), 80);
       });
     }
