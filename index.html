@@ -1700,7 +1700,7 @@
       };
     });
     const addBtn = document.getElementById('rcAddBtn');
-    if (addBtn) addBtn.onclick = openCampusModal;
+    if (addBtn) addBtn.onclick = openDistrictModal;
     const cmpBtn = document.getElementById('openRentCmpBtn');
     if (cmpBtn) cmpBtn.onclick = openRentCompareModal;
   }
@@ -1749,14 +1749,18 @@
         <td class="num" style="color:var(--accent);font-weight:800;">월 ${esc(c.rentRef.one)}</td>
       </tr>`;
     }).join('');
-    openModal('동네별 월세 비교', `
+    openModal({
+      title: '동네별 월세 비교',
+      body: `
       <div class="sec-sub" style="margin-bottom:8px;">통일 기준: 국토부 실거래 참고 (보증금 2,000만↓ · 낮은 월세 순)</div>
       <table class="cmp-table">
         <thead><tr><th>동네</th><th class="num">보증금</th><th class="num">원룸 월세</th></tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>
       <div class="sec-sub" style="margin-top:10px;">항목을 누르면 해당 동네로 바로 이동해요.</div>
-    `, `<button type="button" class="btn btn-accent" id="copyCmpLinkBtn" style="width:100%;">비교 링크 복사</button>`);
+    `,
+      foot: `<button type="button" class="btn btn-accent" id="copyCmpLinkBtn" style="width:100%;">비교 링크 복사</button>`
+    });
     document.querySelectorAll('[data-cmp-id]').forEach(tr => {
       tr.onclick = () => {
         currentCampusId = tr.dataset.cmpId;
