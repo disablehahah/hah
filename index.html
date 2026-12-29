@@ -198,6 +198,35 @@
       background: var(--bg);
     }
     .warm-hello b { color: var(--accent); font-weight: 700; }
+    .gg-row-bar {
+      display: flex; align-items: center; gap: 8px; margin-top: 5px;
+      font-size: 11.5px; color: var(--ink-2); font-weight: 600; flex-wrap: wrap;
+    }
+    .gg-row-pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: var(--accent-soft); color: var(--accent);
+      padding: 2px 7px; border-radius: 6px; font-weight: 700;
+    }
+    .gg-row-pill.closed { background: var(--surface-subtle); color: var(--ink-3); }
+    .gg-card {
+      background: #F2FAF6; border: 1px solid #CBEAD9; border-radius: 14px;
+      padding: 14px; margin: 12px 0;
+    }
+    html.dark .gg-card { background: #14261E; border-color: #214536; }
+    .gg-card.closed { background: var(--surface-subtle); border-color: var(--line-strong); }
+    .gg-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .gg-badge { font-size: 12px; font-weight: 800; color: var(--accent); }
+    .gg-card.closed .gg-badge { color: var(--ink-3); }
+    .gg-count { font-size: 13px; font-weight: 800; color: var(--ink); }
+    .gg-track { width: 100%; height: 8px; background: rgba(15,159,110,0.14); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
+    .gg-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.25s ease; }
+    .gg-card.closed .gg-fill { background: var(--ink-3); }
+    .gg-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12.5px; margin-bottom: 12px; }
+    .gg-meta-box { background: rgba(255,255,255,0.75); border-radius: 9px; padding: 8px 10px; }
+    html.dark .gg-meta-box { background: rgba(0,0,0,0.22); }
+    .gg-meta-lbl { font-size: 11px; color: var(--ink-3); margin-bottom: 2px; }
+    .gg-meta-val { font-weight: 700; color: var(--ink); }
+    .gg-grid-3 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     /* Cozy 2000s~2010s Korean apartment-cafe high-density list */
     .post-list { display: flex; flex-direction: column; background: var(--surface); }
     .post-row {
@@ -884,6 +913,7 @@
   let buildings = load('jt_addr_bldgs', []);
   let reviews = load('jt_addr_reviews', []);
   let likes = load('jt_c_likes', {});
+  let myGongguJoins = load('jt_gg_joins', {});
   let reportedPosts = load('jt_reported_posts', {});
   let myNick = load('jt_my_nick', '익명');
   let anonId = load('jt_anon_id', null);
@@ -1067,16 +1097,34 @@
     let gongguStatus = '';
     const mGs = s.match(/^\[(모집중|마감)\]\s*/);
     if (mGs) { gongguStatus = mGs[1]; s = s.slice(mGs[0].length); }
+    let ggPrice = '', ggJoined = 0, ggMax = 0, ggPlace = '';
+    const mGg = s.match(/^\[g:([^\]]+)\]\s*/);
+    if (mGg) {
+      const seg = mGg[1].split('|');
+      ggPrice = (seg[0] || '').trim();
+      const mm = (seg[1] || '').match(/^(\d+)\/(\d+)$/);
+      if (mm) { ggJoined = Number(mm[1]); ggMax = Number(mm[2]); }
+      ggPlace = (seg[2] || '').trim();
+      s = s.slice(mGg[0].length);
+    }
     let subtag = '';
     const mSub = s.match(/^\[([^\]]{1,8})\]\s*/);
     if (mSub) { subtag = mSub[1]; s = s.slice(mSub[0].length); }
-    return { apt, gongguStatus, subtag, title: s.trim() };
+    return { apt, gongguStatus, ggPrice, ggJoined, ggMax, ggPlace, subtag, title: s.trim() };
   }
   function encodePostTitle(p) {
     const parts = [];
     if (p.apt) parts.push(`[apt:${p.apt}]`);
-    if (p.cat === '공구') parts.push(`[${p.gongguStatus || '모집중'}]`);
-    else if (p.subtag) parts.push(`[${p.subtag}]`);
+    if (p.cat === '공구') {
+      parts.push(`[${p.gongguStatus || '모집중'}]`);
+      if (p.ggPrice || p.ggMax || p.ggPlace) {
+        const cleanP = String(p.ggPrice || '').replace(/[\[\]|]/g, '').trim();
+        const cleanPl = String(p.ggPlace || '').replace(/[\[\]|]/g, '').trim();
+        const j = Math.max(0, Number(p.ggJoined || 0));
+        const m = Math.max(0, Number(p.ggMax || 0));
+        parts.push(`[g:${cleanP}|${m > 0 ? j + '/' + m : ''}|${cleanPl}]`);
+      }
+    } else if (p.subtag) parts.push(`[${p.subtag}]`);
     return (parts.length ? parts.join(' ') + ' ' : '') + p.title;
   }
   function mapPostRow(r, prev) {
@@ -1428,6 +1476,12 @@
               ${cCnt > 0 ? `<span class="post-cmt-inline">[${cCnt}]</span>` : ''}
               ${isNew ? `<span class="badge-new" aria-label="새 글">N</span>` : ''}
             </div>
+            ${isGonggu && (p.ggPrice || p.ggMax > 0 || p.ggPlace) ? `
+              <div class="gg-row-bar">
+                ${p.ggMax > 0 ? `<span class="gg-row-pill ${gs==='마감'?'closed':''}">${p.ggJoined||0}/${p.ggMax}명</span>` : ''}
+                ${p.ggPrice ? `<span>1인 ${esc(p.ggPrice)}</span>` : ''}
+                ${p.ggPlace ? `<span>· ${esc(p.ggPlace)}</span>` : ''}
+              </div>` : ''}
             <div class="post-meta">
               ${p.apt ? `<span class="m-loc">${esc(p.apt)}</span><span>·</span>` : ''}
               <span>${esc(p.author || '익명')}</span>
@@ -1466,6 +1520,29 @@
           <span>· ${esc(dName.split(' (')[0])}</span>
         </div>
         <div class="detail-title">${esc(p.title)}</div>
+        ${p.cat === '공구' ? (() => {
+          const isCl = p.gongguStatus === '마감';
+          const j = Math.max(0, Number(p.ggJoined || 0));
+          const m = Math.max(0, Number(p.ggMax || 0));
+          const pct = m > 0 ? Math.min(100, Math.round((j / m) * 100)) : 0;
+          const joined = !!myGongguJoins[p.id];
+          return `
+            <div class="gg-card ${isCl ? 'closed' : ''}">
+              <div class="gg-top">
+                <span class="gg-badge">${isCl ? '공구 마감' : '공동구매 모집중'}</span>
+                ${m > 0 ? `<span class="gg-count">${j} / ${m}명</span>` : ''}
+              </div>
+              ${m > 0 ? `<div class="gg-track"><div class="gg-fill" style="width:${pct}%;"></div></div>` : ''}
+              ${(p.ggPrice || p.ggPlace) ? `
+                <div class="gg-meta">
+                  <div class="gg-meta-box"><div class="gg-meta-lbl">1인당 금액</div><div class="gg-meta-val">${esc(p.ggPrice || '미정')}</div></div>
+                  <div class="gg-meta-box"><div class="gg-meta-lbl">만남 / 시간</div><div class="gg-meta-val">${esc(p.ggPlace || '댓글로 협의')}</div></div>
+                </div>` : ''}
+              <button type="button" class="btn ${isCl && !joined ? 'btn-ghost' : (joined ? 'btn-ghost' : 'btn-primary')}" id="dtJoinGongguBtn" style="width:100%;height:42px;" ${isCl && !joined ? 'disabled' : ''}>
+                ${joined ? '참여 중 · 클릭해서 취소' : (isCl ? '모집이 마감됐어요' : (m > 0 ? `함께 참여하기 (+1자리)` : '참여 의사 남기기'))}
+              </button>
+            </div>`;
+        })() : ''}
         <div class="detail-body">${esc(p.body)}</div>
         ${p.photo ? `<img class="detail-photo" id="detailPhotoImg" src="${p.photo}" alt="첨부 사진" />` : ''}
         <div class="detail-actions">
@@ -1505,6 +1582,24 @@
       document.getElementById('dtLikeBtn').textContent = `♥ 공감 ${p.likes}`;
       sbUpdatePost(p.id, { likes: p.likes });
       renderBoard(); renderMyTab();
+    };
+    const jgBtn = document.getElementById('dtJoinGongguBtn');
+    if (jgBtn) jgBtn.onclick = () => {
+      const was = !!myGongguJoins[p.id];
+      const maxN = Math.max(0, Number(p.ggMax || 0));
+      if (!was && maxN > 0 && (p.ggJoined || 0) >= maxN) {
+        showToast('이미 인원이 다 찼어요.'); return;
+      }
+      myGongguJoins[p.id] = !was;
+      p.ggJoined = Math.max(0, Number(p.ggJoined || 0) + (was ? -1 : 1));
+      if (!was && maxN > 0 && p.ggJoined >= maxN) p.gongguStatus = '마감';
+      else if (was && maxN > 0 && p.ggJoined < maxN && p.gongguStatus === '마감') p.gongguStatus = '모집중';
+      save('jt_gg_joins', myGongguJoins);
+      save('jt_c_posts', posts);
+      sbUpdatePost(p.id, { title: encodePostTitle(p) });
+      renderBoard();
+      openPostDetail(p.id);
+      showToast(was ? '공구 참여를 취소했어요.' : (p.gongguStatus === '마감' ? '참여 완료! 정원이 다 차서 마감됐어요.' : '공구에 참여했어요! 댓글로 인사 남겨 보세요.'));
     };
     const tgBtn = document.getElementById('dtToggleGongguBtn');
     if (tgBtn) tgBtn.onclick = () => {
@@ -1580,6 +1675,14 @@
             ${WRITE_CATS.map(c => `<button type="button" class="pick-pill ${selCat===c?'on':''}" data-cc="${c}">${c}</button>`).join('')}
           </div>
         </div>
+        <div class="field ${selCat==='공구'?'':'hidden'}" id="cmpGgWrap">
+          <label>공구 모집 정보 (한눈에 보여요)</label>
+          <div class="gg-grid-3" style="margin-bottom:8px;">
+            <input class="input" id="cmpGgPrice" placeholder="1인당 금액 (예: 4,500원)" maxlength="20" value="${esc(editPost ? (editPost.ggPrice || '') : '')}" />
+            <input class="input" id="cmpGgMax" type="number" min="2" max="50" placeholder="목표 인원 (명)" value="${editPost && editPost.ggMax ? editPost.ggMax : ''}" />
+          </div>
+          <input class="input" id="cmpGgPlace" placeholder="만남 장소 / 시간 (예: 경비실 앞, 오늘 저녁 8시)" maxlength="30" value="${esc(editPost ? (editPost.ggPlace || '') : '')}" />
+        </div>
         <div class="field ${selCat==='친목'?'':'hidden'}" id="cmpSubWrap">
           <label>친목 태그 (선택)</label>
           <div class="pill-row" id="cmpSubRow">
@@ -1614,6 +1717,7 @@
         selCat = btn.dataset.cc;
         document.querySelectorAll('#cmpCatRow [data-cc]').forEach(x => x.classList.toggle('on', x.dataset.cc === selCat));
         document.getElementById('cmpSubWrap').classList.toggle('hidden', selCat !== '친목');
+        document.getElementById('cmpGgWrap').classList.toggle('hidden', selCat !== '공구');
         if (selCat !== '친목') selSub = '';
       };
     });
@@ -1669,8 +1773,12 @@
       if (editPost) {
         editPost.cat = selCat; editPost.subtag = selSub;
         editPost.title = title; editPost.body = body; editPost.photo = photoData;
-        if (selCat === '공구' && !editPost.gongguStatus) editPost.gongguStatus = '모집중';
-        if (selCat !== '공구') editPost.gongguStatus = '';
+        if (selCat === '공구') {
+          if (!editPost.gongguStatus) editPost.gongguStatus = '모집중';
+          editPost.ggPrice = (document.getElementById('cmpGgPrice')?.value || '').trim();
+          editPost.ggMax = Math.max(0, parseInt(document.getElementById('cmpGgMax')?.value || '0', 10) || 0);
+          editPost.ggPlace = (document.getElementById('cmpGgPlace')?.value || '').trim();
+        } else { editPost.gongguStatus = ''; editPost.ggPrice = ''; editPost.ggMax = 0; editPost.ggPlace = ''; editPost.ggJoined = 0; }
         save('jt_c_posts', posts);
         sbUpdatePost(editPost.id, { cat: selCat, title: encodePostTitle(editPost), body, photo: photoData });
         closeModal(); renderBoard(); showToast('글이 수정되었어요.');
@@ -1680,6 +1788,10 @@
           campusId: curCampus().id, cat: selCat, subtag: selSub,
           apt: myApt || '',
           gongguStatus: selCat === '공구' ? '모집중' : '',
+          ggPrice: selCat === '공구' ? (document.getElementById('cmpGgPrice')?.value || '').trim() : '',
+          ggMax: selCat === '공구' ? Math.max(0, parseInt(document.getElementById('cmpGgMax')?.value || '0', 10) || 0) : 0,
+          ggJoined: selCat === '공구' ? 1 : 0,
+          ggPlace: selCat === '공구' ? (document.getElementById('cmpGgPlace')?.value || '').trim() : '',
           title, body, author: myNick ? (myAptVerified ? `${myNick} [입주민]` : myNick) : (myAptVerified ? '입주민' : '익명'), likes: 0, photo: photoData,
           createdAt: Date.now(), authorId: anonId
         };
