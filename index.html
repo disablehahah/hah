@@ -38,6 +38,9 @@
       --ok-soft: #f0fdf4;
       --danger: #b91c1c;
       --danger-soft: #fef2f2;
+      --bad: var(--danger);
+      --muted: var(--ink-3);
+      --surface-2: var(--surface-subtle);
       --nav-h: 60px;
       --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
@@ -734,6 +737,72 @@
       display: flex; align-items: center; justify-content: space-between;
       font-size: 13px; color: var(--ink-3); padding: 2px 0;
     }
+
+    /* v45 Functional Upgrades */
+    .topbar-actions { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .notif-btn { position: relative; }
+    .notif-dot {
+      position: absolute; top: 6px; right: 6px; min-width: 15px; height: 15px;
+      padding: 0 4px; border-radius: 999px; background: var(--danger); color: #fff;
+      font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
+      line-height: 1;
+    }
+    .poll-box {
+      margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line);
+      border-radius: 10px; background: var(--surface-subtle);
+      display: flex; flex-direction: column; gap: 7px;
+    }
+    .poll-head { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
+    .poll-opt {
+      position: relative; width: 100%; text-align: left; padding: 9px 11px;
+      border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface);
+      overflow: hidden; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 13px; font-weight: 500; color: var(--ink);
+    }
+    .poll-opt.voted { border-color: var(--accent); font-weight: 700; }
+    .poll-fill {
+      position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent-soft);
+      pointer-events: none; transition: width 0.25s var(--ease);
+    }
+    .poll-opt > span { position: relative; z-index: 1; }
+    .poll-pct { font-size: 12px; color: var(--accent); font-weight: 700; flex-shrink: 0; }
+    .bldg-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 20px 10px; border-bottom: 1px solid var(--line); flex-wrap: wrap;
+    }
+    .bldg-item-wrap {
+      display: flex; align-items: center; border-bottom: 1px solid var(--line);
+      padding-right: 16px;
+    }
+    .bldg-item-wrap:last-child { border-bottom: none; }
+    .bldg-item-wrap .bldg-row { border-bottom: none; flex: 1; padding-right: 10px; }
+    .cmp-pick-btn {
+      flex-shrink: 0; height: 28px; padding: 0 9px; border-radius: 7px;
+      border: 1px solid var(--line-strong); font-size: 11.5px; font-weight: 600;
+      color: var(--ink-2); background: var(--surface);
+    }
+    .cmp-pick-btn.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .cmp-floating-bar {
+      margin: 10px 20px 0; padding: 10px 14px; border-radius: 10px;
+      background: var(--ink); color: var(--bg);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13px; font-weight: 600;
+    }
+    .cmp-floating-btn {
+      background: var(--bg); color: var(--ink); padding: 6px 12px;
+      border-radius: 7px; font-size: 12px; font-weight: 700;
+    }
+    .stat-box-btn {
+      padding: 14px 6px; text-align: center; width: 100%;
+      transition: background 0.15s var(--ease);
+    }
+    .stat-box-btn:hover { background: var(--surface-subtle); }
+    .stat-box-btn + .stat-box-btn { border-left: 1px solid var(--line); }
+    .live-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 20px; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--ink-3);
+    }
+    .party-foot { display: flex; gap: 6px; margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -757,9 +826,15 @@
       </button>
       <div class="campus-area" id="campusArea">2030 1인가구 주거 · 소통</div>
     </div>
-    <button type="button" class="icon-btn" id="themeBtn" aria-label="화면 테마 전환">
-      <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-    </button>
+    <div class="topbar-actions">
+      <button type="button" class="icon-btn notif-btn" id="notifBtn" aria-label="내 글 활동 알림">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="notif-dot hidden" id="notifBadge">0</span>
+      </button>
+      <button type="button" class="icon-btn" id="themeBtn" aria-label="화면 테마 전환">
+        <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
   </header>
 
   <!-- Tab 1: 커뮤니티 -->
@@ -872,6 +947,17 @@
         </div>
       </div>
     </section>
+    <div class="chip-row" id="bldgTypePills" style="padding-top:6px;padding-bottom:8px;"></div>
+    <div class="bldg-toolbar">
+      <span class="muted" id="bldgCountLbl">등록된 건물 0</span>
+      <div class="sort-row" id="bldgSortRow">
+        <button type="button" class="sort-btn on" data-bsort="latest">최신순</button>
+        <button type="button" class="sort-btn" data-bsort="avg">평점순</button>
+        <button type="button" class="sort-btn" data-bsort="sound">방음순</button>
+        <button type="button" class="sort-btn" data-bsort="fee">관리비순</button>
+      </div>
+    </div>
+    <div id="bldgCompareBar"></div>
     <div id="buildingList"></div>
   </main>
 
@@ -882,6 +968,10 @@
       <div class="sec-sub">단수, 정전, 소음, 위생, 치안 이슈를 즉시 공유합니다.</div>
     </section>
     <div class="chip-row" id="livePills" style="padding-top:2px;"></div>
+    <div class="live-bar">
+      <span id="liveCountLbl">최근 24시간 제보 0건</span>
+      <button type="button" class="link-btn" id="liveToggleOldBtn" style="font-size:12px;">지난 제보 포함</button>
+    </div>
     <div id="liveList"></div>
   </main>
 
@@ -904,12 +994,15 @@
 
     <div class="divider"></div>
     <section class="section">
-      <div class="sec-title" style="margin-bottom:12px;">활동 요약</div>
+      <div class="sec-head" style="margin-bottom:12px;">
+        <div class="sec-title">활동 요약</div>
+        <button type="button" class="link-btn link-btn-accent" id="mySavedBtn" style="font-size:12.5px;">저장한 글 (0)</button>
+      </div>
       <div class="stats-grid">
-        <div class="stat-box"><div class="stat-num" id="myPostCnt">0</div><div class="stat-lbl">작성 글</div></div>
-        <div class="stat-box"><div class="stat-num" id="myBldgCnt">0</div><div class="stat-lbl">등록 건물</div></div>
-        <div class="stat-box"><div class="stat-num" id="myRevCnt">0</div><div class="stat-lbl">후기</div></div>
-        <div class="stat-box"><div class="stat-num" id="myPartyCnt">0</div><div class="stat-lbl">나눔 참여</div></div>
+        <button type="button" class="stat-box-btn" data-myact="posts"><div class="stat-num" id="myPostCnt">0</div><div class="stat-lbl">작성 글</div></button>
+        <button type="button" class="stat-box-btn" data-myact="bldgs"><div class="stat-num" id="myBldgCnt">0</div><div class="stat-lbl">등록 건물</div></button>
+        <button type="button" class="stat-box-btn" data-myact="reviews"><div class="stat-num" id="myRevCnt">0</div><div class="stat-lbl">후기</div></button>
+        <button type="button" class="stat-box-btn" data-myact="parties"><div class="stat-num" id="myPartyCnt">0</div><div class="stat-lbl">나눔 참여</div></button>
       </div>
     </section>
 
@@ -936,7 +1029,10 @@
         <button type="button" class="uni-row" id="openPrivacyBtn" style="padding:12px 2px;"><div><div class="uni-name">개인정보처리방침</div><div class="uni-area">저장 항목 및 기기 내 처리 안내</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button type="button" class="uni-row" id="openLocPolicyBtn" style="padding:12px 2px;"><div><div class="uni-name">위치정보 이용 안내</div><div class="uni-area">GPS 동네 인증 · 내 위치 검색 용도</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></button>
       </div>
-      <div class="muted" id="myAnonInfo" style="margin-top:10px;font-size:11.5px;"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;">
+        <div class="muted" id="myAnonInfo" style="font-size:11.5px;"></div>
+        <button type="button" class="link-btn" id="editNickBtn" style="font-size:12px;">닉네임 변경</button>
+      </div>
     </section>
 
     <div class="divider"></div>
@@ -1107,7 +1203,8 @@
   ];
 
   const REGIONS = ['전체', '서울', '경기', '인천', '경남', '부산·울산', '대구·경북', '대전·세종·충청', '광주·전라', '강원·제주'];
-  const COMM_CATS = ['전체', '인기', '자유', '친목', '관리비', '집주인', '질문', '나눔'];
+  const COMM_CATS = ['전체', '인기', '저장함', '자유', '친목', '관리비', '집주인', '질문', '나눔'];
+  const BLDG_TYPES = ['전체', '원룸', '투룸·빌라', '오피스텔', '쉐어·하숙'];
   const LIVE_CATS = ['전체', '단수·정전', '소음', '벌레·위생', '주차·택배', '치안', '기타'];
 
   const CHECK_ITEMS = [
@@ -1224,10 +1321,22 @@
   let verified = load('jt_c_verified', {});
   let checkState = load('jt_checklist', {});
   let theme = load('jt_c_theme', 'light');
+  let bookmarks = load('jt_c_bookmarks', {});
+  let pollVotes = load('jt_c_poll_votes', {});
+  let pollTally = load('jt_c_poll_tally', {});
+  let myPartyIds = load('jt_c_myparties', {});
+  let closedParties = load('jt_c_closed_parties', {});
+  let liveConfirms = load('jt_c_live_confirms', {});
+  let liveConfirmCounts = load('jt_c_live_confirm_cnts', {});
+  let notifSeen = load('jt_c_notif_seen', {});
 
   let currentTab = 'community';
   let commCat = '전체';
   let liveCat = '전체';
+  let liveShowExpired = false;
+  let bldgTypeFilter = '전체';
+  let bldgSort = 'latest';
+  let compareBldgIds = [];
   let mapOpen = false;
   let leafletMap = null;
   let mapMarkers = [];
@@ -1581,8 +1690,94 @@
     });
   }
 
+  function extractPoll(bodyStr) {
+    const raw = String(bodyStr || '');
+    const m = raw.match(/\n?\[\[POLL:([^\]]+)\]\]\s*$/);
+    if (!m) return { cleanBody: raw, opts: null };
+    const opts = m[1].split('|').map(s => s.trim()).filter(Boolean).slice(0, 4);
+    const cleanBody = raw.slice(0, m.index).trimEnd();
+    return { cleanBody, opts: opts.length >= 2 ? opts : null };
+  }
+  function getMyNotifItems() {
+    const items = [];
+    for (const pid of Object.keys(myPostIds)) {
+      const p = posts.find(x => x.id === pid);
+      if (!p) continue;
+      const cmts = comments[pid] || [];
+      const seen = notifSeen[pid] || { cmts: 0, likes: 0 };
+      const newCmts = Math.max(0, cmts.length - (seen.cmts || 0));
+      const newLikes = Math.max(0, (p.likes || 0) - (seen.likes || 0));
+      if (cmts.length > 0 || (p.likes || 0) > 0) {
+        items.push({ pid, title: p.title, cmts: cmts.length, likes: p.likes || 0, newCmts, newLikes, latestTs: cmts.length ? cmts[cmts.length - 1].ts : p.ts });
+      }
+    }
+    return items.sort((a, b) => (b.newCmts + b.newLikes) - (a.newCmts + a.newLikes) || b.latestTs - a.latestTs);
+  }
+  function renderNotifBadge() {
+    const badge = document.getElementById('notifBadge');
+    if (!badge) return;
+    const total = getMyNotifItems().reduce((s, x) => s + x.newCmts + x.newLikes, 0);
+    badge.textContent = total > 99 ? '99+' : String(total);
+    badge.classList.toggle('hidden', total <= 0);
+  }
+  function openNotifModal() {
+    const items = getMyNotifItems();
+    for (const it of items) {
+      notifSeen[it.pid] = { cmts: it.cmts, likes: it.likes };
+    }
+    save('jt_c_notif_seen', notifSeen);
+    renderNotifBadge();
+    openModal(`<div class="sheet-head"><div><div class="sheet-title">내 글 활동 알림</div><div class="muted">내가 작성한 글의 댓글과 공감 현황입니다.</div></div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <div style="max-height:52vh;overflow-y:auto;">
+        ${items.length ? items.map(it => `<button type="button" class="uni-row" data-notif-pid="${esc(it.pid)}">
+          <div style="min-width:0;flex:1;">
+            <div class="uni-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(it.title)}</div>
+            <div class="uni-area">댓글 ${it.cmts} · 공감 ${it.likes} · ${timeAgo(it.latestTs)}</div>
+          </div>
+          ${(it.newCmts + it.newLikes) > 0 ? `<span class="tag tag-accent">NEW</span>` : ICON_CHEVRON_R}
+        </button>`).join('') : '<div class="muted" style="text-align:center;padding:28px 0;">아직 내 글에 달린 댓글이나 공감이 없습니다.</div>'}
+      </div>`);
+    document.getElementById('mClose').onclick = closeModal;
+    document.querySelectorAll('[data-notif-pid]').forEach(btn => {
+      btn.onclick = () => openCommentModal(btn.dataset.notifPid);
+    });
+  }
+  function openChecklistModal() {
+    const draw = () => {
+      const done = CHECK_ITEMS.filter(i => !!checkState[i.id]).length;
+      const pct = Math.round(done / CHECK_ITEMS.length * 100);
+      openModal(`<div class="sheet-head"><div><div class="sheet-title">계약 전 현장 체크리스트</div><div class="muted">${done} / ${CHECK_ITEMS.length} 완료 (${pct}%)</div></div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+        <div class="prog-track" style="margin:0;"><div class="prog-fill" style="width:${pct}%"></div></div>
+        <div style="max-height:56vh;overflow-y:auto;">
+          ${CHECK_ITEMS.map(it => {
+            const on = !!checkState[it.id];
+            return `<button type="button" class="chk-row ${on?'done':''}" data-mchk="${it.id}">
+              <span class="chk-circle">${on ? ICON_CHECK : ''}</span>
+              <span class="chk-lbl">${it.label}</span>
+              <span class="chk-tag">${it.tag}</span>
+            </button>`;
+          }).join('')}
+        </div>
+        <div class="row-2">
+          <button type="button" class="btn-outline" id="mChkReset">초기화</button>
+          <button type="button" class="btn-primary" id="mChkDone">확인</button>
+        </div>`);
+      document.getElementById('mClose').onclick = closeModal;
+      document.getElementById('mChkDone').onclick = closeModal;
+      document.getElementById('mChkReset').onclick = () => { checkState = {}; save('jt_checklist', checkState); draw(); if (currentTab === 'my') renderChecklist(); };
+      document.querySelectorAll('[data-mchk]').forEach(b => {
+        b.onclick = () => {
+          if (checkState[b.dataset.mchk]) delete checkState[b.dataset.mchk];
+          else checkState[b.dataset.mchk] = true;
+          save('jt_checklist', checkState); draw(); if (currentTab === 'my') renderChecklist();
+        };
+      });
+    };
+    draw();
+  }
   function renderAll() {
     renderHeader();
+    renderNotifBadge();
     renderRecentBar();
     if (currentTab === 'community') { renderHomeHeroAndGuides(); renderCommPills(); renderParties(); renderPosts(); }
     if (currentTab === 'reviews') { renderReviewsTab(); }
@@ -2043,8 +2238,9 @@
       </div>
       <div class="row-2">
         <div class="field"><label>주거 유형</label><select class="select" id="rvType"><option>원룸</option><option>투룸·빌라</option><option>오피스텔</option><option>쉐어·하숙</option></select></div>
-        <div class="field"><label>임대 조건 (선택)</label><input class="input" id="rvRent" placeholder="예: 500/35/5" maxlength="28" /></div>
+        <div class="field"><label>거주 시기</label><select class="select" id="rvStay"><option value="2026년 거주 중">2026년 거주 중</option><option value="2025년 거주">2025년 거주</option><option value="2024년 이전">2024년 이전</option><option value="">표시 안 함</option></select></div>
       </div>
+      <div class="field"><label>임대 조건 (선택 · 보증금/월세/관리비)</label><input class="input" id="rvRent" placeholder="예: 500/35/5" maxlength="28" /></div>
       <div style="border:1px solid var(--line);border-radius:10px;padding:10px 14px;">
         <div class="range-row"><span>방음</span><input type="range" id="rvSound" min="1" max="5" value="3" /></div>
         <div class="range-row"><span>위생 · 수압</span><input type="range" id="rvBug" min="1" max="5" value="3" /></div>
@@ -2057,7 +2253,9 @@
     `);
     document.getElementById('mClose').onclick = closeModal;
     document.getElementById('rvSubmit').onclick = () => {
-      const type = document.getElementById('rvType').value;
+      const rawType = document.getElementById('rvType').value;
+      const stay = document.getElementById('rvStay') ? document.getElementById('rvStay').value : '';
+      const type = stay ? `${rawType} · ${stay}` : rawType;
       const rent = document.getElementById('rvRent').value.trim();
       const sound = +document.getElementById('rvSound').value;
       const bug = +document.getElementById('rvBug').value;
@@ -2128,33 +2326,125 @@
       bannerEl.innerHTML = cells.slice(0, 3).map(cell => `<div class="price-cell"><div class="price-lbl">${esc(cell.lbl)}</div><div class="price-val">${esc(cell.val)}</div></div>`).join('');
     } else wrap.classList.add('hidden');
 
+    const typePills = document.getElementById('bldgTypePills');
+    if (typePills) {
+      typePills.innerHTML = BLDG_TYPES.map(t => `<button type="button" class="chip ${bldgTypeFilter === t ? 'active' : ''}" data-bt="${esc(t)}">${esc(t)}</button>`).join('');
+      typePills.querySelectorAll('[data-bt]').forEach(btn => {
+        btn.onclick = () => { bldgTypeFilter = btn.dataset.bt; renderReviewsTab(); };
+      });
+    }
+    const enriched = buildings.map(b => {
+      const bRevs = reviews.filter(r => r.bldgId === b.id);
+      const cnt = bRevs.length;
+      const avg = cnt ? bRevs.reduce((s,r)=>s+Number(r.avg||0),0)/cnt : 0;
+      const sound = cnt ? bRevs.reduce((s,r)=>s+Number(r.sound||0),0)/cnt : 0;
+      const fee = cnt ? bRevs.reduce((s,r)=>s+Number(r.fee||0),0)/cnt : 0;
+      const bug = cnt ? bRevs.reduce((s,r)=>s+Number(r.bug||0),0)/cnt : 0;
+      const safe = cnt ? bRevs.reduce((s,r)=>s+Number(r.safe||0),0)/cnt : 0;
+      const latestTs = cnt ? Math.max(...bRevs.map(r => r.ts || 0)) : (b.createdAt || 0);
+      const types = new Set(bRevs.map(r => String(r.type || '').split(' · ')[0]));
+      return { b, bRevs, cnt, avg, sound, fee, bug, safe, latestTs, types };
+    }).filter(x => bldgTypeFilter === '전체' || x.types.has(bldgTypeFilter));
+
+    if (bldgSort === 'avg') enriched.sort((a,b) => b.avg - a.avg || b.cnt - a.cnt);
+    else if (bldgSort === 'sound') enriched.sort((a,b) => b.sound - a.sound || b.cnt - a.cnt);
+    else if (bldgSort === 'fee') enriched.sort((a,b) => b.fee - a.fee || b.cnt - a.cnt);
+    else enriched.sort((a,b) => b.latestTs - a.latestTs);
+
+    const cntLbl = document.getElementById('bldgCountLbl');
+    if (cntLbl) cntLbl.textContent = `등록된 건물 ${enriched.length}`;
+
+    compareBldgIds = compareBldgIds.filter(id => buildings.some(b => b.id === id));
+    const cmpBar = document.getElementById('bldgCompareBar');
+    if (cmpBar) {
+      if (compareBldgIds.length >= 2) {
+        cmpBar.innerHTML = `<div class="cmp-floating-bar">
+          <span>건물 ${compareBldgIds.length}개 선택됨 (최대 3개)</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="cmp-floating-btn" id="openBldgCmpBtn">비교표 보기</button>
+            <button type="button" style="color:var(--bg);font-size:12px;opacity:.75;padding:0 4px;" id="clearBldgCmpBtn">해제</button>
+          </div>
+        </div>`;
+        document.getElementById('openBldgCmpBtn').onclick = () => openBuildingCompareModal();
+        document.getElementById('clearBldgCmpBtn').onclick = () => { compareBldgIds = []; renderReviewsTab(); };
+      } else {
+        cmpBar.innerHTML = '';
+      }
+    }
+
     const el = document.getElementById('buildingList');
-    if (!buildings.length) {
+    if (!enriched.length) {
       el.innerHTML = `<div class="empty">
         <svg class="empty-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        <div class="empty-title">등록된 건물이 없습니다.</div>
-        <div class="empty-desc">주소 검색 또는 지도에서 직접 위치를 선택해 보세요.</div>
+        <div class="empty-title">${buildings.length ? '선택한 유형의 건물이 없습니다.' : '등록된 건물이 없습니다.'}</div>
+        <div class="empty-desc">${buildings.length ? '다른 주거 유형을 선택해 보세요.' : '주소 검색 또는 지도에서 직접 위치를 선택해 보세요.'}</div>
       </div>`;
     } else {
-      el.innerHTML = buildings.map(b => {
-        const bRevs = reviews.filter(r => r.bldgId === b.id);
-        const avg = bRevs.length ? (bRevs.reduce((s,r)=>s+r.avg,0)/bRevs.length).toFixed(1) : null;
-        return `<button type="button" class="bldg-row" data-bid="${esc(b.id)}">
-          <div style="min-width:0;flex:1;">
-            <div class="bldg-name">${esc(b.name)}</div>
-            <div class="muted" style="margin-top:2px;">${esc(b.address)}</div>
-          </div>
-          <div class="bldg-score">
-            <div class="num">${avg ? avg : '-'}</div>
-            <div class="cnt">${bRevs.length ? `후기 ${bRevs.length}` : '후기 없음'}</div>
-          </div>
-        </button>`;
+      el.innerHTML = enriched.map(x => {
+        const { b, cnt, avg, sound, fee } = x;
+        const isCmp = compareBldgIds.includes(b.id);
+        return `<div class="bldg-item-wrap">
+          <button type="button" class="bldg-row" data-bid="${esc(b.id)}">
+            <div style="min-width:0;flex:1;">
+              <div class="bldg-name">${esc(b.name)}</div>
+              <div class="muted" style="margin-top:2px;">${esc(b.address)}</div>
+              ${cnt ? `<div class="muted" style="font-size:11.5px;margin-top:3px;">방음 ${sound.toFixed(1)} · 관리비 ${fee.toFixed(1)}</div>` : ''}
+            </div>
+            <div class="bldg-score">
+              <div class="num">${cnt ? avg.toFixed(1) : '-'}</div>
+              <div class="cnt">${cnt ? `후기 ${cnt}` : '후기 없음'}</div>
+            </div>
+          </button>
+          <button type="button" class="cmp-pick-btn ${isCmp ? 'on' : ''}" data-bcmp="${esc(b.id)}">${isCmp ? '선택됨' : '비교'}</button>
+        </div>`;
       }).join('');
       el.querySelectorAll('[data-bid]').forEach(btn => {
         btn.onclick = () => { const b = buildings.find(x => x.id === btn.dataset.bid); if (b) openBuildingSheet(b); };
       });
+      el.querySelectorAll('[data-bcmp]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.bcmp;
+          if (compareBldgIds.includes(id)) compareBldgIds = compareBldgIds.filter(x => x !== id);
+          else {
+            if (compareBldgIds.length >= 3) return toast('건물은 최대 3개까지 비교할 수 있습니다.');
+            compareBldgIds.push(id);
+          }
+          renderReviewsTab();
+        };
+      });
     }
     if (mapOpen) renderMainMap();
+  }
+
+  function openBuildingCompareModal() {
+    const items = compareBldgIds.map(id => {
+      const b = buildings.find(x => x.id === id);
+      if (!b) return null;
+      const bRevs = reviews.filter(r => r.bldgId === id);
+      const cnt = bRevs.length;
+      const avgOf = k => cnt ? (bRevs.reduce((s, r) => s + Number(r[k] || 0), 0) / cnt).toFixed(1) : '-';
+      const latestRent = bRevs.find(r => r.rent)?.rent || '-';
+      return { b, cnt, avg: avgOf('avg'), sound: avgOf('sound'), bug: avgOf('bug'), fee: avgOf('fee'), safe: avgOf('safe'), rent: latestRent };
+    }).filter(Boolean);
+    if (items.length < 2) return toast('비교할 건물을 2개 이상 선택해 주세요.');
+    openModal(`<div class="sheet-head"><div><div class="sheet-title">건물 상세 비교</div><div class="muted">선택한 ${items.length}개 건물의 실거주 평점 비교</div></div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <div style="overflow-x:auto;">
+        <table class="cmp-table">
+          <thead><tr><th>항목</th>${items.map(it => `<th>${esc(it.b.name)}</th>`).join('')}</tr></thead>
+          <tbody>
+            <tr><td><strong>종합 평점</strong></td>${items.map(it => `<td class="cmp-price">${it.avg}</td>`).join('')}</tr>
+            <tr><td>방음</td>${items.map(it => `<td>${it.sound}</td>`).join('')}</tr>
+            <tr><td>위생 · 수압</td>${items.map(it => `<td>${it.bug}</td>`).join('')}</tr>
+            <tr><td>관리비 적정성</td>${items.map(it => `<td>${it.fee}</td>`).join('')}</tr>
+            <tr><td>치안 · 접근성</td>${items.map(it => `<td>${it.safe}</td>`).join('')}</tr>
+            <tr><td>임대 조건</td>${items.map(it => `<td style="font-size:12px;">${esc(it.rent)}</td>`).join('')}</tr>
+            <tr><td>후기 수</td>${items.map(it => `<td>${it.cnt}건</td>`).join('')}</tr>
+          </tbody>
+        </table>
+      </div>
+      <button type="button" class="btn-primary" id="bcmpOk" style="width:100%;">확인</button>`);
+    document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('bcmpOk').onclick = closeModal;
   }
 
   let leafletLoading = false;
@@ -2170,6 +2460,7 @@
     const sc = document.createElement('script');
     sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
     sc.onload = () => { leafletQueue.forEach(fn => fn()); leafletQueue = []; };
+    sc.onerror = () => { leafletLoading = false; leafletQueue = []; toast('지도 라이브러리를 불러오지 못했습니다. 네트워크 상태를 확인해 주세요.'); };
     document.head.appendChild(sc);
   }
 
@@ -2471,8 +2762,9 @@
         if (!best) throw new Error('no_region');
         verifiedRegion = best.region;
         save('jt_verified_region', verifiedRegion);
-        save('jt_verified', true);
-        verified = true;
+        if (!verified || typeof verified !== 'object') verified = {};
+        verified[best.id] = { ts: Date.now() };
+        save('jt_c_verified', verified);
         currentCampusId = best.id;
         save('jt_campus_v2', currentCampusId);
         let rec = load('jt_recent_campuses', []);
@@ -2564,19 +2856,31 @@
     if (sec) sec.classList.remove('hidden');
     el.innerHTML = `<div class="party-strip">${list.map(p => {
       const joined = !!joinedParties[p.id];
-      const cnt = (p.joined || 1) + (joined ? 1 : 0);
+      const closed = !!closedParties[p.id];
+      const isMine = !!myPartyIds[p.id];
+      const cnt = Math.min(p.max || 6, (p.joined || 1));
+      const chatCnt = (comments['party_' + p.id] || []).length;
       return `<div class="party-card">
-        <div style="font-weight:600;font-size:14.5px;color:var(--ink);">${esc(p.menu)}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <div style="font-weight:600;font-size:14.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.menu)}</div>
+          ${closed ? '<span class="tag tag-danger">마감</span>' : '<span class="tag tag-ok">모집중</span>'}
+        </div>
         <div class="party-price">1인 ${Math.ceil(p.price / p.max).toLocaleString()}원</div>
         <div class="muted">${p.spot ? esc(p.spot) + ' · ' : ''}${cnt}/${p.max}명</div>
-        <button type="button" class="${joined ? 'btn-outline' : 'btn-primary'}" style="min-height:36px;font-size:13px;margin-top:4px;" data-join="${esc(p.id)}">${joined ? '참여 취소' : '참여'}</button>
+        <div class="party-foot">
+          ${isMine
+            ? `<button type="button" class="${closed ? 'btn-outline' : 'btn-subtle'}" style="flex:1;min-height:34px;font-size:12.5px;" data-pclose="${esc(p.id)}">${closed ? '다시 열기' : '모집 마감'}</button>`
+            : `<button type="button" class="${joined ? 'btn-outline' : 'btn-primary'}" style="flex:1;min-height:34px;font-size:12.5px;" data-join="${esc(p.id)}" ${closed && !joined ? 'disabled style="opacity:.4;"' : ''}>${closed && !joined ? '마감됨' : (joined ? '참여 취소' : '참여')}</button>`
+          }
+          <button type="button" class="btn-outline" style="min-height:34px;padding:0 10px;font-size:12.5px;" data-pchat="${esc(p.id)}">소통${chatCnt ? ' ' + chatCnt : ''}</button>
+        </div>
       </div>`;
     }).join('')}</div>`;
     el.querySelectorAll('[data-join]').forEach(b => {
       b.onclick = () => {
         const pid = b.dataset.join;
         const pt = parties.find(x => x.id === pid);
-        if (!pt) return;
+        if (!pt || (closedParties[pid] && !joinedParties[pid])) return;
         if (joinedParties[pid]) { delete joinedParties[pid]; pt.joined = Math.max(1, (pt.joined || 1) - 1); }
         else { joinedParties[pid] = true; pt.joined = Math.min(pt.max || 6, (pt.joined || 1) + 1); }
         save('jt_c_joined', joinedParties); save('jt_c_parties', parties);
@@ -2584,6 +2888,40 @@
         renderParties();
       };
     });
+    el.querySelectorAll('[data-pclose]').forEach(b => {
+      b.onclick = () => {
+        const pid = b.dataset.pclose;
+        if (closedParties[pid]) delete closedParties[pid];
+        else closedParties[pid] = true;
+        save('jt_c_closed_parties', closedParties);
+        renderParties();
+        toast(closedParties[pid] ? '모집을 마감했습니다.' : '모집을 다시 열었습니다.');
+      };
+    });
+    el.querySelectorAll('[data-pchat]').forEach(b => {
+      b.onclick = () => openPartyChatModal(b.dataset.pchat);
+    });
+  }
+  function openPartyChatModal(pid) {
+    const pt = parties.find(x => x.id === pid);
+    if (!pt) return;
+    const key = 'party_' + pid;
+    const list = comments[key] || [];
+    openModal(`<div class="sheet-head"><div><div class="sheet-title">나눔 소통 (${list.length})</div><div class="muted">${esc(pt.menu)} · ${pt.spot ? esc(pt.spot) : '수령 위치 조율'}</div></div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <div style="max-height:42vh;overflow-y:auto;">${list.length ? list.map((c,i)=>`<div class="comment-item"><div class="muted" style="font-weight:600;">${esc(c.author || `이웃 ${i+1}`)} · ${timeAgo(c.ts)}</div><div style="margin-top:4px;font-size:14px;">${esc(c.text)}</div></div>`).join('') : '<div class="muted" style="text-align:center;padding:22px 0;">수령 시간이나 도착 안내를 남겨 보세요. (연락처·호수 자동 차단)</div>'}</div>
+      <div class="search-row"><input class="input" id="pcInput" placeholder="예: 7시 10분 정문 CU 앞에서 봬요" /><button type="button" class="btn-primary" id="pcSend" style="flex-shrink:0;min-height:42px;padding:0 16px;">전송</button></div>`);
+    document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('pcSend').onclick = () => {
+      const text = document.getElementById('pcInput').value.trim(); if (!text) return;
+      const cd = checkCooldown('cmt', 2000); if (cd) return toast(cd);
+      const pii = detectPII(text); if (pii) return toast(pii);
+      const cmObj = { id: uid(), text, author: getAnonTag(), ts: Date.now() };
+      (comments[key] = comments[key] || []).push(cmObj);
+      sbPushComment(key, cmObj);
+      save('jt_c_comments', comments);
+      openPartyChatModal(pid);
+      renderParties();
+    };
   }
   let reportedPosts = load('jt_c_reported', {});
   let myPostIds = load('jt_c_myposts', {});
@@ -2635,6 +2973,7 @@
     const q = document.getElementById('commSearch').value.trim().toLowerCase();
     let list = posts.filter(p => (feedScope === 'all' ? true : inCampus(p.campusId)) && !reportedPosts[p.id]);
     if (commCat === '인기') list = list.filter(p => (p.likes||0) >= 10);
+    else if (commCat === '저장함') list = list.filter(p => !!bookmarks[p.id]);
     else if (commCat !== '전체') list = list.filter(p => p.cat === commCat);
     if (q) list = list.filter(p => `${p.title} ${p.body}`.toLowerCase().includes(q));
     if (commSort === 'likes') list.sort((a,b) => (b.likes||0) - (a.likes||0) || b.ts - a.ts);
@@ -2679,26 +3018,83 @@
       });
       return;
     }
-    el.innerHTML = list.map(p => `<article class="feed-row">
+    el.innerHTML = list.map(p => {
+      const { cleanBody, opts } = extractPoll(p.body);
+      let pollHtml = '';
+      if (opts) {
+        const myPick = pollVotes[p.id];
+        const counts = pollTally[p.id] || opts.map(() => 0);
+        const totalV = counts.reduce((s, n) => s + (Number(n) || 0), 0);
+        pollHtml = `<div class="poll-box">
+          <div class="poll-head"><span>이웃 투표</span><span>${totalV}명 참여</span></div>
+          ${opts.map((opt, idx) => {
+            const c = Number(counts[idx]) || 0;
+            const pct = totalV ? Math.round((c / totalV) * 100) : 0;
+            const voted = myPick === idx;
+            return `<button type="button" class="poll-opt ${voted ? 'voted' : ''}" data-pvote="${esc(p.id)}" data-pidx="${idx}">
+              ${myPick !== undefined ? `<div class="poll-fill" style="width:${pct}%"></div>` : ''}
+              <span>${esc(opt)}</span>
+              ${myPick !== undefined ? `<span class="poll-pct">${pct}% (${c})</span>` : ''}
+            </button>`;
+          }).join('')}
+        </div>`;
+      }
+      return `<article class="feed-row">
       <div class="feed-meta">
-        <div class="tags"><span class="tag">${esc(p.cat)}</span>${p.verified ? '<span class="tag tag-accent">인증</span>' : ''}</div>
+        <div class="tags"><span class="tag">${esc(p.cat)}</span>${p.verified ? '<span class="tag tag-accent">인증</span>' : ''}${opts ? '<span class="tag tag-ok">투표</span>' : ''}</div>
         <span class="muted">익명 · ${timeAgo(p.ts)}</span>
       </div>
       <div class="feed-title">${esc(p.title)}</div>
-      <div class="feed-body">${esc(p.body)}</div>
+      <div class="feed-body">${esc(cleanBody)}</div>
+      ${pollHtml}
       ${p.photo && p.photo.startsWith('data:image/') ? `<img class="feed-photo" src="${p.photo}" data-zoom="${esc(p.id)}" alt="첨부 사진" />` : ''}
       <div class="feed-foot-wrap">
         <div class="feed-foot" style="margin-top:0;">
           <button type="button" class="act-btn ${likes[p.id] ? 'on' : ''}" data-like="${esc(p.id)}">공감 ${p.likes||0}</button>
           <button type="button" class="act-btn" data-cmt="${esc(p.id)}">댓글 ${(comments[p.id]||[]).length}</button>
+          <button type="button" class="act-btn ${bookmarks[p.id] ? 'on' : ''}" data-bm="${esc(p.id)}">${bookmarks[p.id] ? '저장됨' : '저장'}</button>
         </div>
         <div class="feed-more">
           ${myPostIds[p.id] ? `<button type="button" data-edit="${esc(p.id)}" style="margin-right:8px;">수정</button><button type="button" data-del="${esc(p.id)}">삭제</button>` : `<button type="button" data-rpt="${esc(p.id)}">신고</button>`}
         </div>
       </div>
-    </article>`).join('');
+    </article>`;
+    }).join('');
     el.querySelectorAll('[data-like]').forEach(b => { b.onclick = () => { const p = posts.find(x => x.id === b.dataset.like); if (!p) return; if (likes[p.id]) { delete likes[p.id]; p.likes = Math.max(0,(p.likes||1)-1); } else { likes[p.id] = true; p.likes = (p.likes||0)+1; } save('jt_c_likes', likes); save('jt_c_posts', posts); sbUpdateLikes(p.id, p.likes); renderPosts(); }; });
     el.querySelectorAll('[data-cmt]').forEach(b => b.onclick = () => openCommentModal(b.dataset.cmt));
+    el.querySelectorAll('[data-bm]').forEach(b => {
+      b.onclick = () => {
+        const pid = b.dataset.bm;
+        if (bookmarks[pid]) delete bookmarks[pid];
+        else bookmarks[pid] = Date.now();
+        save('jt_c_bookmarks', bookmarks);
+        renderPosts();
+        toast(bookmarks[pid] ? '글을 저장했습니다.' : '저장을 해제했습니다.');
+      };
+    });
+    el.querySelectorAll('[data-pvote]').forEach(b => {
+      b.onclick = () => {
+        const pid = b.dataset.pvote;
+        const idx = +b.dataset.pidx;
+        const p = posts.find(x => x.id === pid);
+        if (!p) return;
+        const { opts } = extractPoll(p.body);
+        if (!opts) return;
+        const prev = pollVotes[pid];
+        const counts = pollTally[pid] || opts.map(() => 0);
+        if (prev !== undefined && counts[prev] > 0) counts[prev] -= 1;
+        if (prev === idx) {
+          delete pollVotes[pid];
+        } else {
+          pollVotes[pid] = idx;
+          counts[idx] = (Number(counts[idx]) || 0) + 1;
+        }
+        pollTally[pid] = counts;
+        save('jt_c_poll_votes', pollVotes);
+        save('jt_c_poll_tally', pollTally);
+        renderPosts();
+      };
+    });
     el.querySelectorAll('[data-zoom]').forEach(img => { img.onclick = () => { const p = posts.find(x => x.id === img.dataset.zoom); if (p && p.photo) openImageViewer(p.photo); }; });
     el.querySelectorAll('[data-rpt]').forEach(b => { b.onclick = () => openReportPostModal(b.dataset.rpt); });
     el.querySelectorAll('[data-edit]').forEach(b => {
@@ -2727,6 +3123,10 @@
   }
   function openWritePostModal(presetCat = '자유', presetTitle = '', presetBody = '', editPostId = null) {
     const editingPost = editPostId ? posts.find(x => x.id === editPostId) : null;
+    const parsedEdit = editingPost ? extractPoll(presetBody) : { cleanBody: presetBody, opts: null };
+    presetBody = parsedEdit.cleanBody;
+    let pollEnabled = !!(parsedEdit.opts && parsedEdit.opts.length >= 2);
+    let pollOptsDraft = pollEnabled ? [...parsedEdit.opts] : ['', ''];
     let selCat = ['자유','질문','관리비','집주인','나눔'].includes(presetCat) ? presetCat : '자유';
     let attachedPhoto = editingPost ? (editingPost.photo || '') : '';
     const cats = ['자유','질문','관리비','집주인','나눔'];
@@ -2750,7 +3150,15 @@
           <span>사진 첨부</span>
           <input type="file" accept="image/*" id="wpPhotoInput" style="display:none;" />
         </label>
+        <button type="button" class="comp-photo-btn" id="wpPollToggle">${pollEnabled ? '투표 제거' : '+ 투표 추가'}</button>
         <span class="muted" id="wpPhotoHint">자동 압축 (최대 1장)</span>
+      </div>
+      <div id="wpPollArea" class="${pollEnabled ? '' : 'hidden'}" style="display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface-subtle);">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;color:var(--ink-2);">
+          <span>투표 선택지 (2~4개)</span>
+          <button type="button" class="link-btn" id="wpAddPollOpt" style="font-size:12px;">+ 항목 추가</button>
+        </div>
+        <div id="wpPollInputs" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
       <div class="comp-prompts">
         ${prompts.map(pr => `<button type="button" class="comp-prompt-chip" data-prompt="${esc(pr)}">+ ${esc(pr)}</button>`).join('')}
@@ -2809,13 +3217,44 @@
         syncComposer();
       };
     });
+    const pollArea = document.getElementById('wpPollArea');
+    const pollToggle = document.getElementById('wpPollToggle');
+    const pollInputsWrap = document.getElementById('wpPollInputs');
+    function renderPollInputs() {
+      pollArea.classList.toggle('hidden', !pollEnabled);
+      pollToggle.textContent = pollEnabled ? '투표 제거' : '+ 투표 추가';
+      if (!pollEnabled) return;
+      pollInputsWrap.innerHTML = pollOptsDraft.map((v, i) => `<input class="input" data-popt="${i}" value="${esc(v)}" placeholder="선택지 ${i+1} (예: 찬성 / 반대)" maxlength="30" style="padding:8px 10px;font-size:13px;background:var(--surface);" />`).join('');
+      pollInputsWrap.querySelectorAll('[data-popt]').forEach(inp => {
+        inp.oninput = () => { pollOptsDraft[+inp.dataset.popt] = inp.value; syncComposer(); };
+      });
+    }
+    pollToggle.onclick = () => {
+      pollEnabled = !pollEnabled;
+      if (pollEnabled && pollOptsDraft.length < 2) pollOptsDraft = ['', ''];
+      renderPollInputs();
+    };
+    document.getElementById('wpAddPollOpt').onclick = () => {
+      if (pollOptsDraft.length >= 4) return toast('투표 선택지는 최대 4개까지 가능합니다.');
+      pollOptsDraft.push('');
+      renderPollInputs();
+    };
+    renderPollInputs();
     titleEl.oninput = syncComposer;
     bodyEl.oninput = syncComposer;
     syncComposer();
 
     submitEl.onclick = () => {
-      const title = titleEl.value.trim(), body = bodyEl.value.trim();
+      const title = titleEl.value.trim();
+      let body = bodyEl.value.trim();
       if (!title || !body) return toast('제목과 내용을 입력해 주세요.');
+      if (pollEnabled) {
+        const cleanOpts = pollOptsDraft.map(s => s.trim().replace(/[|\[\]]/g, '')).filter(Boolean);
+        if (cleanOpts.length < 2) return toast('투표 선택지를 2개 이상 입력해 주세요.');
+        const piiPoll = detectPII(cleanOpts.join(' '));
+        if (piiPoll) return toast(piiPoll);
+        body = `${body}\n[[POLL:${cleanOpts.join('|')}]]`;
+      }
       const cd = checkCooldown('post', 4000); if (cd) return toast(cd);
       const pii = detectPII(`${title} ${body}`); if (pii) return toast(pii);
       if (editingPost) {
@@ -2869,6 +3308,8 @@
       const pii = detectPII(`${menu} ${spot}`); if (pii) return toast(pii);
       const newPt = { id: uid(), campusId: currentCampusId, menu, price, max, spot, joined: 1, ts: Date.now() };
       parties.unshift(newPt);
+      myPartyIds[newPt.id] = true;
+      save('jt_c_myparties', myPartyIds);
       sbPushParty(newPt);
       save('jt_c_parties', parties); closeModal(); renderParties(); toast('모집이 등록되었습니다.');
     };
@@ -2876,38 +3317,102 @@
   function renderLive() {
     document.getElementById('livePills').innerHTML = LIVE_CATS.map(c => `<button type="button" class="chip ${liveCat === c ? 'active' : ''}" data-lc="${esc(c)}">${esc(c)}</button>`).join('');
     document.querySelectorAll('[data-lc]').forEach(b => { b.onclick = () => { liveCat = b.dataset.lc; renderLive(); }; });
-    let list = liveReports.filter(l => l.campusId === currentCampusId);
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    let list = liveReports.filter(l => inCampus(l.campusId));
+    const recentCnt = list.filter(l => (now - l.ts) <= DAY_MS).length;
+    if (!liveShowExpired) list = list.filter(l => (now - l.ts) <= DAY_MS);
     if (liveCat !== '전체') list = list.filter(l => l.cat === liveCat);
+
+    const cntEl = document.getElementById('liveCountLbl');
+    const togEl = document.getElementById('liveToggleOldBtn');
+    if (cntEl) cntEl.textContent = liveShowExpired ? `전체 제보 ${list.length}건 (24시간 이내 ${recentCnt}건)` : `최근 24시간 제보 ${list.length}건`;
+    if (togEl) {
+      togEl.textContent = liveShowExpired ? '24시간 이내만 보기' : '지난 제보 포함';
+      togEl.onclick = () => { liveShowExpired = !liveShowExpired; renderLive(); };
+    }
+
     const el = document.getElementById('liveList');
     if (!list.length) {
-      el.innerHTML = `<div class="empty"><div class="empty-title">현재 등록된 이슈가 없습니다.</div><div class="empty-desc">주변에 공유할 상황이 있으면 제보해 주세요.</div></div>`;
+      el.innerHTML = `<div class="empty"><div class="empty-title">최근 24시간 내 등록된 이슈가 없습니다.</div><div class="empty-desc">단수·정전·소음 등 주변 상황을 바로 제보해 주세요.</div></div>`;
       return;
     }
-    el.innerHTML = list.map(l => `<article class="feed-row">
+    el.innerHTML = list.map(l => {
+      const expired = (now - l.ts) > DAY_MS;
+      const confirmed = !!liveConfirms[l.id];
+      const cCnt = Number(liveConfirmCounts[l.id] || 0);
+      return `<article class="feed-row">
       <div class="feed-meta">
-        <div class="tags"><span class="tag">${esc(l.cat)}</span>${l.spot ? `<span class="tag">${esc(l.spot)}</span>` : ''}${l.resolved ? '<span class="tag tag-ok">해결됨</span>' : ''}</div>
+        <div class="tags">
+          <span class="tag">${esc(l.cat)}</span>
+          ${l.spot ? `<span class="tag">${esc(l.spot)}</span>` : ''}
+          ${l.resolved ? '<span class="tag tag-ok">해결됨</span>' : (expired ? '<span class="tag">24시간 경과</span>' : '<span class="tag tag-danger">진행중</span>')}
+        </div>
         <span class="muted">${timeAgo(l.ts)}</span>
       </div>
       <div class="feed-body">${esc(l.body)}</div>
-      <div class="feed-foot"><button type="button" class="act-btn ${l.resolved ? 'on' : ''}" data-res="${esc(l.id)}">${l.resolved ? '해결 상태 해제' : '해결됨 표시'}</button></div>
-    </article>`).join('');
+      ${l.photo && l.photo.startsWith('data:image/') ? `<img class="feed-photo" src="${l.photo}" data-lzoom="${esc(l.id)}" alt="제보 사진" />` : ''}
+      <div class="feed-foot">
+        <button type="button" class="act-btn ${confirmed ? 'on' : ''}" data-lconf="${esc(l.id)}">나도 겪음 ${cCnt}</button>
+        <button type="button" class="act-btn ${l.resolved ? 'on' : ''}" data-res="${esc(l.id)}">${l.resolved ? '해결 상태 해제' : '해결됨 표시'}</button>
+      </div>
+    </article>`;
+    }).join('');
+    el.querySelectorAll('[data-lconf]').forEach(b => {
+      b.onclick = () => {
+        const lid = b.dataset.lconf;
+        if (liveConfirms[lid]) { delete liveConfirms[lid]; liveConfirmCounts[lid] = Math.max(0, (liveConfirmCounts[lid] || 1) - 1); }
+        else { liveConfirms[lid] = true; liveConfirmCounts[lid] = (liveConfirmCounts[lid] || 0) + 1; }
+        save('jt_c_live_confirms', liveConfirms);
+        save('jt_c_live_confirm_cnts', liveConfirmCounts);
+        renderLive();
+      };
+    });
+    el.querySelectorAll('[data-lzoom]').forEach(img => {
+      img.onclick = () => { const l = liveReports.find(x => x.id === img.dataset.lzoom); if (l && l.photo) openImageViewer(l.photo); };
+    });
     el.querySelectorAll('[data-res]').forEach(b => { b.onclick = () => { const l = liveReports.find(x => x.id === b.dataset.res); if (l) { l.resolved = !l.resolved; save('jt_c_live', liveReports); sbUpdateLiveResolved(l.id, l.resolved); renderLive(); } }; });
   }
   function openLiveModal() {
+    let lvPhoto = '';
     openModal(`<div class="sheet-head"><div class="sheet-title">실시간 제보 작성</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
       <div class="row-2">
         <div class="field"><label>분류</label><select class="select" id="lvCat"><option>단수·정전</option><option>소음</option><option>벌레·위생</option><option>주차·택배</option><option>치안</option><option>기타</option></select></div>
         <div class="field"><label>위치 메모 (선택)</label><input class="input" id="lvSpot" placeholder="예: 정문 인근" /></div>
       </div>
       <div class="field"><label>내용</label><textarea class="textarea" id="lvBody" placeholder="현재 상황을 간결하게 작성해 주세요."></textarea></div>
+      <div id="lvPhotoArea"></div>
+      <div class="comp-photo-bar">
+        <label class="comp-photo-btn" style="cursor:pointer;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>현장 사진 첨부</span>
+          <input type="file" accept="image/*" id="lvPhotoInput" style="display:none;" />
+        </label>
+        <span class="muted" id="lvPhotoHint">선택 (자동 압축)</span>
+      </div>
       <button type="button" class="btn-primary" id="lvSubmit" style="width:100%;">등록하기</button>`);
     document.getElementById('mClose').onclick = closeModal;
+    const pArea = document.getElementById('lvPhotoArea');
+    const pHint = document.getElementById('lvPhotoHint');
+    function drawLvPhoto() {
+      if (!lvPhoto) { pArea.innerHTML = ''; pHint.textContent = '선택 (자동 압축)'; return; }
+      pHint.textContent = '첨부 완료';
+      pArea.innerHTML = `<div class="comp-photo-prev"><img src="${lvPhoto}" alt="미리보기" /><button type="button" class="comp-photo-rm" id="lvPhotoRm" aria-label="사진 삭제">×</button></div>`;
+      document.getElementById('lvPhotoRm').onclick = () => { lvPhoto = ''; drawLvPhoto(); };
+    }
+    document.getElementById('lvPhotoInput').onchange = async ev => {
+      const f = ev.target.files && ev.target.files[0];
+      if (!f) return;
+      pHint.textContent = '압축 중...';
+      try { lvPhoto = await compressImageFile(f); drawLvPhoto(); }
+      catch (err) { pHint.textContent = err.message || '첨부 실패'; toast(err.message || '첨부 실패'); }
+    };
     document.getElementById('lvSubmit').onclick = () => {
       const cat = document.getElementById('lvCat').value, spot = document.getElementById('lvSpot').value.trim(), body = document.getElementById('lvBody').value.trim();
       if (!body) return toast('내용을 입력해 주세요.');
       const cd = checkCooldown('live', 4000); if (cd) return toast(cd);
       const pii = detectPII(`${spot} ${body}`); if (pii) return toast(pii);
-      const lvObj = { id: uid(), campusId: currentCampusId, cat, spot, body, resolved: false, ts: Date.now() };
+      const lvObj = { id: uid(), campusId: currentCampusId, cat, spot, body, photo: lvPhoto || '', resolved: false, ts: Date.now() };
       liveReports.unshift(lvObj);
       sbPushLive(lvObj);
       save('jt_c_live', liveReports); closeModal(); switchTab('live'); toast('제보가 등록되었습니다.');
@@ -2921,12 +3426,24 @@
     b.textContent = isV ? '인증 완료' : '미인증';
     b.className = `tag ${isV ? 'tag-ok' : ''}`;
     document.getElementById('clearVerifyBtn').classList.toggle('hidden', !isV);
-    document.getElementById('myPostCnt').textContent = posts.length;
+    const myOwnPosts = posts.filter(p => !!myPostIds[p.id]);
+    const savedCnt = posts.filter(p => !!bookmarks[p.id]).length;
+    document.getElementById('myPostCnt').textContent = myOwnPosts.length;
     document.getElementById('myBldgCnt').textContent = buildings.length;
     document.getElementById('myRevCnt').textContent = reviews.length;
     document.getElementById('myPartyCnt').textContent = Object.keys(joinedParties).length;
+    const savedBtn = document.getElementById('mySavedBtn');
+    if (savedBtn) {
+      savedBtn.textContent = `저장한 글 (${savedCnt})`;
+      savedBtn.onclick = () => openMyActivityModal('saved');
+    }
+    document.querySelectorAll('[data-myact]').forEach(btn => {
+      btn.onclick = () => openMyActivityModal(btn.dataset.myact);
+    });
     const anonEl = document.getElementById('myAnonInfo');
-    if (anonEl) anonEl.textContent = `내 익명 식별자: ${getAnonTag()} · 집톡 v33`;
+    if (anonEl) anonEl.textContent = `내 익명 닉네임: ${getAnonTag()} · 집톡 v45`;
+    const editNickBtn = document.getElementById('editNickBtn');
+    if (editNickBtn) editNickBtn.onclick = openNicknameModal;
     const sBtn = document.getElementById('shareAppBtn');
     if (sBtn) sBtn.onclick = () => shareDeepLink({ campus: currentCampusId, tab: currentTab }, '현재 학교 링크를 복사했어요.');
     const tBtn = document.getElementById('openTermsBtn');
@@ -2936,6 +3453,53 @@
     const lBtn = document.getElementById('openLocPolicyBtn');
     if (lBtn) lBtn.onclick = () => openPolicyModal('location');
     renderChecklist();
+  }
+  function openNicknameModal() {
+    openModal(`<div class="sheet-head"><div class="sheet-title">익명 닉네임 변경</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <div class="field"><label>새 닉네임 (최대 12자)</label><input class="input" id="nickInput" value="${esc(getAnonTag())}" maxlength="12" placeholder="예: 자취초보, 창원주민" /></div>
+      <button type="button" class="btn-primary" id="nickSaveBtn" style="width:100%;">저장하기</button>`);
+    document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('nickSaveBtn').onclick = () => {
+      const nv = document.getElementById('nickInput').value.trim();
+      if (!nv) return toast('닉네임을 입력해 주세요.');
+      const pii = detectPII(nv); if (pii) return toast(pii);
+      save('jt_anon_id', nv);
+      closeModal(); renderMy(); toast('닉네임이 변경되었습니다.');
+    };
+  }
+  function openMyActivityModal(kind) {
+    const titles = { posts: '내가 작성한 글', saved: '저장한 글', bldgs: '등록된 건물', reviews: '등록된 후기', parties: '참여 중인 나눔' };
+    let bodyHtml = '';
+    if (kind === 'posts' || kind === 'saved') {
+      const list = kind === 'posts' ? posts.filter(p => !!myPostIds[p.id]) : posts.filter(p => !!bookmarks[p.id]);
+      bodyHtml = list.length ? list.map(p => `<button type="button" class="uni-row" data-jump-post="${esc(p.id)}">
+        <div style="min-width:0;flex:1;"><div class="uni-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.title)}</div><div class="uni-area">${esc(p.cat)} · 공감 ${p.likes||0} · 댓글 ${(comments[p.id]||[]).length}</div></div>${ICON_CHEVRON_R}
+      </button>`).join('') : '<div class="muted" style="text-align:center;padding:28px 0;">내역이 없습니다.</div>';
+    } else if (kind === 'bldgs') {
+      bodyHtml = buildings.length ? buildings.map(b => `<button type="button" class="uni-row" data-jump-bldg="${esc(b.id)}">
+        <div style="min-width:0;flex:1;"><div class="uni-name">${esc(b.name)}</div><div class="uni-area">${esc(b.address)}</div></div>${ICON_CHEVRON_R}
+      </button>`).join('') : '<div class="muted" style="text-align:center;padding:28px 0;">등록된 건물이 없습니다.</div>';
+    } else if (kind === 'reviews') {
+      bodyHtml = reviews.length ? reviews.map(r => {
+        const b = buildings.find(x => x.id === r.bldgId);
+        return `<button type="button" class="uni-row" data-jump-bldg="${esc(r.bldgId)}">
+          <div style="min-width:0;flex:1;"><div class="uni-name">${esc(b ? b.name : '건물')} · ${Number(r.avg).toFixed(1)}점</div><div class="uni-area">${esc(r.type)} · ${timeAgo(r.ts)}</div></div>${ICON_CHEVRON_R}
+        </button>`;
+      }).join('') : '<div class="muted" style="text-align:center;padding:28px 0;">등록된 후기가 없습니다.</div>';
+    } else if (kind === 'parties') {
+      const list = parties.filter(p => !!joinedParties[p.id] || !!myPartyIds[p.id]);
+      bodyHtml = list.length ? list.map(p => `<button type="button" class="uni-row" data-jump-party="${esc(p.id)}">
+        <div style="min-width:0;flex:1;"><div class="uni-name">${esc(p.menu)}</div><div class="uni-area">${p.spot ? esc(p.spot) + ' · ' : ''}${p.joined||1}/${p.max}명</div></div>${ICON_CHEVRON_R}
+      </button>`).join('') : '<div class="muted" style="text-align:center;padding:28px 0;">참여 중인 나눔이 없습니다.</div>';
+    }
+    openModal(`<div class="sheet-head"><div class="sheet-title">${titles[kind] || '활동 내역'}</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <div style="max-height:56vh;overflow-y:auto;">${bodyHtml}</div>`);
+    document.getElementById('mClose').onclick = closeModal;
+    document.querySelectorAll('[data-jump-post]').forEach(btn => { btn.onclick = () => openCommentModal(btn.dataset.jumpPost); });
+    document.querySelectorAll('[data-jump-bldg]').forEach(btn => {
+      btn.onclick = () => { const b = buildings.find(x => x.id === btn.dataset.jumpBldg); if (b) openBuildingSheet(b); };
+    });
+    document.querySelectorAll('[data-jump-party]').forEach(btn => { btn.onclick = () => openPartyChatModal(btn.dataset.jumpParty); });
   }
   function getAnonTag() {
     let tag = load('jt_anon_id', '');
@@ -3041,6 +3605,15 @@
   }
 
   document.getElementById('campusBtn').onclick = openCampusModal;
+  const nb = document.getElementById('notifBtn');
+  if (nb) nb.onclick = openNotifModal;
+  document.querySelectorAll('#bldgSortRow .sort-btn').forEach(btn => {
+    btn.onclick = () => {
+      bldgSort = btn.dataset.bsort;
+      document.querySelectorAll('#bldgSortRow .sort-btn').forEach(b => b.classList.toggle('on', b === btn));
+      renderReviewsTab();
+    };
+  });
   document.getElementById('themeBtn').onclick = toggleTheme;
   document.getElementById('myThemeBtn').onclick = toggleTheme;
   document.getElementById('fabBtn').onclick = () => {
@@ -3074,7 +3647,7 @@
   document.getElementById('resetBtn').onclick = () => {
     ['jt_c_posts','jt_c_comments','jt_addr_bldgs','jt_addr_reviews','jt_c_live','jt_c_parties','jt_c_likes','jt_c_joined','jt_c_verified','jt_c_custom','jt_checklist'].forEach(k => localStorage.removeItem(k));
     posts=[]; comments={}; buildings=[]; reviews=[]; liveReports=[]; parties=[]; likes={}; joinedParties={}; verified={}; customCampuses=[]; checkState={};
-    currentCampusId='cwnu'; renderAll(); toast('데이터가 초기화되었습니다.');
+    currentCampusId='all'; save('jt_campus_v2', 'all'); renderAll(); toast('데이터가 초기화되었습니다.');
   };
   document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 
@@ -3093,10 +3666,16 @@
           ...(opts.headers || {})
         }
       });
-      if (!res.ok) return null;
+      if (!res.ok) {
+        if (opts.method && opts.method !== 'GET') console.warn('Supabase sync error:', res.status, path);
+        return null;
+      }
       const txt = await res.text();
       return txt ? JSON.parse(txt) : true;
-    } catch { return null; }
+    } catch (err) {
+      if (opts.method && opts.method !== 'GET') console.warn('Supabase network error:', path, err);
+      return null;
+    }
   }
   function sbPushPost(p) {
     sbReq('jt_posts', { method: 'POST', body: JSON.stringify({ id: p.id, campus_id: p.campusId, cat: p.cat, title: p.title, body: p.body, photo: p.photo || '', likes: p.likes || 0, verified: !!p.verified, ts: p.ts }) });
@@ -3153,14 +3732,22 @@
     ]);
     let changed = false;
     if (Array.isArray(sp)) {
-      const ids = new Set(posts.map(x => x.id));
+      const remoteMap = new Map(sp.map(r => [r.id, r]));
+      const nextPosts = [];
       for (const r of sp) {
-        if (!ids.has(r.id)) {
-          posts.push({ id: r.id, campusId: r.campus_id, cat: r.cat, title: r.title, body: r.body, photo: r.photo || '', likes: r.likes || 0, verified: !!r.verified, ts: Number(r.ts) || Date.now() });
-          changed = true;
+        nextPosts.push({ id: r.id, campusId: r.campus_id, cat: r.cat, title: r.title, body: r.body, photo: r.photo || '', likes: r.likes || 0, verified: !!r.verified, ts: Number(r.ts) || Date.now() });
+      }
+      // Keep local-only unsynced posts (e.g., created offline) that are very recent (< 1 min)
+      for (const lp of posts) {
+        if (!remoteMap.has(lp.id) && (Date.now() - lp.ts) < 60000) {
+          nextPosts.push(lp);
         }
       }
-      if (changed) { posts.sort((a,b) => b.ts - a.ts); save('jt_c_posts', posts); }
+      if (JSON.stringify(nextPosts.map(x => [x.id, x.likes, x.title, x.body, x.cat])) !== JSON.stringify(posts.map(x => [x.id, x.likes, x.title, x.body, x.cat]))) {
+        posts = nextPosts.sort((a,b) => b.ts - a.ts);
+        save('jt_c_posts', posts);
+        changed = true;
+      }
     }
     if (Array.isArray(sr)) {
       const rids = new Set(reviews.map(x => x.id));
@@ -3199,10 +3786,14 @@
       if (changed) save('jt_c_comments', comments);
     }
     if (Array.isArray(slv)) {
-      const lids = new Set(liveReports.map(x => x.id));
+      const lMap = new Map(liveReports.map(x => [x.id, x]));
       for (const lv of slv) {
-        if (!lids.has(lv.id)) {
+        const existing = lMap.get(lv.id);
+        if (!existing) {
           liveReports.push({ id: lv.id, campusId: lv.campus_id, cat: lv.cat, spot: lv.spot || '', body: lv.body, resolved: !!lv.resolved, ts: Number(lv.ts) || Date.now() });
+          changed = true;
+        } else if (existing.resolved !== !!lv.resolved) {
+          existing.resolved = !!lv.resolved;
           changed = true;
         }
       }
@@ -3231,7 +3822,7 @@
   syncRentRefs();
   // Real-time auto-refresh (15s polling when tab visible and no modal open)
   setInterval(() => {
-    if (document.visibilityState === 'visible' && !document.querySelector('#modalRoot.open')) {
+    if (document.visibilityState === 'visible' && !document.querySelector('#modalRoot #mMask')) {
       syncFromSupabase();
     }
   }, 15000);
