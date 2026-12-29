@@ -12,10 +12,9 @@
   <link rel="manifest" href="manifest.json" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://dapi.kakao.com https://*.daumcdn.net https://*.kakaocdn.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://*.kakaocdn.net; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com https://*.daumcdn.net https://*.kakaocdn.net; connect-src 'self' https://nominatim.openstreetmap.org https://dapi.kakao.com https://*.kakao.com https://*.kakaocdn.net https://*.daumcdn.net https://herxppjfthlixhfqybfy.supabase.co; frame-ancestors 'none'; base-uri 'self';" />
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
-  <link rel="preconnect" href="https://nominatim.openstreetmap.org" crossorigin>
-  <link rel="preconnect" href="https://a.tile.openstreetmap.org" crossorigin>
   <link rel="preconnect" href="https://dapi.kakao.com" crossorigin>
   <link rel="preconnect" href="https://t1.kakaocdn.net" crossorigin>
+  <link rel="preconnect" href="https://map0.daumcdn.net" crossorigin>
   <script src="kakao-config.js"></script>
   <title>집톡</title>
   <style>
@@ -1350,7 +1349,7 @@
     if (!IS_WEB) return Promise.resolve(false);
     const key = getKakaoKey();
     if (!key) return Promise.resolve(false);
-    if (window.kakao && window.kakao.maps && window.kakao.maps.services) return Promise.resolve(true);
+    if (window.kakao && window.kakao.maps && window.kakao.maps.Map && window.kakao.maps.services) return Promise.resolve(true);
     if (kakaoSdkPromise) return kakaoSdkPromise;
     kakaoSdkPromise = new Promise(resolve => {
       const done = ok => { clearTimeout(tm); resolve(ok); };
@@ -1359,13 +1358,20 @@
       s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(key)}&libraries=services&autoload=false`;
       s.async = true;
       s.onload = () => {
-        try { window.kakao.maps.load(() => done(Boolean(window.kakao && window.kakao.maps && window.kakao.maps.services))); }
+        try { window.kakao.maps.load(() => done(Boolean(window.kakao && window.kakao.maps && window.kakao.maps.Map && window.kakao.maps.services))); }
         catch { done(false); }
       };
       s.onerror = () => done(false);
       document.head.appendChild(s);
     });
     return kakaoSdkPromise;
+  }
+  function kakaoMarkerSvg(active = true) {
+    const fill = active ? '#0f0f10' : '#4b5563';
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="36" viewBox="0 0 28 36"><path d="M14 1C6.8 1 1 6.8 1 14c0 9.6 13 21 13 21s13-11.4 13-21C27 6.8 21.2 1 14 1z" fill="${fill}" stroke="#fff" stroke-width="2"/><circle cx="14" cy="14" r="5" fill="#fff"/></svg>`);
+  }
+  function makeKakaoMarkerIcon(active = true) {
+    return new kakao.maps.MarkerImage(kakaoMarkerSvg(active), new kakao.maps.Size(28, 36), { offset: new kakao.maps.Point(14, 35) });
   }
   async function reverseGeocodeKr(lat, lng) {
     if (!IS_WEB) return null;
@@ -1571,42 +1577,65 @@
     document.getElementById('mClose').onclick = closeModal;
 
     let revTimer = null;
-    loadLeaflet(() => {
-      const box = document.getElementById('pinPickerMap');
-      if (!box) return;
-      const pm = L.map(box, { center: [pickLat, pickLng], zoom: 17, zoomControl: true, tap: false, attributionControl: false });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19 }).addTo(pm);
-      L.circleMarker([c.lat, c.lng], { radius: 6, color: '#1d4ed8', fillColor: '#1d4ed8', fillOpacity: 0.9 }).addTo(pm).bindTooltip(c.name, { permanent: false });
-      pm.on('click', e => pm.panTo(e.latlng, { animate: true }));
+    let pinMapHandle = null;
+    const handlePinMove = (lat, lng) => {
+      pickLat = lat; pickLng = lng;
+      const el = document.getElementById('pinLiveAddr');
+      if (el) el.textContent = '주소 확인 중...';
+      clearTimeout(revTimer);
+      revTimer = setTimeout(async () => {
+        const rev = await reverseGeocodeKr(pickLat, pickLng);
+        if (rev) {
+          pickAddr = rev.full;
+          const el2 = document.getElementById('pinLiveAddr');
+          if (el2) el2.textContent = pickAddr;
+        }
+      }, 360);
+    };
+    const bindExpand = () => {
       const expPin = document.getElementById('expandPinMapBtn');
       if (expPin) expPin.onclick = () => openFullscreenMap(
         { id: 'pin-tmp', name: document.getElementById('pinBldgName').value.trim() || '선택한 위치', address: pickAddr, lat: pickLat, lng: pickLng, campusId: currentCampusId },
         chosen => {
           pickLat = chosen.lat; pickLng = chosen.lng;
           pickAddr = chosen.address || pickAddr;
-          pm.setView([pickLat, pickLng], 17, { animate: true });
+          if (pinMapHandle) pinMapHandle.setView(pickLat, pickLng);
           const addrEl = document.getElementById('pinLiveAddr');
           if (addrEl) addrEl.textContent = pickAddr;
           const nmEl = document.getElementById('pinBldgName');
           if (nmEl && !nmEl.value.trim() && chosen.name) nmEl.value = chosen.name;
         }
       );
-
-      pm.on('moveend', () => {
-        const ctr = pm.getCenter();
-        pickLat = ctr.lat; pickLng = ctr.lng;
-        document.getElementById('pinLiveAddr').textContent = '주소 확인 중...';
-        clearTimeout(revTimer);
-        revTimer = setTimeout(async () => {
-          const rev = await reverseGeocodeKr(pickLat, pickLng);
-          if (rev) {
-            pickAddr = rev.full;
-            const el = document.getElementById('pinLiveAddr');
-            if (el) el.textContent = pickAddr;
-          }
-        }, 420);
-      });
-      setTimeout(() => pm.invalidateSize(false), 80);
+    };
+    loadKakaoServices().then(hasKakao => {
+      const box = document.getElementById('pinPickerMap');
+      if (!box) return;
+      if (hasKakao) {
+        const km = new kakao.maps.Map(box, { center: new kakao.maps.LatLng(pickLat, pickLng), level: 2 });
+        km.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.LEFT);
+        kakao.maps.event.addListener(km, 'click', e => km.panTo(e.latLng));
+        kakao.maps.event.addListener(km, 'idle', () => {
+          const ctr = km.getCenter();
+          handlePinMove(ctr.getLat(), ctr.getLng());
+        });
+        pinMapHandle = { setView: (la, ln) => { km.setCenter(new kakao.maps.LatLng(la, ln)); km.relayout(); } };
+        bindExpand();
+        setTimeout(() => km.relayout(), 80);
+        setTimeout(() => km.relayout(), 280);
+      } else {
+        loadLeaflet(() => {
+          const box2 = document.getElementById('pinPickerMap');
+          if (!box2) return;
+          const pm = L.map(box2, { center: [pickLat, pickLng], zoom: 17, zoomControl: true, tap: false, attributionControl: false });
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19 }).addTo(pm);
+          L.circleMarker([c.lat, c.lng], { radius: 6, color: '#1d4ed8', fillColor: '#1d4ed8', fillOpacity: 0.9 }).addTo(pm).bindTooltip(c.name, { permanent: false });
+          pm.on('click', e => pm.panTo(e.latlng, { animate: true }));
+          pm.on('moveend', () => { const ctr = pm.getCenter(); handlePinMove(ctr.lat, ctr.lng); });
+          pinMapHandle = { setView: (la, ln) => pm.setView([la, ln], 17, { animate: true }) };
+          bindExpand();
+          setTimeout(() => pm.invalidateSize(false), 80);
+        });
+      }
     });
 
     document.getElementById('pinConfirmBtn').onclick = () => {
@@ -1666,43 +1695,55 @@
     document.getElementById('writeBldgRevBtn').onclick = () => openWriteReviewForBuilding(curBldg);
 
     if (IS_WEB) {
-      loadLeaflet(() => {
+      async function updateSheetMeta(lat, lng) {
+        const nmEl = document.getElementById('sheetBldgName');
+        const adEl = document.getElementById('sheetBldgAddr');
+        const kEl = document.getElementById('sheetKakaoLink');
+        if (adEl) adEl.textContent = '주소 확인 중...';
+        curBldg = { ...curBldg, id: `pin-${lat.toFixed(5)}-${lng.toFixed(5)}`, lat, lng };
+        const rg = await reverseGeocodeKr(lat, lng);
+        if (rg) {
+          curBldg = { ...curBldg, name: rg.name || curBldg.name, address: rg.full || rg.name || '' };
+          if (nmEl) nmEl.textContent = curBldg.name;
+          if (adEl) adEl.textContent = curBldg.address;
+        } else if (adEl) {
+          adEl.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        }
+        if (kEl) kEl.href = `https://map.kakao.com/link/map/${encodeURIComponent(curBldg.name)},${lat},${lng}`;
+      }
+      loadKakaoServices().then(hasKakao => {
         const box = document.getElementById('sheetMapBox');
         if (!box) return;
-        const m = L.map(box, { center: [curBldg.lat, curBldg.lng], zoom: 16, scrollWheelZoom: false, dragging: true, tap: false, attributionControl: false });
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19 }).addTo(m);
-        const mk = L.marker([curBldg.lat, curBldg.lng], { icon: createPinIcon(true), draggable: true, autoPan: true }).addTo(m);
-
-        async function moveSheetPin(lat, lng) {
-          mk.setLatLng([lat, lng]);
-          m.panTo([lat, lng], { animate: true });
-          const nmEl = document.getElementById('sheetBldgName');
-          const adEl = document.getElementById('sheetBldgAddr');
-          const kEl = document.getElementById('sheetKakaoLink');
-          if (adEl) adEl.textContent = '주소 확인 중...';
-          curBldg = { ...curBldg, id: `pin-${lat.toFixed(5)}-${lng.toFixed(5)}`, lat, lng };
-          const rg = await reverseGeocodeKr(lat, lng);
-          if (rg) {
-            curBldg = { ...curBldg, name: rg.name || curBldg.name, address: rg.full || rg.name || '' };
-            if (nmEl) nmEl.textContent = curBldg.name;
-            if (adEl) adEl.textContent = curBldg.address;
-          } else if (adEl) {
-            adEl.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
-          }
-          if (kEl) kEl.href = `https://map.kakao.com/link/map/${encodeURIComponent(curBldg.name)},${lat},${lng}`;
+        if (hasKakao) {
+          const pos = new kakao.maps.LatLng(curBldg.lat, curBldg.lng);
+          const km = new kakao.maps.Map(box, { center: pos, level: 3 });
+          const mk = new kakao.maps.Marker({ position: pos, map: km, draggable: true, image: makeKakaoMarkerIcon(true) });
+          const moveSheetPin = (lat, lng) => {
+            const np = new kakao.maps.LatLng(lat, lng);
+            mk.setPosition(np); km.panTo(np); updateSheetMeta(lat, lng);
+          };
+          kakao.maps.event.addListener(km, 'click', e => moveSheetPin(e.latLng.getLat(), e.latLng.getLng()));
+          kakao.maps.event.addListener(mk, 'dragend', () => { const p = mk.getPosition(); moveSheetPin(p.getLat(), p.getLng()); });
+          const expBtn = document.getElementById('expandSheetMapBtn');
+          if (expBtn) expBtn.onclick = () => openFullscreenMap(curBldg, chosen => moveSheetPin(chosen.lat, chosen.lng));
+          setTimeout(() => km.relayout(), 60);
+          setTimeout(() => km.relayout(), 260);
+        } else {
+          loadLeaflet(() => {
+            const box2 = document.getElementById('sheetMapBox');
+            if (!box2) return;
+            const m = L.map(box2, { center: [curBldg.lat, curBldg.lng], zoom: 16, scrollWheelZoom: false, dragging: true, tap: false, attributionControl: false });
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19 }).addTo(m);
+            const mk = L.marker([curBldg.lat, curBldg.lng], { icon: createPinIcon(true), draggable: true, autoPan: true }).addTo(m);
+            const moveSheetPin = (lat, lng) => { mk.setLatLng([lat, lng]); m.panTo([lat, lng], { animate: true }); updateSheetMeta(lat, lng); };
+            m.on('click', e => moveSheetPin(e.latlng.lat, e.latlng.lng));
+            mk.on('dragend', () => { const p = mk.getLatLng(); moveSheetPin(p.lat, p.lng); });
+            const expBtn = document.getElementById('expandSheetMapBtn');
+            if (expBtn) expBtn.onclick = () => openFullscreenMap(curBldg, chosen => moveSheetPin(chosen.lat, chosen.lng));
+            setTimeout(() => m.invalidateSize(false), 60);
+            setTimeout(() => m.invalidateSize(false), 260);
+          });
         }
-
-        m.on('click', e => moveSheetPin(e.latlng.lat, e.latlng.lng));
-        mk.on('dragend', () => {
-          const p = mk.getLatLng();
-          moveSheetPin(p.lat, p.lng);
-        });
-        const expBtn = document.getElementById('expandSheetMapBtn');
-        if (expBtn) expBtn.onclick = () => openFullscreenMap(curBldg, chosen => {
-          moveSheetPin(chosen.lat, chosen.lng);
-        });
-        setTimeout(() => m.invalidateSize(false), 60);
-        setTimeout(() => m.invalidateSize(false), 260);
       });
     }
   }
@@ -1846,6 +1887,7 @@
     document.head.appendChild(sc);
   }
 
+  let kakaoMainMap = null, kakaoMainMarkers = [], kakaoPickedMarker = null;
   function renderMainMap() {
     const c = curCampus();
     const wrap = document.getElementById('revMapWrap');
@@ -1855,57 +1897,85 @@
       box.innerHTML = `<iframe src="embed/googlemap/${c.lat},${c.lng},15" loading="lazy"></iframe>`;
       return;
     }
-    loadLeaflet(() => {
-      if (!leafletMap || !box.contains(leafletMap.getContainer())) {
-        box.innerHTML = '';
-        leafletMap = L.map(box, { center: [c.lat, c.lng], zoom: 15, scrollWheelZoom: false, attributionControl: false });
-        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19, keepBuffer: 4 }).addTo(leafletMap);
-        let pickedMarker = null;
-        let pickedSpot = null;
-        leafletMap.on('click', async e => {
-          const lat = e.latlng.lat, lng = e.latlng.lng;
-          if (!pickedMarker) pickedMarker = L.marker([lat, lng], { icon: createPinIcon(true), zIndexOffset: 1000 }).addTo(leafletMap);
-          else pickedMarker.setLatLng([lat, lng]);
-          leafletMap.panTo([lat, lng], { animate: true });
+    const handlePickMain = async (lat, lng) => {
+      const bar = document.getElementById('revMapPickBar');
+      const nm = document.getElementById('mapPickName');
+      const ad = document.getElementById('mapPickAddr');
+      const btn = document.getElementById('mapPickOpenBtn');
+      if (bar) bar.classList.remove('hidden');
+      if (nm) nm.textContent = '선택한 위치';
+      if (ad) ad.textContent = '주소 확인 중...';
+      let pickedSpot = { id: `pin-${lat.toFixed(5)}-${lng.toFixed(5)}`, name: '선택한 위치', address: `${lat.toFixed(5)}, ${lng.toFixed(5)}`, lat, lng, campusId: currentCampusId };
+      if (btn) btn.onclick = () => openBuildingSheet(pickedSpot);
+      const rg = await reverseGeocodeKr(lat, lng);
+      if (rg) {
+        pickedSpot = { id: `pin-${lat.toFixed(5)}-${lng.toFixed(5)}`, name: rg.name || '선택한 위치', address: rg.full || rg.name || '', lat, lng, campusId: currentCampusId };
+        if (nm) nm.textContent = pickedSpot.name;
+        if (ad) ad.textContent = pickedSpot.address;
+      } else if (ad) ad.textContent = '선택한 좌표로 바로 후기를 남길 수 있습니다.';
+    };
+    const expMain = document.getElementById('expandRevMapBtn');
+    if (expMain) expMain.onclick = () => openFullscreenMap({ id: 'main', name: c.name, address: c.area, lat: c.lat, lng: c.lng, campusId: currentCampusId }, chosen => openBuildingSheet(chosen));
 
-          const bar = document.getElementById('revMapPickBar');
-          const nm = document.getElementById('mapPickName');
-          const ad = document.getElementById('mapPickAddr');
-          const btn = document.getElementById('mapPickOpenBtn');
-          if (bar) bar.classList.remove('hidden');
-          if (nm) nm.textContent = '선택한 위치';
-          if (ad) ad.textContent = '주소 확인 중...';
-          pickedSpot = { id: `pin-${lat.toFixed(5)}-${lng.toFixed(5)}`, name: '선택한 위치', address: `${lat.toFixed(5)}, ${lng.toFixed(5)}`, lat, lng, campusId: currentCampusId };
-          if (btn) btn.onclick = () => { if (pickedSpot) openBuildingSheet(pickedSpot); };
-
-          const rg = await reverseGeocodeKr(lat, lng);
-          if (rg) {
-            pickedSpot = { id: `pin-${lat.toFixed(5)}-${lng.toFixed(5)}`, name: rg.name || '선택한 위치', address: rg.full || rg.name || '', lat, lng, campusId: currentCampusId };
-            if (nm) nm.textContent = pickedSpot.name;
-            if (ad) ad.textContent = pickedSpot.address;
-          } else if (ad) {
-            ad.textContent = '선택한 좌표로 바로 후기를 남길 수 있습니다.';
-          }
+    loadKakaoServices().then(hasKakao => {
+      if (hasKakao) {
+        if (!kakaoMainMap || !box.dataset.kmapReady) {
+          box.innerHTML = '';
+          box.dataset.kmapReady = '1';
+          kakaoMainMap = new kakao.maps.Map(box, { center: new kakao.maps.LatLng(c.lat, c.lng), level: 4 });
+          kakaoMainMap.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.LEFT);
+          kakao.maps.event.addListener(kakaoMainMap, 'click', e => {
+            const np = e.latLng;
+            if (!kakaoPickedMarker) kakaoPickedMarker = new kakao.maps.Marker({ position: np, map: kakaoMainMap, image: makeKakaoMarkerIcon(true), zIndex: 10 });
+            else kakaoPickedMarker.setPosition(np);
+            kakaoMainMap.panTo(np);
+            handlePickMain(np.getLat(), np.getLng());
+          });
+        } else {
+          kakaoMainMap.setCenter(new kakao.maps.LatLng(c.lat, c.lng));
+          kakaoMainMap.setLevel(4);
+        }
+        kakaoMainMarkers.forEach(m => m.setMap(null));
+        kakaoMainMarkers = [];
+        buildings.forEach(b => {
+          const mk = new kakao.maps.Marker({ position: new kakao.maps.LatLng(b.lat, b.lng), map: kakaoMainMap, image: makeKakaoMarkerIcon(true) });
+          kakao.maps.event.addListener(mk, 'click', () => openBuildingSheet(b));
+          kakaoMainMarkers.push(mk);
         });
+        if (!buildings.length) {
+          kakaoMainMarkers.push(new kakao.maps.Marker({ position: new kakao.maps.LatLng(c.lat, c.lng), map: kakaoMainMap, image: makeKakaoMarkerIcon(false) }));
+        }
+        setTimeout(() => kakaoMainMap.relayout(), 60);
       } else {
-        leafletMap.setView([c.lat, c.lng], 15, { animate: false });
+        loadLeaflet(() => {
+          if (!leafletMap || !box.contains(leafletMap.getContainer())) {
+            box.innerHTML = '';
+            leafletMap = L.map(box, { center: [c.lat, c.lng], zoom: 15, scrollWheelZoom: false, attributionControl: false });
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19, keepBuffer: 4 }).addTo(leafletMap);
+            let pickedMarker = null;
+            leafletMap.on('click', e => {
+              const lat = e.latlng.lat, lng = e.latlng.lng;
+              if (!pickedMarker) pickedMarker = L.marker([lat, lng], { icon: createPinIcon(true), zIndexOffset: 1000 }).addTo(leafletMap);
+              else pickedMarker.setLatLng([lat, lng]);
+              leafletMap.panTo([lat, lng], { animate: true });
+              handlePickMain(lat, lng);
+            });
+          } else {
+            leafletMap.setView([c.lat, c.lng], 15, { animate: false });
+          }
+          mapMarkers.forEach(m => m.remove());
+          mapMarkers = [];
+          buildings.forEach(b => {
+            const mk = L.marker([b.lat, b.lng], { icon: createPinIcon(true) }).addTo(leafletMap).bindPopup(`<strong>${esc(b.name)}</strong>`);
+            mk.on('click', () => openBuildingSheet(b));
+            mapMarkers.push(mk);
+          });
+          if (!buildings.length) {
+            mapMarkers.push(L.marker([c.lat, c.lng], { icon: createPinIcon(false) }).addTo(leafletMap).bindPopup(`<strong>${esc(c.name)}</strong>`).openPopup());
+          }
+          setTimeout(() => leafletMap.invalidateSize(false), 60);
+        });
       }
-      mapMarkers.forEach(m => m.remove());
-      mapMarkers = [];
-      buildings.forEach(b => {
-        const mk = L.marker([b.lat, b.lng], { icon: createPinIcon(true) }).addTo(leafletMap).bindPopup(`<strong>${esc(b.name)}</strong>`);
-        mk.on('click', () => openBuildingSheet(b));
-        mapMarkers.push(mk);
-      });
-      if (!buildings.length) {
-        mapMarkers.push(L.marker([c.lat, c.lng], { icon: createPinIcon(false) }).addTo(leafletMap).bindPopup(`<strong>${esc(c.name)}</strong>`).openPopup());
-      }
-      setTimeout(() => leafletMap.invalidateSize(false), 60);
-      const expMain = document.getElementById('expandRevMapBtn');
-      if (expMain) expMain.onclick = () => {
-        const start = { id: 'main', name: c.name, address: c.area, lat: c.lat, lng: c.lng, campusId: currentCampusId };
-        openFullscreenMap(start, chosen => openBuildingSheet(chosen));
-      };
     });
   }
 
@@ -1938,31 +2008,45 @@
     document.getElementById('fmClose').onclick = closeFm;
     document.getElementById('fmConfirm').onclick = () => { closeFm(); if (onConfirm) onConfirm(sel); };
 
-    loadLeaflet(() => {
+    async function updateFmMeta(lat, lng) {
+      sel = { ...sel, id: `pin-${lat.toFixed(5)}-${lng.toFixed(5)}`, lat, lng };
+      const nm = document.getElementById('fmName');
+      const ad = document.getElementById('fmAddr');
+      if (ad) ad.textContent = '주소 확인 중...';
+      const rg = await reverseGeocodeKr(lat, lng);
+      if (rg) {
+        sel = { ...sel, name: rg.name || sel.name, address: rg.full || rg.name || '' };
+        if (nm) nm.textContent = sel.name;
+        if (ad) ad.textContent = sel.address;
+      } else if (ad) ad.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+    }
+    loadKakaoServices().then(hasKakao => {
       const box = document.getElementById('fullMapBox');
       if (!box) return;
-      const fm = L.map(box, { center: [sel.lat, sel.lng], zoom: 17, scrollWheelZoom: true, dragging: true, tap: false, attributionControl: false });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19 }).addTo(fm);
-      const mk = L.marker([sel.lat, sel.lng], { icon: createPinIcon(true), draggable: true, autoPan: true }).addTo(fm);
-
-      async function setFmPos(lat, lng) {
-        mk.setLatLng([lat, lng]);
-        fm.panTo([lat, lng], { animate: true });
-        sel = { ...sel, id: `pin-${lat.toFixed(5)}-${lng.toFixed(5)}`, lat, lng };
-        const nm = document.getElementById('fmName');
-        const ad = document.getElementById('fmAddr');
-        if (ad) ad.textContent = '주소 확인 중...';
-        const rg = await reverseGeocodeKr(lat, lng);
-        if (rg) {
-          sel = { ...sel, name: rg.name || sel.name, address: rg.full || rg.name || '' };
-          if (nm) nm.textContent = sel.name;
-          if (ad) ad.textContent = sel.address;
-        } else if (ad) ad.textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+      if (hasKakao) {
+        const pos = new kakao.maps.LatLng(sel.lat, sel.lng);
+        const km = new kakao.maps.Map(box, { center: pos, level: 2 });
+        km.addControl(new kakao.maps.ZoomControl(), kakao.maps.ControlPosition.LEFT);
+        const mk = new kakao.maps.Marker({ position: pos, map: km, draggable: true, image: makeKakaoMarkerIcon(true) });
+        const setPos = (lat, lng) => { const np = new kakao.maps.LatLng(lat, lng); mk.setPosition(np); km.panTo(np); updateFmMeta(lat, lng); };
+        kakao.maps.event.addListener(km, 'click', e => setPos(e.latLng.getLat(), e.latLng.getLng()));
+        kakao.maps.event.addListener(mk, 'dragend', () => { const p = mk.getPosition(); setPos(p.getLat(), p.getLng()); });
+        setTimeout(() => km.relayout(), 60);
+        setTimeout(() => km.relayout(), 260);
+      } else {
+        loadLeaflet(() => {
+          const box2 = document.getElementById('fullMapBox');
+          if (!box2) return;
+          const fm = L.map(box2, { center: [sel.lat, sel.lng], zoom: 17, scrollWheelZoom: true, dragging: true, tap: false, attributionControl: false });
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19 }).addTo(fm);
+          const mk = L.marker([sel.lat, sel.lng], { icon: createPinIcon(true), draggable: true, autoPan: true }).addTo(fm);
+          const setPos = (lat, lng) => { mk.setLatLng([lat, lng]); fm.panTo([lat, lng], { animate: true }); updateFmMeta(lat, lng); };
+          fm.on('click', e => setPos(e.latlng.lat, e.latlng.lng));
+          mk.on('dragend', () => { const p = mk.getLatLng(); setPos(p.lat, p.lng); });
+          setTimeout(() => fm.invalidateSize(false), 60);
+          setTimeout(() => fm.invalidateSize(false), 260);
+        });
       }
-      fm.on('click', e => setFmPos(e.latlng.lat, e.latlng.lng));
-      mk.on('dragend', () => { const p = mk.getLatLng(); setFmPos(p.lat, p.lng); });
-      setTimeout(() => fm.invalidateSize(false), 60);
-      setTimeout(() => fm.invalidateSize(false), 260);
     });
   }
 
@@ -1994,14 +2078,13 @@
     }
     function drawUnis() {
       const q = document.getElementById('uniSearch').value.trim().toLowerCase();
-      let list = allCampuses();
+      let list = [...allCampuses()].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
       if (pickRegion !== '전체') list = list.filter(u => u.region === pickRegion);
       if (q) list = list.filter(u => `${u.name} ${u.area} ${u.region}`.toLowerCase().includes(q));
       const box = document.getElementById('uniList');
       if (!list.length) { box.innerHTML = `<div class="muted" style="text-align:center;padding:24px 0;">검색 결과가 없습니다.</div>`; return; }
-      const groups = {};
-      list.forEach(u => { (groups[u.region] = groups[u.region] || []).push(u); });
-      box.innerHTML = `<button type="button" class="uni-row ${currentCampusId === 'all' ? 'active' : ''}" data-uid="all" style="margin-bottom:8px;"><div><div class="uni-name">전체 · 전국 (학교 없이 보기)</div><div class="uni-area">전국 글과 후기를 한꺼번에 확인</div></div>${currentCampusId === 'all' ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>` + Object.entries(groups).map(([reg, items]) => `<div><div class="uni-reg-lbl">${esc(reg)} · ${items.length}</div><div>${items.map(u => `<button type="button" class="uni-row ${u.id === currentCampusId ? 'active' : ''}" data-uid="${esc(u.id)}"><div><div class="uni-name">${esc(u.name)}</div><div class="uni-area">${esc(u.area)}</div></div>${u.id === currentCampusId ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>`).join('')}</div></div>`).join('');
+      const headerLabel = pickRegion === '전체' ? `가나다순 · ${list.length}` : `${esc(pickRegion)} · 가나다순 ${list.length}`;
+      box.innerHTML = `<button type="button" class="uni-row ${currentCampusId === 'all' ? 'active' : ''}" data-uid="all" style="margin-bottom:8px;"><div><div class="uni-name">전체 · 전국 (학교 없이 보기)</div><div class="uni-area">전국 글과 후기를 한꺼번에 확인</div></div>${currentCampusId === 'all' ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>` + `<div><div class="uni-reg-lbl">${headerLabel}</div><div>${list.map(u => `<button type="button" class="uni-row ${u.id === currentCampusId ? 'active' : ''}" data-uid="${esc(u.id)}"><div><div class="uni-name">${esc(u.name)}</div><div class="uni-area">${esc(u.area)}</div></div>${u.id === currentCampusId ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>`).join('')}</div></div>`;
       box.querySelectorAll('[data-uid]').forEach(b => { b.onclick = () => { currentCampusId = b.dataset.uid; save('jt_campus_v2', currentCampusId); closeModal(); renderAll(); if (mapOpen) renderMainMap(); }; });
     }
     document.getElementById('uniSearch').oninput = drawUnis;
