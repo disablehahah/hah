@@ -385,8 +385,9 @@
       background: var(--surface); border-radius: 18px 18px 0 0;
       display: flex; flex-direction: column; overflow: hidden;
     }
-    .modal-sheet.full { height: 100vh; max-height: 100vh; border-radius: 0; }
+    .modal-sheet.full { height: 100dvh; max-height: 100dvh; border-radius: 0; }
     .modal-head {
+      position: sticky; top: 0; z-index: 10; background: var(--surface);
       height: 52px; padding: 0 12px 0 16px; border-bottom: 1px solid var(--line);
       display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
     }
@@ -564,7 +565,8 @@
     .toast {
       position: fixed; left: 50%; bottom: calc(var(--nav-h) + 70px + env(safe-area-inset-bottom));
       transform: translateX(-50%); z-index: 300;
-      padding: 9px 15px; border-radius: 999px; background: rgba(17,24,39,0.92); color: #fff;
+      max-width: calc(100vw - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      padding: 9px 16px; border-radius: 999px; background: rgba(17,24,39,0.92); color: #fff;
       font-size: 12.5px; font-weight: 600; pointer-events: none; opacity: 0; transition: opacity 0.2s;
       max-width: 88vw; text-align: center;
     }
@@ -882,9 +884,11 @@
   let theme = load('jt_c_theme', 'light');
   let verifiedRegion = load('jt_verified_region', null);
 
-  let myApt = load('jt_my_apt', '');
-  let myAptVerified = load('jt_my_apt_verified', false);
-  let myAptAddr = load('jt_my_apt_addr', '');
+  // Clean up legacy manual apt cache from v50 (e.g. test string '자이')
+  try { localStorage.removeItem('jt_my_apt'); } catch {}
+  let myApt = load('jt_my_apt_v2', '');
+  let myAptVerified = load('jt_my_apt_verified_v2', false);
+  let myAptAddr = load('jt_my_apt_addr_v2', '');
   let currentTab = 'board';
   let boardCat = '전체';
   let feedScope = 'local'; // 기본값 '우리 동네' ('apt' | 'local')
@@ -1656,6 +1660,14 @@
   }
 
   // District auth modal
+  function eulRo(word) {
+    const s = String(word || '').trim();
+    if (!s) return '으로';
+    const ch = s.charCodeAt(s.length - 1);
+    if (ch < 0xAC00 || ch > 0xD7A3) return '로';
+    const jong = (ch - 0xAC00) % 28;
+    return (jong === 0 || jong === 8) ? '로' : '으로';
+  }
   function openDistrictModal() {
     let selReg = verifiedRegion || '전체';
     let selCho = '전체';
@@ -1676,8 +1688,10 @@
         <div class="chip-scroll" id="distRegRow"></div>
         <div class="chip-scroll" id="distChoRow"></div>
         <div id="distList"></div>
-      `
+      `,
+      foot: `<button type="button" class="btn btn-accent" id="distConfirmBtn" style="width:100%;height:44px;">확인</button>`
     });
+    document.getElementById('distConfirmBtn').onclick = closeModal;
 
     function drawList() {
       const regEl = document.getElementById('distRegRow');
@@ -1703,7 +1717,9 @@
       document.querySelectorAll('[data-did]').forEach(b => {
         b.onclick = () => {
           currentCampusId = b.dataset.did; save('jt_campus_v2', currentCampusId); pushRecentCampus(currentCampusId);
-          closeModal(); renderAll(); showToast(`${curCampus().name}로 설정됐어요.`);
+          closeModal(); renderAll();
+          const nm = splitDistrictLabel(curCampus()).main;
+          showToast(`${nm}${eulRo(nm)} 설정됐어요.`);
         };
       });
     }
@@ -2120,11 +2136,11 @@
     myApt = String(name || '').trim();
     myAptAddr = String(addr || '').trim();
     myAptVerified = !!verified;
-    save('jt_my_apt', myApt);
-    save('jt_my_apt_addr', myAptAddr);
-    save('jt_my_apt_verified', myAptVerified);
+    save('jt_my_apt_v2', myApt);
+    save('jt_my_apt_addr_v2', myAptAddr);
+    save('jt_my_apt_verified_v2', myAptVerified);
     closeModal(); renderAll();
-    showToast(myAptVerified ? `${myApt} 입주민 배지가 부여됐어요!` : `${myApt}으로 설정됐어요.`);
+    showToast(myAptVerified ? `${myApt} 입주민 배지 부여!` : `${myApt}${eulRo(myApt)} 설정됐어요.`);
   }
   async function searchNearbyAptsGps(lat, lng) {
     if (window.kakao && window.kakao.maps && window.kakao.maps.services) {
@@ -2190,7 +2206,7 @@
     const clearBtn = document.getElementById('clearAptBtn');
     if (clearBtn) clearBtn.onclick = () => {
       myApt = ''; myAptAddr = ''; myAptVerified = false;
-      save('jt_my_apt', ''); save('jt_my_apt_addr', ''); save('jt_my_apt_verified', false);
+      save('jt_my_apt_v2', ''); save('jt_my_apt_addr_v2', ''); save('jt_my_apt_verified_v2', false);
       closeModal(); renderAll(); showToast('아파트 설정이 해제됐어요.');
     };
     document.getElementById('aptGpsBtn').onclick = async () => {
