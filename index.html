@@ -707,7 +707,7 @@
   <header class="topbar">
     <div style="min-width:0;flex:1;">
       <button type="button" class="campus-btn" id="campusBtn">
-        <span class="campus-name" id="campusName">창원대학교</span>
+        <span class="campus-name" id="campusName">학교 선택</span>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:var(--ink-3);"><polyline points="6 9 12 15 18 9"/></svg>
       </button>
       <div class="campus-area" id="campusArea">경남 창원 · 의창구 사림동</div>
@@ -1090,7 +1090,8 @@
 
   // State
   let customCampuses = load('jt_c_custom', []);
-  let currentCampusId = load('jt_c_id', 'cwnu');
+  const ALL_CAMPUS = { id: 'all', name: '학교 선택', region: '전국', area: '눌러서 우리 학교·동네 선택', lat: 36.3504, lng: 127.3845, rentRef: null, isAll: true };
+  let currentCampusId = load('jt_c_id', 'all');
   let posts = load('jt_c_posts', []);
   let comments = load('jt_c_comments', {});
   let buildings = load('jt_addr_bldgs', []);
@@ -1111,7 +1112,8 @@
   let mapMarkers = [];
 
   const allCampuses = () => [...DEFAULT_CAMPUSES, ...customCampuses];
-  const curCampus = () => allCampuses().find(c => c.id === currentCampusId) || DEFAULT_CAMPUSES[0];
+  const curCampus = () => currentCampusId === 'all' ? ALL_CAMPUS : (allCampuses().find(c => c.id === currentCampusId) || ALL_CAMPUS);
+  const inCampus = cid => currentCampusId === 'all' || cid === currentCampusId;
 
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', theme);
@@ -1141,10 +1143,12 @@
 
   function renderHeader() {
     const c = curCampus();
-    document.getElementById('campusName').textContent = c.name;
+    document.getElementById('campusName').textContent = c.isAll ? '학교 선택' : c.name;
     document.getElementById('campusArea').textContent = c.area;
-    document.getElementById('partySub').textContent = `${c.name} 주변 이웃과 배달비 나누기`;
-    document.getElementById('mapTitle').textContent = `${c.name} 주변 지도`;
+    document.getElementById('partySub').textContent = c.isAll ? '전국 이웃과 배달비 나누기' : `${c.name} 주변 이웃과 배달비 나누기`;
+    document.getElementById('mapTitle').textContent = c.isAll ? '전국 주변 지도' : `${c.name} 주변 지도`;
+    const qcTxt = document.getElementById('quickComposeText');
+    if (qcTxt) qcTxt.textContent = c.isAll ? '우리 동네 자취 고민, 관리비, 생활 팁을 나눠 보세요' : `${c.name} 이웃과 자취 고민을 나눠 보세요`;
     const fab = document.getElementById('fabBtn');
     const lbl = document.getElementById('fabLabel');
     if (currentTab === 'my' || currentTab === 'community') fab.classList.add('hidden');
@@ -1200,8 +1204,8 @@
     const guideEl = document.getElementById('guideStrip');
     if (heroEl) {
       const c = curCampus();
-      const cPosts = posts.filter(p => p.campusId === currentCampusId && !reportedPosts[p.id]);
-      const cParties = parties.filter(p => p.campusId === currentCampusId);
+      const cPosts = posts.filter(p => inCampus(p.campusId) && !reportedPosts[p.id]);
+      const cParties = parties.filter(p => inCampus(p.campusId));
       const lounges = [
         { key: '자유', label: '자취 일상', empty: '동네 이야기·혼밥·생활 팁' },
         { key: '관리비', label: '관리비 · 요금', empty: '전기·수도·관리비 비교' },
@@ -1220,11 +1224,11 @@
         <div class="jt-bento">
           <button type="button" class="jt-tile jt-tile-main" id="jtTileRent">
             <div>
-              <div class="jt-tile-k">${c.rentRef ? '국토교통부 실거래' : '우리 동네 시세'}</div>
-              <div class="jt-tile-big">${c.rentRef ? esc(c.rentRef.one) : '건물 검색'}</div>
-              <div class="jt-tile-meta">${c.rentRef ? `원룸 중앙값 기준<br/>전체 평균 ${esc(c.rentRef.avg)} · 오피스텔 ${esc(c.rentRef.off)}` : `${esc(c.name)} 주변<br/>카카오 정밀 주소 검색`}</div>
+              <div class="jt-tile-k">${c.isAll ? '전국 대학가' : (c.rentRef ? '국토교통부 실거래' : '우리 동네 시세')}</div>
+              <div class="jt-tile-big">${c.isAll ? '집톡' : (c.rentRef ? esc(c.rentRef.one) : '건물 검색')}</div>
+              <div class="jt-tile-meta">${c.isAll ? `학교를 고르면 주변 원룸<br/>시세와 후기가 바로 열려요` : (c.rentRef ? `원룸 중앙값 기준<br/>전체 평균 ${esc(c.rentRef.avg)} · 오피스텔 ${esc(c.rentRef.off)}` : `${esc(c.name)} 주변<br/>카카오 정밀 주소 검색`)}</div>
             </div>
-            <div class="jt-tile-foot"><span>이 집 후기 보기</span><span>→</span></div>
+            <div class="jt-tile-foot"><span>${c.isAll ? '학교 선택하기' : '이 집 후기 보기'}</span><span>→</span></div>
           </button>
 
           <button type="button" class="jt-tile" id="jtTileMap">
@@ -1276,7 +1280,7 @@
           </div>
         </div>`;
 
-      document.getElementById('jtTileRent').onclick = () => switchTab('reviews');
+      document.getElementById('jtTileRent').onclick = () => curCampus().isAll ? openCampusModal() : switchTab('reviews');
       document.getElementById('jtTileMap').onclick = () => { switchTab('reviews'); setTimeout(() => openPinPickerModal(''), 80); };
       document.getElementById('jtTileCheck').onclick = () => switchTab('my');
       document.getElementById('jtLoungeAll').onclick = () => {
@@ -1973,7 +1977,7 @@
       if (!list.length) { box.innerHTML = `<div class="muted" style="text-align:center;padding:24px 0;">검색 결과가 없습니다.</div>`; return; }
       const groups = {};
       list.forEach(u => { (groups[u.region] = groups[u.region] || []).push(u); });
-      box.innerHTML = Object.entries(groups).map(([reg, items]) => `<div><div class="uni-reg-lbl">${esc(reg)} · ${items.length}</div><div>${items.map(u => `<button type="button" class="uni-row ${u.id === currentCampusId ? 'active' : ''}" data-uid="${esc(u.id)}"><div><div class="uni-name">${esc(u.name)}</div><div class="uni-area">${esc(u.area)}</div></div>${u.id === currentCampusId ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>`).join('')}</div></div>`).join('');
+      box.innerHTML = `<button type="button" class="uni-row ${currentCampusId === 'all' ? 'active' : ''}" data-uid="all" style="margin-bottom:8px;"><div><div class="uni-name">전체 · 전국 (학교 없이 보기)</div><div class="uni-area">전국 글과 후기를 한꺼번에 확인</div></div>${currentCampusId === 'all' ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>` + Object.entries(groups).map(([reg, items]) => `<div><div class="uni-reg-lbl">${esc(reg)} · ${items.length}</div><div>${items.map(u => `<button type="button" class="uni-row ${u.id === currentCampusId ? 'active' : ''}" data-uid="${esc(u.id)}"><div><div class="uni-name">${esc(u.name)}</div><div class="uni-area">${esc(u.area)}</div></div>${u.id === currentCampusId ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>`).join('')}</div></div>`).join('');
       box.querySelectorAll('[data-uid]').forEach(b => { b.onclick = () => { currentCampusId = b.dataset.uid; save('jt_c_id', currentCampusId); closeModal(); renderAll(); if (mapOpen) renderMainMap(); }; });
     }
     document.getElementById('uniSearch').oninput = drawUnis;
@@ -1992,7 +1996,7 @@
     document.querySelectorAll('[data-cc]').forEach(b => { b.onclick = () => { commCat = b.dataset.cc; renderCommPills(); renderPosts(); }; });
   }
   function renderParties() {
-    const list = parties.filter(p => p.campusId === currentCampusId);
+    const list = parties.filter(p => inCampus(p.campusId));
     const el = document.getElementById('partyArea');
     if (!list.length) { el.innerHTML = `<div class="party-compact-empty"><span>아직 모집 글이 없어요. 첫 공동 배달을 열어 보세요.</span></div>`; return; }
     el.innerHTML = `<div class="party-strip">${list.map(p => {
@@ -2065,7 +2069,7 @@
   let commSort = 'latest';
   function renderPosts() {
     const q = document.getElementById('commSearch').value.trim().toLowerCase();
-    let list = posts.filter(p => p.campusId === currentCampusId && !reportedPosts[p.id]);
+    let list = posts.filter(p => inCampus(p.campusId) && !reportedPosts[p.id]);
     if (commCat === '인기') list = list.filter(p => (p.likes||0) >= 10);
     else if (commCat !== '전체') list = list.filter(p => p.cat === commCat);
     if (q) list = list.filter(p => `${p.title} ${p.body}`.toLowerCase().includes(q));
