@@ -10,11 +10,12 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
   <link rel="manifest" href="manifest.json" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://dapi.kakao.com https://*.daumcdn.net; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com https://*.daumcdn.net; connect-src 'self' https://nominatim.openstreetmap.org https://dapi.kakao.com https://*.kakao.com; frame-ancestors 'none'; base-uri 'self';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://dapi.kakao.com https://*.daumcdn.net https://*.kakaocdn.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://*.kakaocdn.net; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com https://*.daumcdn.net https://*.kakaocdn.net; connect-src 'self' https://nominatim.openstreetmap.org https://dapi.kakao.com https://*.kakao.com https://*.kakaocdn.net https://*.daumcdn.net; frame-ancestors 'none'; base-uri 'self';" />
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preconnect" href="https://nominatim.openstreetmap.org" crossorigin>
   <link rel="preconnect" href="https://a.tile.openstreetmap.org" crossorigin>
   <link rel="preconnect" href="https://dapi.kakao.com" crossorigin>
+  <link rel="preconnect" href="https://t1.kakaocdn.net" crossorigin>
   <script src="kakao-config.js"></script>
   <title>집톡</title>
   <style>
@@ -1033,14 +1034,16 @@
     if (window.kakao && window.kakao.maps && window.kakao.maps.services) return Promise.resolve(true);
     if (kakaoSdkPromise) return kakaoSdkPromise;
     kakaoSdkPromise = new Promise(resolve => {
+      const done = ok => { clearTimeout(tm); resolve(ok); };
+      const tm = setTimeout(() => resolve(false), 5000);
       const s = document.createElement('script');
       s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(key)}&libraries=services&autoload=false`;
       s.async = true;
       s.onload = () => {
-        try { window.kakao.maps.load(() => resolve(true)); }
-        catch { resolve(false); }
+        try { window.kakao.maps.load(() => done(Boolean(window.kakao && window.kakao.maps && window.kakao.maps.services))); }
+        catch { done(false); }
       };
-      s.onerror = () => resolve(false);
+      s.onerror = () => done(false);
       document.head.appendChild(s);
     });
     return kakaoSdkPromise;
