@@ -1091,7 +1091,7 @@
   // State
   let customCampuses = load('jt_c_custom', []);
   const ALL_CAMPUS = { id: 'all', name: '학교 선택', region: '전국', area: '눌러서 우리 학교·동네 선택', lat: 36.3504, lng: 127.3845, rentRef: null, isAll: true };
-  let currentCampusId = load('jt_c_id', 'all');
+  let currentCampusId = load('jt_campus_v2', 'all');
   let posts = load('jt_c_posts', []);
   let comments = load('jt_c_comments', {});
   let buildings = load('jt_addr_bldgs', []);
@@ -1978,7 +1978,7 @@
       const groups = {};
       list.forEach(u => { (groups[u.region] = groups[u.region] || []).push(u); });
       box.innerHTML = `<button type="button" class="uni-row ${currentCampusId === 'all' ? 'active' : ''}" data-uid="all" style="margin-bottom:8px;"><div><div class="uni-name">전체 · 전국 (학교 없이 보기)</div><div class="uni-area">전국 글과 후기를 한꺼번에 확인</div></div>${currentCampusId === 'all' ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>` + Object.entries(groups).map(([reg, items]) => `<div><div class="uni-reg-lbl">${esc(reg)} · ${items.length}</div><div>${items.map(u => `<button type="button" class="uni-row ${u.id === currentCampusId ? 'active' : ''}" data-uid="${esc(u.id)}"><div><div class="uni-name">${esc(u.name)}</div><div class="uni-area">${esc(u.area)}</div></div>${u.id === currentCampusId ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>`).join('')}</div></div>`).join('');
-      box.querySelectorAll('[data-uid]').forEach(b => { b.onclick = () => { currentCampusId = b.dataset.uid; save('jt_c_id', currentCampusId); closeModal(); renderAll(); if (mapOpen) renderMainMap(); }; });
+      box.querySelectorAll('[data-uid]').forEach(b => { b.onclick = () => { currentCampusId = b.dataset.uid; save('jt_campus_v2', currentCampusId); closeModal(); renderAll(); if (mapOpen) renderMainMap(); }; });
     }
     document.getElementById('uniSearch').oninput = drawUnis;
     document.getElementById('addUniBtn').onclick = () => {
@@ -1986,7 +1986,7 @@
       if (!raw) return toast('학교 이름을 입력해 주세요.');
       const parts = raw.split('·').map(s => s.trim());
       const nu = { id: 'custom-' + uid(), name: parts[0], region: '직접 추가', area: parts[1] || '캠퍼스 인근', lat: 37.5665, lng: 126.9780 };
-      customCampuses.push(nu); save('jt_c_custom', customCampuses); currentCampusId = nu.id; save('jt_c_id', currentCampusId); closeModal(); renderAll(); toast(`${nu.name} 추가 완료`);
+      customCampuses.push(nu); save('jt_c_custom', customCampuses); currentCampusId = nu.id; save('jt_campus_v2', currentCampusId); closeModal(); renderAll(); toast(`${nu.name} 추가 완료`);
     };
     drawRegions(); drawUnis();
   }
