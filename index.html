@@ -1336,27 +1336,19 @@
       };
       const doneCnt = CHECK_ITEMS.filter(i => !!checkState[i.id]).length;
 
-      const cRevs = reviews.filter(r => inCampus(r.campusId) && r.rent);
-      const revAvg = cRevs.length ? (Math.round(cRevs.reduce((s, r) => s + Number(r.rent || 0), 0) / cRevs.length * 10) / 10) + '만' : null;
-      const metaLine = c.rentRef
-        ? [
-            c.rentRef.avg ? `평균 ${esc(c.rentRef.avg)}` : '',
-            c.rentRef.off ? `오피스텔 ${esc(c.rentRef.off)}` : '',
-            c.rentRef.fee ? `평균 관리비 ${esc(c.rentRef.fee)}` : '',
-            c.rentRef.dep ? `보증금 중앙값 ${esc(c.rentRef.dep)}` : ''
-          ].filter(Boolean).join(' · ')
-        : '';
-      const srcLine = c.rentRef ? (c.rentRef.src || '국토교통부 실거래가') : '';
+      const cRevsAll = reviews.filter(r => inCampus(r.campusId));
+      const cLiveCnt = liveReports.filter(l => inCampus(l.campusId) && !l.resolved).length;
+      const avgScore = cRevsAll.length ? (Math.round(cRevsAll.reduce((s, r) => s + Number(r.avg || 0), 0) / cRevsAll.length * 10) / 10).toFixed(1) : null;
 
       heroEl.innerHTML = `
         <div class="jt-bento">
           <button type="button" class="jt-tile jt-tile-main" id="jtTileRent">
             <div>
-              <div class="jt-tile-k">${c.isAll ? '전국 52개 대학 실거래·평균 반영' : (srcLine ? esc(srcLine) : '우리 동네 시세')}</div>
-              <div class="jt-tile-big">${c.isAll ? '집톡' : (c.rentRef ? esc(c.rentRef.one) : (revAvg || '후기 대기'))}</div>
-              <div class="jt-tile-meta">${c.isAll ? `학교를 고르면 주변 원룸<br/>시세와 후기가 바로 열려요` : (c.rentRef ? `원룸 월세 기준${metaLine ? '<br/>' + metaLine : ''}${revAvg ? '<br/>집톡 후기 평균 ' + revAvg + ' (' + cRevs.length + '건)' : ''}` : (revAvg ? `집톡 후기 평균 (${cRevs.length}건)` : `${esc(c.name)} 주변<br/>카카오 정밀 주소 검색`))}</div>
+              <div class="jt-tile-k">${c.isAll ? '전국 99개 대학 · 주민 소통 · 실거주 평점' : `${esc(c.name)} 동네 소통`}</div>
+              <div class="jt-tile-big">${c.isAll ? '집톡' : `글 ${cPosts.length}`}</div>
+              <div class="jt-tile-meta">${c.isAll ? `학교·동네를 고르면 이웃 소통과<br/>건물 평점 후기가 바로 열려요` : `후기 ${cRevsAll.length}건${avgScore ? ' · 평균 ' + avgScore + '점' : ''}<br/>진행 중인 제보 ${cLiveCnt}건`}</div>
             </div>
-            <div class="jt-tile-foot"><span>${c.isAll ? '학교 선택하기' : '이 집 후기 보기'}</span><span>→</span></div>
+            <div class="jt-tile-foot"><span>${c.isAll ? '학교 선택하기' : '평점 · 후기 보기'}</span><span>→</span></div>
           </button>
 
           <button type="button" class="jt-tile" id="jtTileMap">
@@ -1451,7 +1443,7 @@
   function renderRecentBar() {
     const bar = document.getElementById('globalRecentBar');
     if (!bar) return;
-    if (currentTab !== 'community' && currentTab !== 'reviews') {
+    if (currentTab !== 'reviews') {
       bar.innerHTML = '';
       return;
     }
