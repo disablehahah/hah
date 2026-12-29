@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com; connect-src 'self' https://nominatim.openstreetmap.org; frame-ancestors 'none'; base-uri 'self';" />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://nominatim.openstreetmap.org" crossorigin>
+  <link rel="preconnect" href="https://a.tile.openstreetmap.org" crossorigin>
+  <title>집톡</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --band: #f4f4f5;
+      --surface: #ffffff;
+      --surface-subtle: #f6f6f7;
+      --surface-hover: #efefef;
+      --ink: #0f0f10;
+      --ink-2: #52525b;
+      --ink-3: #8e8e93;
+      --line: #ebebed;
+      --line-strong: #d4d4d8;
+      --btn-bg: #0f0f10;
+      --btn-fg: #ffffff;
+      --btn-active: #27272a;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-soft: #f0fdf4;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --nav-h: 60px;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    [data-theme="dark"] {
+      --bg: #0a0a0b;
+      --band: #121214;
+      --surface: #0a0a0b;
+      --surface-subtle: #161619;
+      --surface-hover: #1f1f23;
+      --ink: #f4f4f5;
+      --ink-2: #a1a1aa;
+      --ink-3: #71717a;
+      --line: #232327;
+      --line-strong: #323238;
+      --btn-bg: #f4f4f5;
+      --btn-fg: #0a0a0b;
+      --btn-active: #d4d4d8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.12);
+      --ok: #4ade80;
+      --ok-soft: rgba(74, 222, 128, 0.10);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.10);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg); color: var(--ink);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-size: 15px; line-height: 1.5; letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      min-height: 100vh; overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, select, input, textarea { font-family: inherit; font-size: inherit; color: inherit; letter-spacing: inherit; }
+    button { user-select: none; -webkit-user-select: none; cursor: pointer; border: none; background: none; padding: 0; }
+    button:active { opacity: 0.72; }
+    input::placeholder, textarea::placeholder { color: var(--ink-3); }
+
+    .app {
+      max-width: 560px; margin: 0 auto; min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 78px);
+    }
+    @media (min-width: 600px) {
+      body { background: var(--band); }
+      .app { border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 12px;
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .campus-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      text-align: left; max-width: 78vw; min-width: 0;
+    }
+    .campus-name {
+      font-size: 18px; font-weight: 700; letter-spacing: -0.03em; color: var(--ink);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .campus-area {
+      font-size: 12px; font-weight: 500; color: var(--ink-3);
+      margin-top: 1px; letter-spacing: -0.01em;
+    }
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 10px;
+      color: var(--ink-2);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.15s var(--ease);
+    }
+    .icon-btn:hover { background: var(--surface-subtle); }
+
+    /* Sections & Dividers */
+    main { display: flex; flex-direction: column; min-width: 0; }
+    .hidden { display: none !important; }
+    .section { padding: 20px; background: var(--surface); min-width: 0; }
+    .section-tight { padding: 14px 20px; }
+    .divider { height: 8px; background: var(--band); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .hairline { height: 1px; background: var(--line); }
+
+    .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .sec-title { font-size: 16px; font-weight: 700; letter-spacing: -0.025em; color: var(--ink); }
+    .sec-title-lg { font-size: 19px; font-weight: 700; letter-spacing: -0.03em; color: var(--ink); }
+    .sec-sub { font-size: 13px; color: var(--ink-3); margin-top: 3px; line-height: 1.45; }
+    .muted { font-size: 12.5px; color: var(--ink-3); }
+    .small { font-size: 13px; color: var(--ink-2); }
+    .link-btn { font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 4px 0; }
+    .link-btn-accent { color: var(--accent); }
+
+    /* Buttons */
+    .btn-primary {
+      background: var(--btn-bg); color: var(--btn-fg);
+      min-height: 44px; padding: 0 18px; border-radius: 10px;
+      font-weight: 600; font-size: 14px; letter-spacing: -0.015em;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background 0.15s var(--ease);
+    }
+    .btn-primary:active { background: var(--btn-active); opacity: 1; }
+    .btn-outline {
+      background: transparent; color: var(--ink);
+      border: 1px solid var(--line-strong);
+      min-height: 42px; padding: 0 14px; border-radius: 10px;
+      font-weight: 600; font-size: 13.5px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-subtle {
+      background: var(--surface-subtle); color: var(--ink);
+      min-height: 38px; padding: 0 13px; border-radius: 9px;
+      font-weight: 600; font-size: 13px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn-danger {
+      background: var(--danger-soft); color: var(--danger);
+      min-height: 34px; padding: 0 12px; border-radius: 8px;
+      font-weight: 600; font-size: 12.5px;
+    }
+
+    /* Filter Chips (underline or minimal pill) */
+    .chip-row {
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+      padding: 12px 20px; border-bottom: 1px solid var(--line); min-width: 0;
+    }
+    .chip-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex-shrink: 0; height: 32px; padding: 0 13px; border-radius: 999px;
+      border: 1px solid var(--line); background: var(--surface);
+      color: var(--ink-2); font-size: 13px; font-weight: 500;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .chip.active {
+      background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600;
+    }
+
+    /* Inputs */
+    .search-row { display: flex; gap: 8px; align-items: center; }
+    .search-wrap { position: relative; display: flex; align-items: center; flex: 1; min-width: 0; }
+    .search-wrap svg { position: absolute; left: 13px; color: var(--ink-3); pointer-events: none; }
+    .input, .select, .textarea {
+      width: 100%; border: 1px solid var(--line); background: var(--surface-subtle);
+      color: var(--ink); border-radius: 10px; padding: 11px 13px; outline: none; font-size: 14px;
+      transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--ink); background: var(--surface);
+    }
+    .search-input { padding-left: 38px; height: 42px; }
+    .textarea { resize: vertical; min-height: 88px; line-height: 1.55; }
+
+    /* Location Quick Actions */
+    .loc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+
+    /* Address Results (flat list with hairline) */
+    .addr-list { margin-top: 12px; border-top: 1px solid var(--line); }
+    .addr-item {
+      width: 100%; text-align: left; padding: 14px 2px;
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .addr-item:last-child { border-bottom: none; }
+    .addr-name { font-weight: 600; font-size: 14.5px; color: var(--ink); }
+    .addr-full { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+    .jt-pin-wrap { background: none !important; border: none !important; }
+    .leaflet-popup-content-wrapper {
+      border-radius: 10px !important; box-shadow: 0 6px 20px rgba(0,0,0,0.14) !important;
+      font-family: inherit !important; font-size: 13px !important; color: #0f0f10 !important;
+    }
+    .leaflet-popup-content { margin: 9px 13px !important; font-weight: 600 !important; }
+
+    /* Market Price Strip (clean architectural numbers) */
+    .price-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--line); border-radius: 12px;
+      background: var(--surface-subtle); overflow: hidden;
+    }
+    .price-cell { padding: 12px 10px; text-align: center; }
+    .price-cell + .price-cell { border-left: 1px solid var(--line); }
+    .price-lbl { font-size: 11.5px; color: var(--ink-3); font-weight: 500; }
+    .price-val { font-size: 16px; color: var(--ink); font-weight: 700; margin-top: 2px; letter-spacing: -0.02em; }
+
+    /* Building Row */
+    .bldg-row {
+      width: 100%; text-align: left; padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .bldg-row:last-child { border-bottom: none; }
+    .bldg-name { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .bldg-score { text-align: right; flex-shrink: 0; }
+    .bldg-score .num { font-size: 17px; font-weight: 700; color: var(--ink); letter-spacing: -0.03em; }
+    .bldg-score .cnt { font-size: 11.5px; color: var(--ink-3); margin-top: 1px; }
+
+    /* Party Strip */
+    .party-strip { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-top: 2px; }
+    .party-strip::-webkit-scrollbar { display: none; }
+    .party-card {
+      flex: 0 0 212px; border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px; background: var(--surface);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .party-price { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
+
+    /* Feed List */
+    .feed-row {
+      padding: 18px 20px; border-bottom: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .feed-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tag {
+      font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 5px;
+      background: var(--surface-subtle); color: var(--ink-2);
+    }
+    .tag-accent { background: var(--accent-soft); color: var(--accent); }
+    .tag-ok { background: var(--ok-soft); color: var(--ok); }
+    .tag-danger { background: var(--danger-soft); color: var(--danger); }
+    .feed-title { font-size: 15.5px; font-weight: 600; line-height: 1.4; color: var(--ink); letter-spacing: -0.02em; }
+    .feed-body { font-size: 14px; color: var(--ink-2); white-space: pre-wrap; word-break: break-word; line-height: 1.6; }
+    .feed-foot { display: flex; align-items: center; gap: 16px; margin-top: 4px; }
+    .act-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12.5px; font-weight: 500; color: var(--ink-3);
+    }
+    .act-btn.on { color: var(--accent); font-weight: 600; }
+
+    /* Empty State (quiet & editorial) */
+    .empty {
+      padding: 44px 20px; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+    }
+    .empty-icon { color: var(--ink-3); margin-bottom: 4px; }
+    .empty-title { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .empty-desc { font-size: 13px; color: var(--ink-3); }
+
+    /* Stats Grid (My Tab) */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    }
+    .stat-box { padding: 14px 6px; text-align: center; }
+    .stat-box + .stat-box { border-left: 1px solid var(--line); }
+    .stat-num { font-size: 18px; font-weight: 700; color: var(--ink); letter-spacing: -0.03em; }
+    .stat-lbl { font-size: 11.5px; color: var(--ink-3); margin-top: 3px; }
+
+    /* Checklist (refined horizontal progress bar + flat rows) */
+    .prog-track { width: 100%; height: 4px; background: var(--surface-subtle); border-radius: 999px; overflow: hidden; margin: 10px 0 4px; }
+    .prog-fill { height: 100%; background: var(--ink); transition: width 0.25s var(--ease); }
+    .chk-row {
+      width: 100%; text-align: left; padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .chk-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .chk-circle {
+      width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+      border: 1.5px solid var(--line-strong);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--bg);
+    }
+    .chk-row.done .chk-circle { background: var(--ink); border-color: var(--ink); }
+    .chk-lbl { font-size: 14px; font-weight: 500; color: var(--ink); flex: 1; }
+    .chk-row.done .chk-lbl { color: var(--ink-3); text-decoration: line-through; }
+    .chk-tag { font-size: 11px; font-weight: 600; color: var(--ink-3); flex-shrink: 0; }
+
+    /* Settings Rows */
+    .set-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      padding: 15px 0; border-bottom: 1px solid var(--line);
+    }
+    .set-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .set-label { font-size: 14.5px; font-weight: 500; color: var(--ink); }
+
+    /* Map */
+    .map-box {
+      width: 100%; height: 220px; border-radius: 12px; overflow: hidden;
+      background: var(--surface-subtle); border: 1px solid var(--line);
+      margin-top: 10px; position: relative;
+    }
+    .map-box iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+    /* Pin Picker */
+    .pin-map-wrap {
+      position: relative; width: 100%; height: 280px; border-radius: 12px;
+      overflow: hidden; background: var(--surface-subtle); border: 1px solid var(--line);
+    }
+    .pin-map-canvas { width: 100%; height: 100%; }
+    .pin-crosshair {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%);
+      z-index: 500; pointer-events: none; display: flex; flex-direction: column; align-items: center;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.22));
+    }
+    .pin-dot-shadow {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      width: 8px; height: 4px; border-radius: 50%; background: rgba(0,0,0,0.25);
+      z-index: 499; pointer-events: none;
+    }
+    .pin-pill {
+      background: var(--ink); color: var(--bg); font-size: 11px; font-weight: 600;
+      padding: 4px 9px; border-radius: 6px; margin-bottom: 4px; white-space: nowrap;
+    }
+
+    /* Kakao Roadview Link (refined commercial style) */
+    .kakao-btn {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 12px 14px; border-radius: 10px; text-decoration: none;
+      border: 1px solid var(--line-strong); background: var(--surface);
+      color: var(--ink); font-size: 13.5px; font-weight: 600;
+    }
+    .kakao-dot { width: 8px; height: 8px; border-radius: 50%; background: #fee500; border: 1px solid rgba(0,0,0,0.12); display: inline-block; margin-right: 8px; }
+
+    /* FAB (minimal obsidian pill) */
+    .fab {
+      position: fixed; z-index: 44;
+      right: max(18px, calc(50% - 262px));
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 14px);
+      background: var(--btn-bg); color: var(--btn-fg);
+      height: 44px; padding: 0 18px; border-radius: 999px;
+      font-weight: 600; font-size: 13.5px; letter-spacing: -0.015em;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; z-index: 45;
+      width: 100%; max-width: 560px;
+      height: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px));
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+    }
+    .nav-btn {
+      color: var(--ink-3); display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 3px;
+      font-size: 10.5px; font-weight: 500;
+    }
+    .nav-btn.active { color: var(--ink); font-weight: 700; }
+
+    /* Bottom Sheet Modal */
+    .mask {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(0, 0, 0, 0.45); backdrop-filter: blur(2px);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet {
+      width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface); color: var(--ink);
+      border-radius: 20px 20px 0 0;
+      padding: 10px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .sheet-handle { width: 36px; height: 4px; border-radius: 999px; background: var(--line-strong); margin: 0 auto 4px; flex-shrink: 0; }
+    @media (min-width: 600px) {
+      .mask { align-items: center; padding: 20px; }
+      .sheet { border-radius: 16px; max-width: 480px; padding: 20px 22px 24px; border: 1px solid var(--line); }
+      .sheet-handle { display: none; }
+    }
+    .sheet-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .sheet-title { font-weight: 700; font-size: 18px; letter-spacing: -0.025em; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Campus Picker */
+    .uni-scroll { max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .uni-reg-lbl { font-size: 11.5px; font-weight: 600; color: var(--ink-3); margin-bottom: 4px; }
+    .uni-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; text-align: left; padding: 12px 2px;
+      border-bottom: 1px solid var(--line);
+    }
+    .uni-row:last-child { border-bottom: none; }
+    .uni-name { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+    .uni-row.active .uni-name { color: var(--accent); }
+    .uni-area { font-size: 12px; color: var(--ink-3); margin-top: 1px; }
+
+    .range-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 13.5px; color: var(--ink-2); }
+    .range-row input[type="range"] { width: 155px; accent-color: var(--ink); }
+    .comment-item { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .comment-item:last-child { border-bottom: none; }
+
+    .rev-box { padding: 14px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+    .rev-box:last-child { border-bottom: none; }
+
+    .toast {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(var(--nav-h) + env(safe-area-inset-bottom, 0px) + 18px);
+      z-index: 200; background: var(--ink); color: var(--bg);
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.20); max-width: 90vw; text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div style="min-width:0;flex:1;">
+      <button type="button" class="campus-btn" id="campusBtn">
+        <span class="campus-name" id="campusName">창원대학교</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;color:var(--ink-3);"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="campus-area" id="campusArea">경남 창원 · 의창구 사림동</div>
+    </div>
+    <button type="button" class="icon-btn" id="themeBtn" aria-label="화면 테마 전환">
+      <svg id="themeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </header>
+
+  <!-- Tab 1: 커뮤니티 -->
+  <main id="tab-community">
+    <div class="section section-tight" style="padding-bottom:10px;">
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" class="input search-input" id="commSearch" placeholder="글 제목, 내용 검색" />
+      </div>
+    </div>
+    <div class="chip-row" id="commPills" style="padding-top:4px;"></div>
+
+    <section class="section">
+      <div class="sec-head" style="margin-bottom:10px;">
+        <div>
+          <div class="sec-title">공동 배달 · 생수 나눔</div>
+          <div class="sec-sub" id="partySub">주변 이웃과 배달비 나누기</div>
+        </div>
+        <button type="button" class="btn-subtle" id="openPartyBtn">모집하기</button>
+      </div>
+      <div id="partyArea"></div>
+    </section>
+
+    <div class="divider"></div>
+    <div id="postList"></div>
+  </main>
+
+  <!-- Tab 2: 이 집 후기 -->
+  <main id="tab-reviews" class="hidden">
+    <section class="section">
+      <div class="sec-title-lg">주소·건물 검색</div>
+      <div class="sec-sub" style="margin-bottom:14px;">도로명, 동, 건물 이름으로 실제 위치와 후기를 확인합니다.</div>
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" class="input search-input" id="addrInput" placeholder="예: 창원 사림로, 신림로, 장전동" />
+        </div>
+        <button type="button" class="btn-primary" id="addrSearchBtn" style="flex-shrink:0;min-height:42px;padding:0 16px;">검색</button>
+      </div>
+      <div class="loc-actions">
+        <button type="button" class="btn-outline" id="myGpsAddrBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>
+          <span>내 위치로 찾기</span>
+        </button>
+        <button type="button" class="btn-outline" id="openPinPickerBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>지도에서 찍기</span>
+        </button>
+      </div>
+      <div id="addrStatus" class="muted" style="margin-top:10px;"></div>
+      <div id="addrResults" class="addr-list hidden"></div>
+    </section>
+
+    <div id="rentBannerWrap" class="hidden">
+      <div class="divider"></div>
+      <section class="section">
+        <div class="sec-head" style="margin-bottom:10px;">
+          <div class="sec-title">사림동 실거래 월세 시세</div>
+          <span class="muted">40㎡ 이하 중앙값</span>
+        </div>
+        <div id="rentBanner" class="price-strip"></div>
+        <div class="muted" style="margin-top:8px;font-size:11.5px;">국토교통부 실거래가 공개시스템 기준</div>
+      </section>
+    </div>
+
+    <div class="divider"></div>
+    <section class="section" style="padding-bottom:10px;">
+      <div class="sec-head" style="margin-bottom:0;">
+        <div class="sec-title">등록된 건물</div>
+        <button type="button" class="link-btn" id="toggleMapBtn">지도 보기</button>
+      </div>
+      <div id="revMapWrap" class="hidden" style="margin-top:12px;">
+        <div class="muted" id="mapTitle">캠퍼스 주변 지도</div>
+        <div class="map-box" id="revMapBox"></div>
+      </div>
+    </section>
+    <div id="buildingList"></div>
+  </main>
+
+  <!-- Tab 3: 실시간 -->
+  <main id="tab-live" class="hidden">
+    <section class="section" style="padding-bottom:12px;">
+      <div class="sec-title-lg">실시간 제보</div>
+      <div class="sec-sub">단수, 정전, 소음, 위생, 치안 이슈를 즉시 공유합니다.</div>
+    </section>
+    <div class="chip-row" id="livePills" style="padding-top:2px;"></div>
+    <div id="liveList"></div>
+  </main>
+
+  <!-- Tab 4: 내 정보 -->
+  <main id="tab-my" class="hidden">
+    <section class="section">
+      <div class="sec-head" style="margin-bottom:12px;">
+        <div>
+          <div class="sec-title-lg" id="authTitle">캠퍼스 인증</div>
+          <div class="sec-sub" id="authDesc">미인증 상태에서도 모든 기능을 사용할 수 있습니다.</div>
+        </div>
+        <span class="tag" id="authBadge">미인증</span>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn-primary" id="gpsVerifyBtn" style="flex:1;">GPS 캠퍼스 인증</button>
+        <button type="button" class="btn-outline hidden" id="clearVerifyBtn">해제</button>
+      </div>
+      <div class="muted" id="gpsMsg" style="margin-top:8px;"></div>
+    </section>
+
+    <div class="divider"></div>
+    <section class="section">
+      <div class="sec-title" style="margin-bottom:12px;">활동 요약</div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-num" id="myPostCnt">0</div><div class="stat-lbl">작성 글</div></div>
+        <div class="stat-box"><div class="stat-num" id="myBldgCnt">0</div><div class="stat-lbl">등록 건물</div></div>
+        <div class="stat-box"><div class="stat-num" id="myRevCnt">0</div><div class="stat-lbl">후기</div></div>
+        <div class="stat-box"><div class="stat-num" id="myPartyCnt">0</div><div class="stat-lbl">나눔 참여</div></div>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+    <section class="section">
+      <div class="sec-head" style="margin-bottom:4px;">
+        <div>
+          <div class="sec-title">계약 전 현장 체크리스트</div>
+          <div class="sec-sub">방문 시 항목별로 확인합니다.</div>
+        </div>
+        <button type="button" class="link-btn" id="resetCheckBtn">초기화</button>
+      </div>
+      <div id="checkStatus" style="margin-top:8px;"></div>
+      <div id="checkListWrap" style="margin-top:4px;"></div>
+    </section>
+
+    <div class="divider"></div>
+    <section class="section">
+      <div class="sec-title" style="margin-bottom:4px;">환경 설정</div>
+      <div class="set-row">
+        <div><div class="set-label">화면 테마</div><div class="muted" id="themeStatusLbl">라이트 모드</div></div>
+        <button type="button" class="btn-subtle" id="myThemeBtn">전환</button>
+      </div>
+      <div class="set-row">
+        <div><div class="set-label">개인정보 · 스팸 자동 차단</div><div class="muted">호수, 연락처, 카드·계좌, 주민번호, 외부 링크 차단</div></div>
+        <span class="tag tag-ok">사용 중</span>
+      </div>
+      <div class="set-row">
+        <div><div class="set-label">위치 무결성 · 조작 탐지</div><div class="muted">신선도, 정확도, 비정상 이동 속도 검사 적용</div></div>
+        <span class="tag tag-ok">사용 중</span>
+      </div>
+      <div class="set-row">
+        <div><div class="set-label">기기 데이터 초기화</div><div class="muted">저장된 글, 후기, 체크 내역을 모두 삭제합니다.</div></div>
+        <button type="button" class="btn-danger" id="resetBtn">초기화</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button type="button" class="fab" id="fabBtn">
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  <span id="fabLabel">글쓰기</span>
+</button>
+
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" data-tab="community">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>커뮤니티</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="reviews">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+    <span>이 집 후기</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="live">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+    <span>실시간</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="my">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    <span>내 정보</span>
+  </button>
+</nav>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+(() => {
+  const IS_WEB = true;
+
+  const DEFAULT_CAMPUSES = [
+    { id: 'cwnu', name: '창원대학교', region: '부산·경남', area: '경남 창원 · 의창구 사림동', lat: 35.2458, lng: 128.6812, rentRef: { one: '32만', avg: '45만', off: '64만' } },
+    { id: 'kyungnam', name: '경남대학교', region: '부산·경남', area: '경남 창원 · 마산합포구 월영동', lat: 35.1823, lng: 128.5540 },
+    { id: 'gnu', name: '경상국립대학교', region: '부산·경남', area: '경남 진주 · 가좌동', lat: 35.1544, lng: 128.0984 },
+    { id: 'inje', name: '인제대학교', region: '부산·경남', area: '경남 김해 · 어방동', lat: 35.2498, lng: 128.9024 },
+    { id: 'pnu', name: '부산대학교', region: '부산·경남', area: '부산 금정구 · 장전동', lat: 35.2335, lng: 129.0810 },
+    { id: 'pknu', name: '국립부경대학교', region: '부산·경남', area: '부산 남구 · 대연동', lat: 35.1342, lng: 129.1030 },
+    { id: 'donga', name: '동아대학교', region: '부산·경남', area: '부산 사하구 · 하단동', lat: 35.1145, lng: 128.9682 },
+    { id: 'kyungsung', name: '경성대학교', region: '부산·경남', area: '부산 남구 · 대연동', lat: 35.1379, lng: 129.0991 },
+    { id: 'deu', name: '동의대학교', region: '부산·경남', area: '부산 부산진구 · 가야동', lat: 35.1436, lng: 129.0355 },
+    { id: 'ulsan', name: '울산대학교', region: '부산·경남', area: '울산 남구 · 무거동', lat: 35.5439, lng: 129.2564 },
+    { id: 'snu', name: '서울대학교', region: '서울', area: '서울 관악구 · 신림·대학동', lat: 37.4599, lng: 126.9519 },
+    { id: 'yonsei', name: '연세대학교', region: '서울', area: '서울 서대문구 · 신촌동', lat: 37.5658, lng: 126.9386 },
+    { id: 'korea', name: '고려대학교', region: '서울', area: '서울 성북구 · 안암동', lat: 37.5895, lng: 127.0323 },
+    { id: 'skku', name: '성균관대학교', region: '서울', area: '서울 종로구 · 혜화동', lat: 37.5872, lng: 126.9942 },
+    { id: 'hanyang', name: '한양대학교', region: '서울', area: '서울 성동구 · 왕십리·행당', lat: 37.5572, lng: 127.0453 },
+    { id: 'cau', name: '중앙대학교', region: '서울', area: '서울 동작구 · 흑석동', lat: 37.5051, lng: 126.9571 },
+    { id: 'khu', name: '경희대학교', region: '서울', area: '서울 동대문구 · 회기동', lat: 37.5962, lng: 127.0525 },
+    { id: 'hufs', name: '한국외국어대학교', region: '서울', area: '서울 동대문구 · 이문동', lat: 37.5973, lng: 127.0588 },
+    { id: 'konkuk', name: '건국대학교', region: '서울', area: '서울 광진구 · 화양동', lat: 37.5408, lng: 127.0793 },
+    { id: 'sejong', name: '세종대학교', region: '서울', area: '서울 광진구 · 군자동', lat: 37.5503, lng: 127.0731 },
+    { id: 'hongik', name: '홍익대학교', region: '서울', area: '서울 마포구 · 상수·서교', lat: 37.5515, lng: 126.9250 },
+    { id: 'sogang', name: '서강대학교', region: '서울', area: '서울 마포구 · 대흥·신촌', lat: 37.5509, lng: 126.9410 },
+    { id: 'ewha', name: '이화여자대학교', region: '서울', area: '서울 서대문구 · 대현동', lat: 37.5618, lng: 126.9468 },
+    { id: 'sookmyung', name: '숙명여자대학교', region: '서울', area: '서울 용산구 · 청파동', lat: 37.5459, lng: 126.9647 },
+    { id: 'kookmin', name: '국민대학교', region: '서울', area: '서울 성북구 · 정릉동', lat: 37.6109, lng: 126.9970 },
+    { id: 'ssu', name: '숭실대학교', region: '서울', area: '서울 동작구 · 상도동', lat: 37.4963, lng: 126.9574 },
+    { id: 'dongguk', name: '동국대학교', region: '서울', area: '서울 중구 · 필동·충무로', lat: 37.5583, lng: 127.0002 },
+    { id: 'kw', name: '광운대학교', region: '서울', area: '서울 노원구 · 월계동', lat: 37.6195, lng: 127.0598 },
+    { id: 'seoultech', name: '서울과학기술대학교', region: '서울', area: '서울 노원구 · 공릉동', lat: 37.6317, lng: 127.0775 },
+    { id: 'uos', name: '서울시립대학교', region: '서울', area: '서울 동대문구 · 전농동', lat: 37.5838, lng: 127.0588 },
+    { id: 'ajou', name: '아주대학교', region: '경기·인천', area: '경기 수원 · 영통구 원천동', lat: 37.2820, lng: 127.0462 },
+    { id: 'khu-g', name: '경희대학교 국제', region: '경기·인천', area: '경기 용인 · 기흥구 영통', lat: 37.2430, lng: 127.0811 },
+    { id: 'skku-n', name: '성균관대학교 자연', region: '경기·인천', area: '경기 수원 · 장안구 율전동', lat: 37.2938, lng: 126.9749 },
+    { id: 'inha', name: '인하대학교', region: '경기·인천', area: '인천 미추홀구 · 용현동', lat: 37.4500, lng: 126.6535 },
+    { id: 'inu', name: '인천대학교', region: '경기·인천', area: '인천 연수구 · 송도동', lat: 37.3752, lng: 126.6329 },
+    { id: 'gachon', name: '가천대학교', region: '경기·인천', area: '경기 성남 · 수정구 복정동', lat: 37.4508, lng: 127.1288 },
+    { id: 'dankook', name: '단국대학교 죽전', region: '경기·인천', area: '경기 용인 · 수지구 죽전동', lat: 37.3219, lng: 127.1268 },
+    { id: 'hy-erica', name: '한양대학교 ERICA', region: '경기·인천', area: '경기 안산 · 상록구 사동', lat: 37.2974, lng: 126.8355 },
+    { id: 'knu', name: '경북대학교', region: '대구·경북', area: '대구 북구 · 산격동', lat: 35.8906, lng: 128.6121 },
+    { id: 'yu', name: '영남대학교', region: '대구·경북', area: '경북 경산 · 대동', lat: 35.8361, lng: 128.7544 },
+    { id: 'kmu', name: '계명대학교', region: '대구·경북', area: '대구 달서구 · 신당동', lat: 35.8554, lng: 128.4875 },
+    { id: 'daegu-med', name: '영대병원 · 대구남구', region: '대구·경북', area: '대구 남구 · 대명동', lat: 35.8391, lng: 128.5749 },
+    { id: 'postech', name: '포항공과대학교', region: '대구·경북', area: '경북 포항 · 남구 효자동', lat: 36.0142, lng: 129.3257 },
+    { id: 'cnu', name: '충남대학교', region: '대전·충청', area: '대전 유성구 · 궁동', lat: 36.3690, lng: 127.3447 },
+    { id: 'kaist', name: 'KAIST', region: '대전·충청', area: '대전 유성구 · 어은동', lat: 36.3721, lng: 127.3604 },
+    { id: 'cbnu', name: '충북대학교', region: '대전·충청', area: '충북 청주 · 서원구 사창동', lat: 36.6285, lng: 127.4562 },
+    { id: 'koreatech', name: '단국대·상명대 천안', region: '대전·충청', area: '충남 천안 · 동남구 안서동', lat: 36.8350, lng: 127.1765 },
+    { id: 'jnu', name: '전남대학교', region: '광주·전라', area: '광주 북구 · 용봉동', lat: 35.1764, lng: 126.9058 },
+    { id: 'chosun', name: '조선대학교', region: '광주·전라', area: '광주 동구 · 서석동', lat: 35.1422, lng: 126.9344 },
+    { id: 'jbnu', name: '전북대학교', region: '광주·전라', area: '전북 전주 · 덕진구 덕진동', lat: 35.8468, lng: 127.1293 },
+    { id: 'kangwon', name: '강원대학교', region: '강원·제주', area: '강원 춘천 · 효자동', lat: 37.8693, lng: 127.7445 },
+    { id: 'jejunu', name: '제주대학교', region: '강원·제주', area: '제주 제주시 · 아라동', lat: 33.4559, lng: 126.5621 }
+  ];
+
+  const REGIONS = ['전체', '서울', '경기·인천', '부산·경남', '대구·경북', '대전·충청', '광주·전라', '강원·제주'];
+  const COMM_CATS = ['전체', '인기', '자유', '관리비', '집주인', '나눔', '질문'];
+  const LIVE_CATS = ['전체', '단수·정전', '소음', '벌레·위생', '주차·택배', '치안', '기타'];
+
+  const CHECK_ITEMS = [
+    { id: 'c1', tag: '권리', label: '등기부등본 근저당 및 전입신고 가능 여부' },
+    { id: 'c2', tag: '권리', label: '확정일자 부여 및 보증보험 가입 조건' },
+    { id: 'c3', tag: '설비', label: '세면대·샤워기 수압 및 변기 배수 확인' },
+    { id: 'c4', tag: '설비', label: '벽지·화장실 실리콘 곰팡이 및 결로 흔적' },
+    { id: 'c5', tag: '위생', label: '싱크대 하부·베란다 해충 흔적 확인' },
+    { id: 'c6', tag: '환경', label: '채광 방향 및 방충망·창호 방음 상태' },
+    { id: 'c7', tag: '설비', label: '보일러 연식 및 에어컨 내부 냄새 확인' },
+    { id: 'c8', tag: '환경', label: '통신 신호 감도 및 콘센트 위치 확인' },
+    { id: 'c9', tag: '계약', label: '관리비 포함 항목(수도·인터넷·가스) 명시' },
+    { id: 'c10', tag: '증빙', label: '입주 전 벽면·바닥·옵션 하자 사진 보관' }
+  ];
+
+  const ICON_CHEVRON_R = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg>';
+  const ICON_CLOSE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+  const ICON_CHECK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+  function load(k, fb) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch { return fb; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+  function esc(s) { return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function timeAgo(ts) {
+    const m = Math.floor((Date.now() - ts) / 60000);
+    if (m < 1) return '방금 전';
+    if (m < 60) return `${m}분 전`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}시간 전`;
+    return `${Math.floor(h / 24)}일 전`;
+  }
+  function detectPII(text) {
+    const t = String(text || '');
+    if (/\b01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}\b/.test(t)) return '휴대폰 번호는 입력할 수 없습니다.';
+    if (/\b0(2|[3-6][1-5])[-\s.]?\d{3,4}[-\s.]?\d{4}\b/.test(t)) return '전화번호는 입력할 수 없습니다.';
+    if (/\b\d{6}[-\s]?[1-4]\d{6}\b/.test(t)) return '주민등록번호 형식은 차단됩니다.';
+    if (/\b(?:\d{4}[-\s]?){3}\d{4}\b/.test(t)) return '카드번호 형식은 차단됩니다.';
+    if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(t)) return '이메일 주소는 입력할 수 없습니다.';
+    if (/\b\d{2,4}\s*호\b/.test(t)) return '특정 호수(예: 302호)는 입력할 수 없습니다.';
+    if (/\b\d{2,6}-\d{2,6}-\d{4,6}\b/.test(t)) return '계좌번호 형식은 차단됩니다.';
+    if (/(open\.kakao\.com|t\.me\/|discord\.gg\/|bit\.ly\/|https?:\/\/)/i.test(t)) return '외부 링크 및 오픈채팅 주소는 입력할 수 없습니다.';
+    return '';
+  }
+  const rateLimits = {};
+  function checkCooldown(key, ms = 4000) {
+    const now = Date.now();
+    if (rateLimits[key] && now - rateLimits[key] < ms) return '잠시 후 다시 시도해 주세요.';
+    rateLimits[key] = now;
+    return '';
+  }
+  function isValidKoreaCoord(lat, lng) {
+    return Number.isFinite(lat) && Number.isFinite(lng) && lat >= 32.5 && lat <= 39.2 && lng >= 124.0 && lng <= 132.5;
+  }
+  function verifyGpsIntegrity(pos, maxAccM = 250) {
+    const c = pos && pos.coords;
+    if (!c) return { ok: false, reason: '위치 정보를 읽을 수 없습니다.' };
+    const { latitude: lat, longitude: lng, accuracy: acc } = c;
+    if (!isValidKoreaCoord(lat, lng)) return { ok: false, reason: '국내 정상 좌표 범위를 벗어난 위치입니다.' };
+    if (!Number.isFinite(acc) || acc <= 1) return { ok: false, reason: '비정상적인 정확도(조작 의심)가 감지되어 차단되었습니다.' };
+    if (acc > maxAccM) return { ok: false, reason: 'GPS 오차가 너무 큽니다. 실외에서 다시 시도해 주세요.' };
+    const prev = load('jt_last_gps', null);
+    const now = Date.now();
+    if (prev && Number.isFinite(prev.lat) && Number.isFinite(prev.lng) && prev.ts) {
+      const dtHours = (now - prev.ts) / 3600000;
+      const distKm = haversineKm(prev.lat, prev.lng, lat, lng);
+      if (dtHours > 0 && dtHours < 1 && distKm > 5 && (distKm / dtHours) > 300) {
+        return { ok: false, reason: '비정상적인 위치 급변(가상 위치 앱 의심)이 감지되었습니다.' };
+      }
+    }
+    save('jt_last_gps', { lat, lng, ts: now });
+    return { ok: true, lat, lng, acc: Math.round(acc) };
+  }
+  function createPinIcon(accent = false) {
+    const fill = accent ? '#1d4ed8' : '#0f0f10';
+    return L.divIcon({
+      className: 'jt-pin-wrap',
+      html: `<svg width="26" height="34" viewBox="0 0 28 36" fill="none" style="display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.24));"><path d="M14 0C6.27 0 0 6.27 0 14c0 10.1 14 22 14 22s14-11.9 14-22C28 6.27 21.73 0 14 0z" fill="${fill}"/><circle cx="14" cy="14" r="5" fill="#fff"/></svg>`,
+      iconSize: [26, 34],
+      iconAnchor: [13, 34],
+      popupAnchor: [0, -34]
+    });
+  }
+  function haversineKm(a, b, c, d) {
+    const R = 6371, dLat = (c-a)*Math.PI/180, dLng = (d-b)*Math.PI/180;
+    const x = Math.sin(dLat/2)**2 + Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLng/2)**2;
+    return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+  }
+  function formatKrAddr(item) {
+    const a = item.address || {};
+    const parts = [a.province || a.city || '', a.borough || a.county || '', a.quarter || a.suburb || '', a.road || '', a.house_number || ''].filter(Boolean);
+    const shortName = item.name || a.road || parts[parts.length-1] || '선택한 위치';
+    const full = parts.length ? parts.join(' ') : String(item.display_name || '').replace(', 대한민국', '');
+    return { name: shortName, full };
+  }
+
+  // State
+  let customCampuses = load('jt_c_custom', []);
+  let currentCampusId = load('jt_c_id', 'cwnu');
+  let posts = load('jt_c_posts', []);
+  let comments = load('jt_c_comments', {});
+  let buildings = load('jt_addr_bldgs', []);
+  let reviews = load('jt_addr_reviews', []);
+  let liveReports = load('jt_c_live', []);
+  let parties = load('jt_c_parties', []);
+  let likes = load('jt_c_likes', {});
+  let joinedParties = load('jt_c_joined', {});
+  let verified = load('jt_c_verified', {});
+  let checkState = load('jt_checklist', {});
+  let theme = load('jt_c_theme', 'light');
+
+  let currentTab = 'community';
+  let commCat = '전체';
+  let liveCat = '전체';
+  let mapOpen = false;
+  let leafletMap = null;
+  let mapMarkers = [];
+
+  const allCampuses = () => [...DEFAULT_CAMPUSES, ...customCampuses];
+  const curCampus = () => allCampuses().find(c => c.id === currentCampusId) || DEFAULT_CAMPUSES[0];
+
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', theme);
+    const icon = document.getElementById('themeIcon');
+    if (icon) {
+      icon.innerHTML = theme === 'dark'
+        ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    }
+    const lbl = document.getElementById('themeStatusLbl');
+    if (lbl) lbl.textContent = theme === 'dark' ? '다크 모드' : '라이트 모드';
+  }
+  function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; save('jt_c_theme', theme); applyTheme(); }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const r = document.getElementById('toastRoot');
+    r.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { r.innerHTML = ''; }, 2400);
+  }
+  function openModal(html) {
+    document.getElementById('modalRoot').innerHTML = `<div class="mask" id="mMask"><div class="sheet"><div class="sheet-handle"></div>${html}</div></div>`;
+    document.getElementById('mMask').addEventListener('click', e => { if (e.target.id === 'mMask') closeModal(); });
+  }
+  function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
+
+  function renderHeader() {
+    const c = curCampus();
+    document.getElementById('campusName').textContent = c.name;
+    document.getElementById('campusArea').textContent = c.area;
+    document.getElementById('partySub').textContent = `${c.name} 주변 이웃과 배달비 나누기`;
+    document.getElementById('mapTitle').textContent = `${c.name} 주변 지도`;
+    const fab = document.getElementById('fabBtn');
+    const lbl = document.getElementById('fabLabel');
+    if (currentTab === 'my') fab.classList.add('hidden');
+    else {
+      fab.classList.remove('hidden');
+      lbl.textContent = currentTab === 'reviews' ? '건물 등록' : (currentTab === 'live' ? '제보하기' : '글쓰기');
+    }
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    ['community', 'reviews', 'live', 'my'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+    renderAll();
+  }
+
+  function renderAll() {
+    renderHeader();
+    if (currentTab === 'community') { renderCommPills(); renderParties(); renderPosts(); }
+    if (currentTab === 'reviews') { renderReviewsTab(); }
+    if (currentTab === 'live') { renderLive(); }
+    if (currentTab === 'my') { renderMy(); }
+  }
+
+  // ---- Pinpoint Location Engine (Distance only, no walk time) ----
+  async function reverseGeocodeKr(lat, lng) {
+    if (!IS_WEB) return null;
+    try {
+      const url = `https://nominatim.openstreetmap.org/reverse?format=json&addressdetails=1&zoom=18&lat=${lat}&lon=${lng}`;
+      const res = await fetch(url, { headers: { 'Accept-Language': 'ko' } });
+      if (!res.ok) return null;
+      return formatKrAddr(await res.json());
+    } catch { return null; }
+  }
+
+  async function searchAddresses() {
+    const q = document.getElementById('addrInput').value.trim();
+    const st = document.getElementById('addrStatus');
+    const box = document.getElementById('addrResults');
+    if (!q) {
+      st.textContent = '도로명, 동, 또는 건물 이름을 입력해 주세요.';
+      box.innerHTML = ''; box.classList.add('hidden');
+      return;
+    }
+
+    if (!IS_WEB) {
+      st.textContent = '입력한 이름으로 건물 카드를 바로 열 수 있습니다.';
+      box.classList.remove('hidden');
+      box.innerHTML = `<button type="button" class="addr-item" id="manualAddrBtn">
+        <div style="min-width:0;flex:1;"><div class="addr-name">${esc(q)}</div><div class="addr-full">건물 카드 열기 및 후기 작성</div></div>
+        ${ICON_CHEVRON_R}
+      </button>`;
+      document.getElementById('manualAddrBtn').onclick = () => {
+        const c = curCampus();
+        openBuildingSheet({ id: 'b-' + q.replace(/\s+/g,'').toLowerCase(), name: q, address: `${c.area} · ${q}`, lat: c.lat, lng: c.lng, campusId: currentCampusId });
+      };
+      return;
+    }
+
+    st.textContent = '주변 주소 검색 중...';
+    box.innerHTML = ''; box.classList.add('hidden');
+    try {
+      const c = curCampus();
+      const vb = `${c.lng - 0.12},${c.lat + 0.12},${c.lng + 0.12},${c.lat - 0.12}`;
+      const nearUrl = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&countrycodes=kr&limit=10&viewbox=${vb}&q=${encodeURIComponent(q)}`;
+      const res = await fetch(nearUrl, { headers: { 'Accept-Language': 'ko' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const raw = await res.json();
+
+      const seen = new Set();
+      const data = [];
+      for (const it of raw) {
+        const fm = formatKrAddr(it);
+        const key = `${fm.name}|${fm.full}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        data.push({ raw: it, fm, lat: Number(it.lat), lng: Number(it.lon), km: haversineKm(c.lat, c.lng, Number(it.lat), Number(it.lon)) });
+      }
+      data.sort((a, b) => a.km - b.km);
+      box.classList.remove('hidden');
+
+      if (!data.length) {
+        st.textContent = '검색 결과가 없습니다. 지도에서 직접 위치를 선택해 보세요.';
+        box.innerHTML = `<button type="button" class="addr-item" id="manualAddrBtn2">
+          <div style="min-width:0;flex:1;"><div class="addr-name">${esc(q)} · 지도에서 직접 선택</div><div class="addr-full">원하는 건물 위에 핀을 맞춰 등록합니다.</div></div>
+          ${ICON_CHEVRON_R}
+        </button>`;
+        document.getElementById('manualAddrBtn2').onclick = () => openPinPickerModal(q);
+        return;
+      }
+
+      st.textContent = `${data.length}건 · 캠퍼스 가까운 순`;
+      box.innerHTML = data.map((d, idx) => {
+        const existing = buildings.find(b => b.id === `osm-${d.raw.osm_id}`);
+        const rCnt = existing ? reviews.filter(r => r.bldgId === existing.id).length : 0;
+        return `<button type="button" class="addr-item" data-aidx="${idx}">
+          <div style="min-width:0;flex:1;">
+            <div class="addr-name">${esc(d.fm.name)}</div>
+            <div class="addr-full">${esc(d.fm.full)}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+            ${rCnt ? `<span class="tag tag-accent">후기 ${rCnt}</span>` : ''}
+            ${ICON_CHEVRON_R}
+          </div>
+        </button>`;
+      }).join('') + `<button type="button" class="addr-item" id="fallbackPinBtn">
+        <div style="min-width:0;flex:1;">
+          <div class="addr-name" style="color:var(--accent);">지도에서 직접 위치 선택</div>
+          <div class="addr-full">찾는 건물이 없으면 지도를 움직여 지정할 수 있습니다.</div>
+        </div>
+        ${ICON_CHEVRON_R}
+      </button>`;
+      box.querySelectorAll('[data-aidx]').forEach(btn => {
+        btn.onclick = () => {
+          const d = data[+btn.dataset.aidx];
+          openBuildingSheet({ id: `osm-${d.raw.osm_id}`, name: d.fm.name, address: d.fm.full, lat: d.lat, lng: d.lng, campusId: currentCampusId });
+        };
+      });
+      document.getElementById('fallbackPinBtn').onclick = () => openPinPickerModal(q);
+    } catch {
+      st.textContent = '검색 연결이 지연되고 있습니다. 지도에서 직접 위치를 선택해 주세요.';
+    }
+  }
+
+  function findByMyGps() {
+    const st = document.getElementById('addrStatus');
+    if (!navigator.geolocation) { st.textContent = '위치 기능을 지원하지 않는 기기입니다.'; return; }
+    st.textContent = '현재 위치 및 무결성 확인 중...';
+    navigator.geolocation.getCurrentPosition(async pos => {
+      const check = verifyGpsIntegrity(pos, 300);
+      if (!check.ok) { st.textContent = check.reason; return toast(check.reason); }
+      const { lat, lng } = check;
+      const rev = await reverseGeocodeKr(lat, lng);
+      const name = rev ? rev.name : '현재 위치';
+      const addr = rev ? rev.full : '선택한 위치';
+      st.textContent = '현재 위치를 확인했습니다.';
+      if (IS_WEB) openPinPickerModal('', { lat, lng, name, addr });
+      else openBuildingSheet({ id: `gps-${lat.toFixed(4)}-${lng.toFixed(4)}`, name, address: addr, lat, lng, campusId: currentCampusId });
+    }, () => { st.textContent = '위치 권한을 허용한 뒤 다시 시도해 주세요.'; }, { enableHighAccuracy: true, maximumAge: 0, timeout: 9000 });
+  }
+
+  function openPinPickerModal(prefillName = '', startLoc = null) {
+    if (!IS_WEB) { openManualBuildingModal(); return; }
+    const c = curCampus();
+    let pickLat = startLoc ? startLoc.lat : c.lat;
+    let pickLng = startLoc ? startLoc.lng : c.lng;
+    let pickAddr = startLoc ? startLoc.addr : c.area;
+
+    openModal(`
+      <div class="sheet-head">
+        <div>
+          <div class="sheet-title">지도에서 위치 선택</div>
+          <div class="muted">지도를 움직여 건물 위에 핀을 맞춰 주세요.</div>
+        </div>
+        <button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button>
+      </div>
+      <div class="pin-map-wrap">
+        <div class="pin-map-canvas" id="pinPickerMap"></div>
+        <div class="pin-crosshair">
+          <div class="pin-pill">이 위치</div>
+          <svg width="28" height="36" viewBox="0 0 28 36" fill="none"><path d="M14 0C6.27 0 0 6.27 0 14c0 10.1 14 22 14 22s14-11.9 14-22C28 6.27 21.73 0 14 0z" fill="#0f0f10"/><circle cx="14" cy="14" r="5" fill="#fff"/></svg>
+        </div>
+        <div class="pin-dot-shadow"></div>
+      </div>
+      <div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface-subtle);">
+        <div style="font-weight:600;font-size:14px;" id="pinLiveAddr">${esc(pickAddr)}</div>
+      </div>
+      <div class="field">
+        <label>건물 이름</label>
+        <input type="text" class="input" id="pinBldgName" value="${esc(prefillName)}" placeholder="예: 사림동 ○○원룸" maxlength="30" />
+      </div>
+      <button type="button" class="btn-primary" id="pinConfirmBtn" style="width:100%;">이 위치로 선택</button>
+    `);
+    document.getElementById('mClose').onclick = closeModal;
+
+    let revTimer = null;
+    loadLeaflet(() => {
+      const box = document.getElementById('pinPickerMap');
+      if (!box) return;
+      const pm = L.map(box, { center: [pickLat, pickLng], zoom: 17, zoomControl: true, attributionControl: false });
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19 }).addTo(pm);
+      L.circleMarker([c.lat, c.lng], { radius: 6, color: '#1d4ed8', fillColor: '#1d4ed8', fillOpacity: 0.9 }).addTo(pm).bindTooltip(c.name, { permanent: false });
+
+      pm.on('moveend', () => {
+        const ctr = pm.getCenter();
+        pickLat = ctr.lat; pickLng = ctr.lng;
+        document.getElementById('pinLiveAddr').textContent = '주소 확인 중...';
+        clearTimeout(revTimer);
+        revTimer = setTimeout(async () => {
+          const rev = await reverseGeocodeKr(pickLat, pickLng);
+          if (rev) {
+            pickAddr = rev.full;
+            const el = document.getElementById('pinLiveAddr');
+            if (el) el.textContent = pickAddr;
+          }
+        }, 420);
+      });
+      setTimeout(() => pm.invalidateSize(false), 80);
+    });
+
+    document.getElementById('pinConfirmBtn').onclick = () => {
+      const nm = document.getElementById('pinBldgName').value.trim();
+      const bName = nm || (pickAddr.split(' ').slice(-2).join(' ') || '선택한 건물');
+      const pii = detectPII(bName);
+      if (pii) return toast(pii);
+      openBuildingSheet({ id: `pin-${pickLat.toFixed(5)}-${pickLng.toFixed(5)}`, name: bName, address: pickAddr, lat: pickLat, lng: pickLng, campusId: currentCampusId });
+    };
+  }
+
+  function openBuildingSheet(bldg) {
+    const bRevs = reviews.filter(r => r.bldgId === bldg.id).sort((a,b) => b.ts - a.ts);
+    const avg = bRevs.length ? (bRevs.reduce((s,r)=>s+r.avg,0)/bRevs.length).toFixed(1) : null;
+    const c = curCampus();
+    const mapHtml = IS_WEB
+      ? `<div class="map-box" id="sheetMapBox" style="height:180px;margin-top:0;"></div>`
+      : `<div class="map-box" style="height:180px;margin-top:0;"><iframe src="embed/googlemap/${bldg.lat},${bldg.lng},16" loading="lazy"></iframe></div>`;
+    const kakaoUrl = `https://map.kakao.com/link/map/${encodeURIComponent(bldg.name)},${bldg.lat},${bldg.lng}`;
+
+    openModal(`
+      <div class="sheet-head">
+        <div style="min-width:0;">
+          <div class="sheet-title">${esc(bldg.name)}</div>
+          <div class="muted" style="margin-top:2px;">${esc(bldg.address)}</div>
+        </div>
+        <button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button>
+      </div>
+      ${mapHtml}
+      <a class="kakao-btn" href="${kakaoUrl}" target="_blank" rel="noopener noreferrer">
+        <span><span class="kakao-dot"></span>카카오맵 로드뷰 · 길찾기</span>
+        ${ICON_CHEVRON_R}
+      </a>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);">
+        <div>
+          <div style="font-weight:700;font-size:15px;">${avg ? `평점 ${avg} / 5.0` : '등록된 후기 없음'}</div>
+          <div class="muted" style="font-size:12px;margin-top:1px;">${bRevs.length ? `총 ${bRevs.length}건의 실거주 후기` : '첫 후기를 작성하면 목록과 지도에 표시됩니다.'}</div>
+        </div>
+        <button type="button" class="btn-primary" id="writeBldgRevBtn" style="min-height:38px;padding:0 14px;font-size:13px;flex-shrink:0;">후기 작성</button>
+      </div>
+      ${c.rentRef ? `<div class="muted" style="font-size:12px;">사림동 실거래 중앙값 · 원룸 ${c.rentRef.one} / 평균 ${c.rentRef.avg} / 오피스텔 ${c.rentRef.off}</div>` : ''}
+      <div style="max-height:34vh;overflow-y:auto;">
+        ${bRevs.map(r => `<div class="rev-box">
+          <div class="feed-meta">
+            <div class="tags"><span class="tag">${esc(r.type)}</span><span class="tag tag-accent">${Number(r.avg).toFixed(1)}</span></div>
+            <span class="muted">${timeAgo(r.ts)}</span>
+          </div>
+          <div class="small">방음 ${r.sound} · 위생·수압 ${r.bug} · 관리비 ${r.fee} · 치안 ${r.safe}</div>
+          ${r.rent ? `<div class="small">월세 ${esc(r.rent)}</div>` : ''}
+          <div class="feed-body" style="font-size:13.5px;">장점: ${esc(r.pros)}\n단점: ${esc(r.cons)}</div>
+        </div>`).join('')}
+      </div>
+    `);
+    document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('writeBldgRevBtn').onclick = () => openWriteReviewForBuilding(bldg);
+
+    if (IS_WEB) {
+      loadLeaflet(() => {
+        const box = document.getElementById('sheetMapBox');
+        if (!box) return;
+        const m = L.map(box, { center: [bldg.lat, bldg.lng], zoom: 16, scrollWheelZoom: false, attributionControl: false });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19 }).addTo(m);
+        L.marker([bldg.lat, bldg.lng], { icon: createPinIcon(false) }).addTo(m).bindPopup(`<strong>${esc(bldg.name)}</strong>`).openPopup();
+        setTimeout(() => m.invalidateSize(false), 80);
+      });
+    }
+  }
+
+  function openWriteReviewForBuilding(bldg) {
+    openModal(`
+      <div class="sheet-head"><div class="sheet-title">실거주 후기 작성</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <div style="border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--surface-subtle);">
+        <div style="font-weight:600;font-size:14.5px;">${esc(bldg.name)}</div>
+        <div class="muted" style="margin-top:2px;">${esc(bldg.address)}</div>
+      </div>
+      <div class="row-2">
+        <div class="field"><label>주거 유형</label><select class="select" id="rvType"><option>원룸</option><option>투룸·빌라</option><option>오피스텔</option><option>쉐어·하숙</option></select></div>
+        <div class="field"><label>임대 조건 (선택)</label><input class="input" id="rvRent" placeholder="예: 500/35/5" maxlength="28" /></div>
+      </div>
+      <div style="border:1px solid var(--line);border-radius:10px;padding:10px 14px;">
+        <div class="range-row"><span>방음</span><input type="range" id="rvSound" min="1" max="5" value="3" /></div>
+        <div class="range-row"><span>위생 · 수압</span><input type="range" id="rvBug" min="1" max="5" value="3" /></div>
+        <div class="range-row"><span>관리비 적정성</span><input type="range" id="rvFee" min="1" max="5" value="3" /></div>
+        <div class="range-row"><span>치안 · 접근성</span><input type="range" id="rvSafe" min="1" max="5" value="3" /></div>
+      </div>
+      <div class="field"><label>장점</label><textarea class="textarea" id="rvPros" style="min-height:66px;" placeholder="채광, 응대, 주변 편의시설 등"></textarea></div>
+      <div class="field"><label>단점</label><textarea class="textarea" id="rvCons" style="min-height:66px;" placeholder="소음, 단열 등 (호수·연락처 자동 차단)"></textarea></div>
+      <button type="button" class="btn-primary" id="rvSubmit" style="width:100%;">등록하기</button>
+    `);
+    document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('rvSubmit').onclick = () => {
+      const type = document.getElementById('rvType').value;
+      const rent = document.getElementById('rvRent').value.trim();
+      const sound = +document.getElementById('rvSound').value;
+      const bug = +document.getElementById('rvBug').value;
+      const fee = +document.getElementById('rvFee').value;
+      const safe = +document.getElementById('rvSafe').value;
+      const pros = document.getElementById('rvPros').value.trim();
+      const cons = document.getElementById('rvCons').value.trim();
+      if (!pros || !cons) return toast('장점과 단점을 모두 입력해 주세요.');
+      const cd = checkCooldown('review', 5000);
+      if (cd) return toast(cd);
+      const pii = detectPII(`${rent} ${pros} ${cons}`);
+      if (pii) return toast(pii);
+      if (!buildings.some(b => b.id === bldg.id)) {
+        buildings.unshift({ ...bldg, createdAt: Date.now() });
+        save('jt_addr_bldgs', buildings);
+      }
+      reviews.unshift({ id: uid(), bldgId: bldg.id, campusId: bldg.campusId || currentCampusId, type, rent, sound, bug, fee, safe, avg: (sound+bug+fee+safe)/4, pros, cons, verified: !!verified[currentCampusId], ts: Date.now() });
+      save('jt_addr_reviews', reviews);
+      closeModal();
+      switchTab('reviews');
+      toast('후기가 등록되었습니다.');
+    };
+  }
+
+  function openManualBuildingModal() {
+    if (IS_WEB) { openPinPickerModal(); return; }
+    openModal(`
+      <div class="sheet-head"><div class="sheet-title">건물 직접 등록</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <div class="muted">검색되지 않는 건물도 직접 등록할 수 있습니다.</div>
+      <div class="field"><label>건물 이름</label><input class="input" id="mbName" placeholder="예: 정문 앞 ○○원룸" maxlength="28" /></div>
+      <div class="field"><label>주소 또는 위치 메모</label><input class="input" id="mbAddr" placeholder="예: 창원시 의창구 사림로" maxlength="48" /></div>
+      <button type="button" class="btn-primary" id="mbNext" style="width:100%;">다음</button>
+    `);
+    document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('mbNext').onclick = () => {
+      const name = document.getElementById('mbName').value.trim();
+      const addr = document.getElementById('mbAddr').value.trim() || curCampus().area;
+      if (!name) return toast('건물 이름을 입력해 주세요.');
+      const pii = detectPII(`${name} ${addr}`);
+      if (pii) return toast(pii);
+      const c = curCampus();
+      openWriteReviewForBuilding({ id: 'm-' + uid(), name, address: addr, lat: c.lat, lng: c.lng, campusId: currentCampusId });
+    };
+  }
+
+  function renderReviewsTab() {
+    const c = curCampus();
+    const wrap = document.getElementById('rentBannerWrap');
+    if (c.rentRef) {
+      wrap.classList.remove('hidden');
+      document.getElementById('rentBanner').innerHTML = `
+        <div class="price-cell"><div class="price-lbl">원룸</div><div class="price-val">${c.rentRef.one}</div></div>
+        <div class="price-cell"><div class="price-lbl">전체 평균</div><div class="price-val">${c.rentRef.avg}</div></div>
+        <div class="price-cell"><div class="price-lbl">오피스텔</div><div class="price-val">${c.rentRef.off}</div></div>`;
+    } else wrap.classList.add('hidden');
+
+    const el = document.getElementById('buildingList');
+    if (!buildings.length) {
+      el.innerHTML = `<div class="empty">
+        <svg class="empty-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <div class="empty-title">등록된 건물이 없습니다.</div>
+        <div class="empty-desc">주소 검색 또는 지도에서 직접 위치를 선택해 보세요.</div>
+      </div>`;
+    } else {
+      el.innerHTML = buildings.map(b => {
+        const bRevs = reviews.filter(r => r.bldgId === b.id);
+        const avg = bRevs.length ? (bRevs.reduce((s,r)=>s+r.avg,0)/bRevs.length).toFixed(1) : null;
+        return `<button type="button" class="bldg-row" data-bid="${esc(b.id)}">
+          <div style="min-width:0;flex:1;">
+            <div class="bldg-name">${esc(b.name)}</div>
+            <div class="muted" style="margin-top:2px;">${esc(b.address)}</div>
+          </div>
+          <div class="bldg-score">
+            <div class="num">${avg ? avg : '-'}</div>
+            <div class="cnt">${bRevs.length ? `후기 ${bRevs.length}` : '후기 없음'}</div>
+          </div>
+        </button>`;
+      }).join('');
+      el.querySelectorAll('[data-bid]').forEach(btn => {
+        btn.onclick = () => { const b = buildings.find(x => x.id === btn.dataset.bid); if (b) openBuildingSheet(b); };
+      });
+    }
+    if (mapOpen) renderMainMap();
+  }
+
+  let leafletLoading = false;
+  let leafletQueue = [];
+  function loadLeaflet(cb) {
+    if (window.L) return cb();
+    leafletQueue.push(cb);
+    if (leafletLoading) return;
+    leafletLoading = true;
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    document.head.appendChild(css);
+    const sc = document.createElement('script');
+    sc.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    sc.onload = () => { leafletQueue.forEach(fn => fn()); leafletQueue = []; };
+    document.head.appendChild(sc);
+  }
+
+  function renderMainMap() {
+    const c = curCampus();
+    const wrap = document.getElementById('revMapWrap');
+    const box = document.getElementById('revMapBox');
+    wrap.classList.remove('hidden');
+    if (!IS_WEB) {
+      box.innerHTML = `<iframe src="embed/googlemap/${c.lat},${c.lng},15" loading="lazy"></iframe>`;
+      return;
+    }
+    loadLeaflet(() => {
+      if (!leafletMap || !box.contains(leafletMap.getContainer())) {
+        box.innerHTML = '';
+        leafletMap = L.map(box, { center: [c.lat, c.lng], zoom: 15, scrollWheelZoom: false, attributionControl: false });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19, keepBuffer: 4 }).addTo(leafletMap);
+      } else {
+        leafletMap.setView([c.lat, c.lng], 15, { animate: false });
+      }
+      mapMarkers.forEach(m => m.remove());
+      mapMarkers = [];
+      buildings.forEach(b => {
+        const mk = L.marker([b.lat, b.lng], { icon: createPinIcon(true) }).addTo(leafletMap).bindPopup(`<strong>${esc(b.name)}</strong>`);
+        mk.on('click', () => openBuildingSheet(b));
+        mapMarkers.push(mk);
+      });
+      if (!buildings.length) {
+        mapMarkers.push(L.marker([c.lat, c.lng], { icon: createPinIcon(false) }).addTo(leafletMap).bindPopup(`<strong>${esc(c.name)}</strong>`).openPopup());
+      }
+      setTimeout(() => leafletMap.invalidateSize(false), 60);
+    });
+  }
+
+  function openCampusModal() {
+    let pickRegion = '전체';
+    openModal(`
+      <div class="sheet-head">
+        <div><div class="sheet-title">대학교 선택</div><div class="muted">전국 ${allCampuses().length}개 캠퍼스</div></div>
+        <button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button>
+      </div>
+      <div class="search-wrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" class="input search-input" id="uniSearch" placeholder="대학교 또는 지역 검색" />
+      </div>
+      <div class="chip-row" id="uniRegionPills" style="padding:2px 0;border-bottom:none;"></div>
+      <div class="uni-scroll" id="uniList"></div>
+      <div style="border-top:1px solid var(--line);padding-top:12px;">
+        <div class="muted" style="margin-bottom:6px;">목록에 없는 대학교 직접 추가</div>
+        <div class="search-row">
+          <input type="text" class="input" id="customUniName" placeholder="예: 한국대학교 · ○○동" maxlength="28" />
+          <button type="button" class="btn-outline" id="addUniBtn" style="flex-shrink:0;min-height:42px;">추가</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('mClose').onclick = closeModal;
+    function drawRegions() {
+      document.getElementById('uniRegionPills').innerHTML = REGIONS.map(r => `<button type="button" class="chip ${pickRegion === r ? 'active' : ''}" data-reg="${esc(r)}">${esc(r)}</button>`).join('');
+      document.querySelectorAll('[data-reg]').forEach(b => { b.onclick = () => { pickRegion = b.dataset.reg; drawRegions(); drawUnis(); }; });
+    }
+    function drawUnis() {
+      const q = document.getElementById('uniSearch').value.trim().toLowerCase();
+      let list = allCampuses();
+      if (pickRegion !== '전체') list = list.filter(u => u.region === pickRegion);
+      if (q) list = list.filter(u => `${u.name} ${u.area} ${u.region}`.toLowerCase().includes(q));
+      const box = document.getElementById('uniList');
+      if (!list.length) { box.innerHTML = `<div class="muted" style="text-align:center;padding:24px 0;">검색 결과가 없습니다.</div>`; return; }
+      const groups = {};
+      list.forEach(u => { (groups[u.region] = groups[u.region] || []).push(u); });
+      box.innerHTML = Object.entries(groups).map(([reg, items]) => `<div><div class="uni-reg-lbl">${esc(reg)} · ${items.length}</div><div>${items.map(u => `<button type="button" class="uni-row ${u.id === currentCampusId ? 'active' : ''}" data-uid="${esc(u.id)}"><div><div class="uni-name">${esc(u.name)}</div><div class="uni-area">${esc(u.area)}</div></div>${u.id === currentCampusId ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>`).join('')}</div></div>`).join('');
+      box.querySelectorAll('[data-uid]').forEach(b => { b.onclick = () => { currentCampusId = b.dataset.uid; save('jt_c_id', currentCampusId); closeModal(); renderAll(); if (mapOpen) renderMainMap(); }; });
+    }
+    document.getElementById('uniSearch').oninput = drawUnis;
+    document.getElementById('addUniBtn').onclick = () => {
+      const raw = document.getElementById('customUniName').value.trim();
+      if (!raw) return toast('학교 이름을 입력해 주세요.');
+      const parts = raw.split('·').map(s => s.trim());
+      const nu = { id: 'custom-' + uid(), name: parts[0], region: '직접 추가', area: parts[1] || '캠퍼스 인근', lat: 37.5665, lng: 126.9780 };
+      customCampuses.push(nu); save('jt_c_custom', customCampuses); currentCampusId = nu.id; save('jt_c_id', currentCampusId); closeModal(); renderAll(); toast(`${nu.name} 추가 완료`);
+    };
+    drawRegions(); drawUnis();
+  }
+
+  function renderCommPills() {
+    document.getElementById('commPills').innerHTML = COMM_CATS.map(c => `<button type="button" class="chip ${commCat === c ? 'active' : ''}" data-cc="${esc(c)}">${esc(c)}</button>`).join('');
+    document.querySelectorAll('[data-cc]').forEach(b => { b.onclick = () => { commCat = b.dataset.cc; renderCommPills(); renderPosts(); }; });
+  }
+  function renderParties() {
+    const list = parties.filter(p => p.campusId === currentCampusId);
+    const el = document.getElementById('partyArea');
+    if (!list.length) { el.innerHTML = `<div class="muted">진행 중인 공동 배달이 없습니다.</div>`; return; }
+    el.innerHTML = `<div class="party-strip">${list.map(p => {
+      const joined = !!joinedParties[p.id];
+      const cnt = (p.joined || 1) + (joined ? 1 : 0);
+      return `<div class="party-card">
+        <div style="font-weight:600;font-size:14.5px;color:var(--ink);">${esc(p.menu)}</div>
+        <div class="party-price">1인 ${Math.ceil(p.price / p.max).toLocaleString()}원</div>
+        <div class="muted">${p.spot ? esc(p.spot) + ' · ' : ''}${cnt}/${p.max}명</div>
+        <button type="button" class="${joined ? 'btn-outline' : 'btn-primary'}" style="min-height:36px;font-size:13px;margin-top:4px;" data-join="${esc(p.id)}">${joined ? '참여 취소' : '참여'}</button>
+      </div>`;
+    }).join('')}</div>`;
+    el.querySelectorAll('[data-join]').forEach(b => { b.onclick = () => { if (joinedParties[b.dataset.join]) delete joinedParties[b.dataset.join]; else joinedParties[b.dataset.join] = true; save('jt_c_joined', joinedParties); renderParties(); }; });
+  }
+  function renderPosts() {
+    const q = document.getElementById('commSearch').value.trim().toLowerCase();
+    let list = posts.filter(p => p.campusId === currentCampusId);
+    if (commCat === '인기') list = list.filter(p => (p.likes||0) >= 10);
+    else if (commCat !== '전체') list = list.filter(p => p.cat === commCat);
+    if (q) list = list.filter(p => `${p.title} ${p.body}`.toLowerCase().includes(q));
+    list.sort((a,b) => b.ts - a.ts);
+    const el = document.getElementById('postList');
+    if (!list.length) {
+      el.innerHTML = `<div class="empty">
+        <div class="empty-title">아직 작성된 글이 없습니다.</div>
+        <div class="empty-desc">${esc(curCampus().name)} 첫 글을 남겨 보세요.</div>
+        <button type="button" class="btn-outline" id="empWriteBtn" style="margin-top:10px;min-height:38px;">글쓰기</button>
+      </div>`;
+      document.getElementById('empWriteBtn').onclick = openWritePostModal;
+      return;
+    }
+    el.innerHTML = list.map(p => `<article class="feed-row">
+      <div class="feed-meta">
+        <div class="tags"><span class="tag">${esc(p.cat)}</span>${p.verified ? '<span class="tag tag-accent">인증</span>' : ''}</div>
+        <span class="muted">${timeAgo(p.ts)}</span>
+      </div>
+      <div class="feed-title">${esc(p.title)}</div>
+      <div class="feed-body">${esc(p.body)}</div>
+      <div class="feed-foot">
+        <button type="button" class="act-btn ${likes[p.id] ? 'on' : ''}" data-like="${esc(p.id)}">공감 ${p.likes||0}</button>
+        <button type="button" class="act-btn" data-cmt="${esc(p.id)}">댓글 ${(comments[p.id]||[]).length}</button>
+      </div>
+    </article>`).join('');
+    el.querySelectorAll('[data-like]').forEach(b => { b.onclick = () => { const p = posts.find(x => x.id === b.dataset.like); if (!p) return; if (likes[p.id]) { delete likes[p.id]; p.likes = Math.max(0,(p.likes||1)-1); } else { likes[p.id] = true; p.likes = (p.likes||0)+1; } save('jt_c_likes', likes); save('jt_c_posts', posts); renderPosts(); }; });
+    el.querySelectorAll('[data-cmt]').forEach(b => b.onclick = () => openCommentModal(b.dataset.cmt));
+  }
+  function openWritePostModal() {
+    openModal(`<div class="sheet-head"><div class="sheet-title">새 글 작성</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <div class="field"><label>분류</label><select class="select" id="wpCat"><option>자유</option><option>관리비</option><option>집주인</option><option>나눔</option><option>질문</option></select></div>
+      <div class="field"><label>제목</label><input class="input" id="wpTitle" placeholder="제목을 입력해 주세요" maxlength="60" /></div>
+      <div class="field"><label>내용</label><textarea class="textarea" id="wpBody" placeholder="내용을 입력해 주세요. (개인정보 자동 차단)"></textarea></div>
+      <button type="button" class="btn-primary" id="wpSubmit" style="width:100%;">등록하기</button>`);
+    document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('wpSubmit').onclick = () => {
+      const cat = document.getElementById('wpCat').value, title = document.getElementById('wpTitle').value.trim(), body = document.getElementById('wpBody').value.trim();
+      if (!title || !body) return toast('제목과 내용을 입력해 주세요.');
+      const cd = checkCooldown('post', 4000); if (cd) return toast(cd);
+      const pii = detectPII(`${title} ${body}`); if (pii) return toast(pii);
+      posts.unshift({ id: uid(), campusId: currentCampusId, cat, title, body, likes: 0, verified: !!verified[currentCampusId], ts: Date.now() });
+      save('jt_c_posts', posts); closeModal(); switchTab('community'); toast('글이 등록되었습니다.');
+    };
+  }
+  function openCommentModal(pid) {
+    const p = posts.find(x => x.id === pid); if (!p) return;
+    const list = comments[pid] || [];
+    openModal(`<div class="sheet-head"><div class="sheet-title">댓글 ${list.length}</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <div style="font-weight:600;font-size:14.5px;">${esc(p.title)}</div>
+      <div style="max-height:42vh;overflow-y:auto;">${list.length ? list.map((c,i)=>`<div class="comment-item"><div class="muted" style="font-weight:600;">익명 ${i+1}</div><div style="margin-top:4px;font-size:14px;">${esc(c.text)}</div></div>`).join('') : '<div class="muted" style="text-align:center;padding:20px 0;">아직 댓글이 없습니다.</div>'}</div>
+      <div class="search-row"><input class="input" id="cmInput" placeholder="익명 댓글 입력" /><button type="button" class="btn-primary" id="cmSend" style="flex-shrink:0;min-height:42px;padding:0 16px;">등록</button></div>`);
+    document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('cmSend').onclick = () => {
+      const text = document.getElementById('cmInput').value.trim(); if (!text) return;
+      const cd = checkCooldown('cmt', 2000); if (cd) return toast(cd);
+      const pii = detectPII(text); if (pii) return toast(pii);
+      (comments[pid] = comments[pid] || []).push({ text, ts: Date.now() });
+      save('jt_c_comments', comments); openCommentModal(pid); renderPosts();
+    };
+  }
+  function openPartyModal() {
+    openModal(`<div class="sheet-head"><div class="sheet-title">공동 배달 · 나눔 모집</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <div class="field"><label>품목 / 메뉴</label><input class="input" id="ptMenu" placeholder="예: 생수 2L 12병, 치킨 반반" /></div>
+      <div class="row-2">
+        <div class="field"><label>총 금액 (원)</label><input type="number" class="input" id="ptPrice" placeholder="25000" /></div>
+        <div class="field"><label>모집 인원</label><input type="number" class="input" id="ptMax" value="2" min="2" max="6" /></div>
+      </div>
+      <div class="field"><label>수령 위치 (선택)</label><input class="input" id="ptSpot" placeholder="예: 정문 편의점 앞" /></div>
+      <button type="button" class="btn-primary" id="ptSubmit" style="width:100%;">모집 시작</button>`);
+    document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('ptSubmit').onclick = () => {
+      const menu = document.getElementById('ptMenu').value.trim(), price = +document.getElementById('ptPrice').value, max = Math.min(6, Math.max(2, +document.getElementById('ptMax').value || 2)), spot = document.getElementById('ptSpot').value.trim();
+      if (!menu || !price) return toast('품목과 금액을 입력해 주세요.');
+      const cd = checkCooldown('party', 4000); if (cd) return toast(cd);
+      const pii = detectPII(`${menu} ${spot}`); if (pii) return toast(pii);
+      parties.unshift({ id: uid(), campusId: currentCampusId, menu, price, max, spot, joined: 1, ts: Date.now() });
+      save('jt_c_parties', parties); closeModal(); renderParties(); toast('모집이 등록되었습니다.');
+    };
+  }
+  function renderLive() {
+    document.getElementById('livePills').innerHTML = LIVE_CATS.map(c => `<button type="button" class="chip ${liveCat === c ? 'active' : ''}" data-lc="${esc(c)}">${esc(c)}</button>`).join('');
+    document.querySelectorAll('[data-lc]').forEach(b => { b.onclick = () => { liveCat = b.dataset.lc; renderLive(); }; });
+    let list = liveReports.filter(l => l.campusId === currentCampusId);
+    if (liveCat !== '전체') list = list.filter(l => l.cat === liveCat);
+    const el = document.getElementById('liveList');
+    if (!list.length) {
+      el.innerHTML = `<div class="empty"><div class="empty-title">현재 등록된 이슈가 없습니다.</div><div class="empty-desc">주변에 공유할 상황이 있으면 제보해 주세요.</div></div>`;
+      return;
+    }
+    el.innerHTML = list.map(l => `<article class="feed-row">
+      <div class="feed-meta">
+        <div class="tags"><span class="tag">${esc(l.cat)}</span>${l.spot ? `<span class="tag">${esc(l.spot)}</span>` : ''}${l.resolved ? '<span class="tag tag-ok">해결됨</span>' : ''}</div>
+        <span class="muted">${timeAgo(l.ts)}</span>
+      </div>
+      <div class="feed-body">${esc(l.body)}</div>
+      <div class="feed-foot"><button type="button" class="act-btn ${l.resolved ? 'on' : ''}" data-res="${esc(l.id)}">${l.resolved ? '해결 상태 해제' : '해결됨 표시'}</button></div>
+    </article>`).join('');
+    el.querySelectorAll('[data-res]').forEach(b => { b.onclick = () => { const l = liveReports.find(x => x.id === b.dataset.res); if (l) { l.resolved = !l.resolved; save('jt_c_live', liveReports); renderLive(); } }; });
+  }
+  function openLiveModal() {
+    openModal(`<div class="sheet-head"><div class="sheet-title">실시간 제보 작성</div><button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button></div>
+      <div class="row-2">
+        <div class="field"><label>분류</label><select class="select" id="lvCat"><option>단수·정전</option><option>소음</option><option>벌레·위생</option><option>주차·택배</option><option>치안</option><option>기타</option></select></div>
+        <div class="field"><label>위치 메모 (선택)</label><input class="input" id="lvSpot" placeholder="예: 정문 인근" /></div>
+      </div>
+      <div class="field"><label>내용</label><textarea class="textarea" id="lvBody" placeholder="현재 상황을 간결하게 작성해 주세요."></textarea></div>
+      <button type="button" class="btn-primary" id="lvSubmit" style="width:100%;">등록하기</button>`);
+    document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('lvSubmit').onclick = () => {
+      const cat = document.getElementById('lvCat').value, spot = document.getElementById('lvSpot').value.trim(), body = document.getElementById('lvBody').value.trim();
+      if (!body) return toast('내용을 입력해 주세요.');
+      const cd = checkCooldown('live', 4000); if (cd) return toast(cd);
+      const pii = detectPII(`${spot} ${body}`); if (pii) return toast(pii);
+      liveReports.unshift({ id: uid(), campusId: currentCampusId, cat, spot, body, resolved: false, ts: Date.now() });
+      save('jt_c_live', liveReports); closeModal(); switchTab('live'); toast('제보가 등록되었습니다.');
+    };
+  }
+  function renderMy() {
+    const c = curCampus(), isV = !!verified[currentCampusId];
+    document.getElementById('authTitle').textContent = `${c.name} 인증`;
+    document.getElementById('authDesc').textContent = isV ? '현재 캠퍼스 인증이 완료되었습니다.' : '미인증 상태에서도 모든 기능을 사용할 수 있습니다.';
+    const b = document.getElementById('authBadge');
+    b.textContent = isV ? '인증 완료' : '미인증';
+    b.className = `tag ${isV ? 'tag-ok' : ''}`;
+    document.getElementById('clearVerifyBtn').classList.toggle('hidden', !isV);
+    document.getElementById('myPostCnt').textContent = posts.length;
+    document.getElementById('myBldgCnt').textContent = buildings.length;
+    document.getElementById('myRevCnt').textContent = reviews.length;
+    document.getElementById('myPartyCnt').textContent = Object.keys(joinedParties).length;
+    renderChecklist();
+  }
+  function runGpsVerify() {
+    const msg = document.getElementById('gpsMsg');
+    if (!navigator.geolocation) { msg.textContent = '위치 기능을 지원하지 않는 기기입니다.'; return; }
+    const c = curCampus(); msg.textContent = '위치 및 무결성 확인 중...';
+    navigator.geolocation.getCurrentPosition(pos => {
+      const check = verifyGpsIntegrity(pos, 250);
+      if (!check.ok) { msg.textContent = check.reason; return toast(check.reason); }
+      const km = haversineKm(check.lat, check.lng, c.lat, c.lng);
+      if (km <= 3.0) {
+        verified[currentCampusId] = { ts: Date.now() }; save('jt_c_verified', verified);
+        msg.textContent = '인증이 완료되었습니다.';
+        renderMy(); toast('인증이 완료되었습니다.');
+      } else msg.textContent = `${c.name} 인근이 아닌 것으로 확인되었습니다.`;
+    }, () => { msg.textContent = '위치 권한을 허용한 뒤 다시 시도해 주세요.'; }, { enableHighAccuracy: true, maximumAge: 0, timeout: 8000 });
+  }
+  function renderChecklist() {
+    const done = CHECK_ITEMS.filter(i => !!checkState[i.id]).length;
+    const pct = Math.round(done / CHECK_ITEMS.length * 100);
+    document.getElementById('checkStatus').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;">
+        <span style="color:var(--ink-2);font-weight:600;">진행률</span>
+        <span style="font-weight:700;color:var(--ink);">${done} / ${CHECK_ITEMS.length} (${pct}%)</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>`;
+    document.getElementById('checkListWrap').innerHTML = CHECK_ITEMS.map(it => {
+      const on = !!checkState[it.id];
+      return `<button type="button" class="chk-row ${on?'done':''}" data-chk="${it.id}">
+        <span class="chk-circle">${on ? ICON_CHECK : ''}</span>
+        <span class="chk-lbl">${it.label}</span>
+        <span class="chk-tag">${it.tag}</span>
+      </button>`;
+    }).join('');
+    document.querySelectorAll('[data-chk]').forEach(b => {
+      b.onclick = () => {
+        if (checkState[b.dataset.chk]) delete checkState[b.dataset.chk];
+        else checkState[b.dataset.chk] = true;
+        save('jt_checklist', checkState); renderChecklist();
+      };
+    });
+  }
+
+  document.getElementById('campusBtn').onclick = openCampusModal;
+  document.getElementById('themeBtn').onclick = toggleTheme;
+  document.getElementById('myThemeBtn').onclick = toggleTheme;
+  document.getElementById('fabBtn').onclick = () => {
+    if (currentTab === 'reviews') openManualBuildingModal();
+    else if (currentTab === 'live') openLiveModal();
+    else openWritePostModal();
+  };
+  document.getElementById('addrSearchBtn').onclick = searchAddresses;
+  document.getElementById('myGpsAddrBtn').onclick = findByMyGps;
+  document.getElementById('openPinPickerBtn').onclick = () => openPinPickerModal('');
+  document.getElementById('addrInput').onkeydown = e => { if (e.key === 'Enter') searchAddresses(); };
+  document.getElementById('commSearch').oninput = renderPosts;
+  document.getElementById('openPartyBtn').onclick = openPartyModal;
+  document.getElementById('toggleMapBtn').onclick = () => {
+    mapOpen = !mapOpen;
+    document.getElementById('toggleMapBtn').textContent = mapOpen ? '지도 닫기' : '지도 보기';
+    document.getElementById('revMapWrap').classList.toggle('hidden', !mapOpen);
+    if (mapOpen) renderMainMap();
+  };
+  document.getElementById('gpsVerifyBtn').onclick = runGpsVerify;
+  document.getElementById('clearVerifyBtn').onclick = () => { delete verified[currentCampusId]; save('jt_c_verified', verified); renderMy(); };
+  document.getElementById('resetCheckBtn').onclick = () => { checkState = {}; save('jt_checklist', checkState); renderChecklist(); toast('체크리스트가 초기화되었습니다.'); };
+  document.getElementById('resetBtn').onclick = () => {
+    ['jt_c_posts','jt_c_comments','jt_addr_bldgs','jt_addr_reviews','jt_c_live','jt_c_parties','jt_c_likes','jt_c_joined','jt_c_verified','jt_c_custom','jt_checklist'].forEach(k => localStorage.removeItem(k));
+    posts=[]; comments={}; buildings=[]; reviews=[]; liveReports=[]; parties=[]; likes={}; joinedParties={}; verified={}; customCampuses=[]; checkState={};
+    currentCampusId='cwnu'; renderAll(); toast('데이터가 초기화되었습니다.');
+  };
+  document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+
+  applyTheme();
+  renderAll();
+})();
+</script>
+</body>
+</html>
