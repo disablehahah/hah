@@ -201,6 +201,19 @@
     }
     .post-row:active { background: var(--surface-subtle); }
     .post-main { flex: 1; min-width: 0; }
+    .apt-badge {
+      flex-shrink: 0; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 3px;
+      background: var(--accent-soft); color: var(--accent); white-space: nowrap;
+    }
+    .apt-pick-list { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin-top: 8px; }
+    .apt-pick-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; background: var(--surface);
+    }
+    .apt-pick-row:last-child { border-bottom: 0; }
+    .apt-pick-row:active { background: var(--surface-subtle); }
+    .apt-pick-name { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .apt-pick-addr { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
     .post-title-line {
       display: flex; align-items: center; gap: 4px; min-width: 0; margin-bottom: 3px;
     }
@@ -657,8 +670,8 @@
       <span class="menu-right"><span class="auth-badge" id="myAuthBadge">미인증</span><span style="color:var(--ink-3);">›</span></span>
     </button>
     <button type="button" class="menu-row" id="myAptBtn">
-      <div><div class="menu-label">우리 아파트 · 건물 설정</div><div class="menu-sub" id="myAptSub">입력하면 우리 아파트 글만 모아볼 수 있어요</div></div>
-      <span style="color:var(--ink-3);">›</span>
+      <div><div class="menu-label">우리 아파트 찾기</div><div class="menu-sub" id="myAptSub">GPS 자동 감지 또는 주소 검색으로 선택</div></div>
+      <span class="menu-right"><span class="auth-badge" id="myAptBadge">미설정</span><span style="color:var(--ink-3);">›</span></span>
     </button>
     <button type="button" class="menu-row" id="myNickBtn">
       <div><div class="menu-label">닉네임 변경</div><div class="menu-sub" id="myNickSub">익명</div></div>
@@ -870,6 +883,8 @@
   let verifiedRegion = load('jt_verified_region', null);
 
   let myApt = load('jt_my_apt', '');
+  let myAptVerified = load('jt_my_apt_verified', false);
+  let myAptAddr = load('jt_my_apt_addr', '');
   let currentTab = 'board';
   let boardCat = '전체';
   let feedScope = 'local'; // 기본값 '우리 동네' ('apt' | 'local')
@@ -1328,10 +1343,10 @@
       if (feedScope === 'apt') {
         listEl.innerHTML = `
           <div class="empty-wrap" style="padding:56px 20px;text-align:center;">
-            <div class="empty-title" style="margin-bottom:4px;">${!aptNorm ? '우리 아파트 이름을 먼저 설정해 주세요.' : '아직 우리 아파트 첫 글이 없어요'}</div>
-            <div class="sec-sub" style="margin-bottom:16px;">${!aptNorm ? '내 정보 탭에서 아파트·건물 이름을 입력하면 모아볼 수 있어요.' : `${esc(myApt)} 이웃들의 첫 소식을 기다리고 있어요.`}</div>
+            <div class="empty-title" style="margin-bottom:4px;">${!aptNorm ? '우리 아파트를 먼저 찾아 주세요.' : '아직 우리 아파트 첫 글이 없어요'}</div>
+            <div class="sec-sub" style="margin-bottom:16px;">${!aptNorm ? 'GPS 자동 감지나 주소 검색으로 선택하면 입주민 글만 모아볼 수 있어요.' : `${esc(myApt)} 이웃들의 첫 소식을 기다리고 있어요.`}</div>
             <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-              ${!aptNorm ? '<button type="button" class="btn btn-accent" id="setAptNowBtn">아파트 이름 설정</button>' : ''}
+              ${!aptNorm ? '<button type="button" class="btn btn-accent" id="setAptNowBtn">우리 아파트 찾기</button>' : ''}
               <button type="button" class="btn btn-ghost" id="switchLocalNow">우리 동네 글 보기</button>
             </div>
           </div>`;
@@ -1615,7 +1630,7 @@
           campusId: curCampus().id, cat: selCat, subtag: selSub,
           apt: myApt || '',
           gongguStatus: selCat === '공구' ? '모집중' : '',
-          title, body, author: myNick || '익명', likes: 0, photo: photoData,
+          title, body, author: myNick ? (myAptVerified ? `${myNick} [입주민]` : myNick) : (myAptVerified ? '입주민' : '익명'), likes: 0, photo: photoData,
           createdAt: Date.now(), authorId: anonId
         };
         posts.unshift(p); myPostIds[p.id] = true;
@@ -2049,7 +2064,13 @@
     }
     document.getElementById('myNickSub').textContent = myNick || '익명';
     const aptSub = document.getElementById('myAptSub');
-    if (aptSub) aptSub.textContent = myApt ? `현재: ${myApt}` : '입력하면 우리 아파트 글만 모아볼 수 있어요';
+    if (aptSub) aptSub.textContent = myApt ? (myAptVerified ? `현재: ${myApt} (GPS 입주민 인증)` : `현재: ${myApt} (주소 선택)`) : 'GPS 자동 감지 또는 주소 검색으로 선택';
+    const aptBadge = document.getElementById('myAptBadge');
+    if (aptBadge) {
+      if (!myApt) { aptBadge.textContent = '미설정'; aptBadge.classList.remove('ok'); }
+      else if (myAptVerified) { aptBadge.textContent = '입주민'; aptBadge.classList.add('ok'); }
+      else { aptBadge.textContent = '선택됨'; aptBadge.classList.remove('ok'); }
+    }
     applyTheme();
   }
   function openMyPostsModal() {
@@ -2095,24 +2116,120 @@
   document.getElementById('modalRoot').onclick = (e) => { if (e.target.id === 'modalRoot') closeModal(); };
   document.getElementById('lightbox').onclick = () => document.getElementById('lightbox').classList.remove('open');
 
+  function saveSelectedApt(name, addr, verified) {
+    myApt = String(name || '').trim();
+    myAptAddr = String(addr || '').trim();
+    myAptVerified = !!verified;
+    save('jt_my_apt', myApt);
+    save('jt_my_apt_addr', myAptAddr);
+    save('jt_my_apt_verified', myAptVerified);
+    closeModal(); renderAll();
+    showToast(myAptVerified ? `${myApt} 입주민 배지가 부여됐어요!` : `${myApt}으로 설정됐어요.`);
+  }
+  async function searchNearbyAptsGps(lat, lng) {
+    if (window.kakao && window.kakao.maps && window.kakao.maps.services) {
+      await ensureKakao();
+      const ps = new kakao.maps.services.Places();
+      return new Promise((resolve) => {
+        ps.keywordSearch('아파트', (data, status) => {
+          if (status === kakao.maps.services.Status.OK && Array.isArray(data) && data.length) {
+            resolve(data.slice(0, 6).map(d => ({
+              name: d.place_name,
+              addr: d.road_address_name || d.address_name || '',
+              dist: d.distance ? `${d.distance}m` : ''
+            })));
+          } else {
+            resolve([]);
+          }
+        }, { location: new kakao.maps.LatLng(lat, lng), radius: 350, sort: kakao.maps.services.SortBy.DISTANCE });
+      });
+    }
+    return [];
+  }
   function openAptModal() {
     openModal({
-      title: '우리 아파트 · 건물 설정',
+      title: '우리 아파트 찾기',
       body: `
-        <div class="field">
-          <label>아파트 또는 건물 이름</label>
-          <input class="input" id="aptNameInput" placeholder="예: 자이아파트, 센트럴빌라" maxlength="24" value="${esc(myApt)}" />
-          <div class="sec-sub" style="margin-top:6px;">입력한 이름으로 <strong>우리 아파트</strong> 게시판이 필터링되고, 글 쓸 때도 자동으로 표시돼요.</div>
+        <button type="button" class="btn btn-accent" id="aptGpsBtn" style="width:100%;height:44px;margin-bottom:8px;">GPS로 내 아파트 자동 찾기</button>
+        <div class="sec-sub" id="aptGpsStatus" style="margin-bottom:12px;">현재 위치 근처 건물(350m 이내)을 확인하면 <strong>입주민</strong> 배지가 부여돼요.</div>
+        <div id="aptSearchFallback" style="border-top:1px solid var(--line);padding-top:12px;">
+          <div style="font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px;">GPS가 안 될 때 주소·아파트 검색으로 선택</div>
+          <div class="search-row">
+            <input class="input" id="aptSearchInput" type="search" placeholder="예: 래미안, 자이, 역삼동 빌라" />
+            <button type="button" class="btn btn-ghost" id="aptSearchBtn">검색</button>
+          </div>
+          <div id="aptPickWrap"></div>
         </div>
+        <div class="sec-sub" style="margin-top:14px;font-size:11.5px;color:var(--ink-3);">* 관리비 고지서 인증은 추후 진짜 입주민 전용 방이 필요할 때 선택 배지로 추가될 예정이에요.</div>
       `,
-      foot: `<button type="button" class="btn btn-accent" id="saveAptBtn" style="width:100%;height:44px;">저장하기</button>`
+      foot: myApt ? `<button type="button" class="btn btn-ghost" id="clearAptBtn" style="width:100%;">아파트 설정 해제</button>` : ''
     });
-    document.getElementById('saveAptBtn').onclick = () => {
-      myApt = document.getElementById('aptNameInput').value.trim();
-      save('jt_my_apt', myApt);
-      closeModal(); renderAll();
-      showToast(myApt ? `${myApt}으로 설정됐어요.` : '아파트 설정이 해제됐어요.');
+    const renderPickList = (items, verified) => {
+      const w = document.getElementById('aptPickWrap');
+      if (!w) return;
+      if (!items.length) {
+        w.innerHTML = `<div class="sec-sub" style="margin-top:10px;">검색된 아파트·건물이 없어요. 다른 키워드로 찾아보세요.</div>`;
+        return;
+      }
+      w.innerHTML = `<div class="apt-pick-list">${items.map((it, i) => `
+        <button type="button" class="apt-pick-row" data-api="${i}">
+          <div>
+            <div class="apt-pick-name">${esc(it.name)}</div>
+            <div class="apt-pick-addr">${esc(it.addr)}${it.dist ? ` · ${esc(it.dist)}` : ''}</div>
+          </div>
+          <span class="apt-badge">${verified ? '입주민 인증' : '선택'}</span>
+        </button>
+      `).join('')}</div>`;
+      w.querySelectorAll('[data-api]').forEach(btn => {
+        btn.onclick = () => {
+          const picked = items[Number(btn.dataset.api)];
+          saveSelectedApt(picked.name, picked.addr, verified);
+        };
+      });
     };
+    const clearBtn = document.getElementById('clearAptBtn');
+    if (clearBtn) clearBtn.onclick = () => {
+      myApt = ''; myAptAddr = ''; myAptVerified = false;
+      save('jt_my_apt', ''); save('jt_my_apt_addr', ''); save('jt_my_apt_verified', false);
+      closeModal(); renderAll(); showToast('아파트 설정이 해제됐어요.');
+    };
+    document.getElementById('aptGpsBtn').onclick = async () => {
+      const st = document.getElementById('aptGpsStatus');
+      st.textContent = '현재 위치와 근처 아파트·건물을 확인하는 중...';
+      try {
+        const pos = await getFreshPosition();
+        const { latitude: lat, longitude: lng } = pos.coords;
+        let near = await searchNearbyAptsGps(lat, lng);
+        if (!near.length) {
+          const geo = await reverseGeocodeKr(lat, lng);
+          const fallbackName = geo?.dong ? `${geo.dong} 인근 주거지` : (geo?.sigungu || '현재 위치 건물');
+          near = [{ name: fallbackName, addr: [geo?.sido, geo?.sigungu, geo?.dong].filter(Boolean).join(' '), dist: 'GPS 확인' }];
+        }
+        st.innerHTML = '아래에서 <strong>우리 아파트를 선택</strong>하면 <strong>입주민</strong> 배지가 부여돼요.';
+        renderPickList(near, true);
+      } catch (err) {
+        st.textContent = '현재 환경에서는 GPS 감지가 제한돼요. 아래 주소·아파트 검색으로 선택해 주세요.';
+      }
+    };
+    const doSearch = async () => {
+      const q = document.getElementById('aptSearchInput').value.trim();
+      const st = document.getElementById('aptGpsStatus');
+      if (!q) { st.textContent = '아파트나 건물 이름을 입력해 주세요.'; return; }
+      st.textContent = '검색 중...';
+      try {
+        const res = await searchAddresses(q);
+        const list = (Array.isArray(res) ? res : []).slice(0, 8).map(x => ({
+          name: x.name || x.address || q,
+          addr: x.address || ''
+        }));
+        st.textContent = list.length ? '검색 결과에서 우리 아파트를 선택해 주세요. (주소 선택은 입주민 배지 미부여)' : '결과가 없어요. 다른 이름으로 검색해 주세요.';
+        renderPickList(list, false);
+      } catch {
+        st.textContent = '검색에 실패했어요. 잠시 후 다시 시도해 주세요.';
+      }
+    };
+    document.getElementById('aptSearchBtn').onclick = doSearch;
+    document.getElementById('aptSearchInput').onkeydown = (e) => { if (e.key === 'Enter') doSearch(); };
   }
   document.getElementById('scopeAptBtn').onclick = () => { feedScope = 'apt'; renderBoard(); };
   document.getElementById('scopeLocalBtn').onclick = () => { feedScope = 'local'; renderBoard(); };
