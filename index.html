@@ -892,13 +892,13 @@
     <section class="section">
       <div class="sec-head" style="margin-bottom:12px;">
         <div>
-          <div class="sec-title-lg" id="authTitle">캠퍼스 인증</div>
+          <div class="sec-title-lg" id="authTitle">동네 인증</div>
           <div class="sec-sub" id="authDesc">미인증 상태에서도 모든 기능을 사용할 수 있습니다.</div>
         </div>
         <span class="tag" id="authBadge">미인증</span>
       </div>
       <div style="display:flex;gap:8px;">
-        <button type="button" class="btn-primary" id="gpsVerifyBtn" style="flex:1;">GPS 캠퍼스 인증</button>
+        <button type="button" class="btn-primary" id="gpsVerifyBtn" style="flex:1;">GPS 동네 인증</button>
         <button type="button" class="btn-outline hidden" id="clearVerifyBtn">해제</button>
       </div>
       <div class="muted" id="gpsMsg" style="margin-top:8px;"></div>
@@ -935,7 +935,7 @@
         <button type="button" class="uni-row" id="shareAppBtn" style="padding:12px 2px;"><div><div class="uni-name">현재 학교 화면 링크 공유</div><div class="uni-area">친구에게 이 주소로 바로 열리게 보내기</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button type="button" class="uni-row" id="openTermsBtn" style="padding:12px 2px;"><div><div class="uni-name">이용약관 · 커뮤니티 원칙</div><div class="uni-area">허위·비방·광고 게시 제한 안내</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></button>
         <button type="button" class="uni-row" id="openPrivacyBtn" style="padding:12px 2px;"><div><div class="uni-name">개인정보처리방침</div><div class="uni-area">저장 항목 및 기기 내 처리 안내</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></button>
-        <button type="button" class="uni-row" id="openLocPolicyBtn" style="padding:12px 2px;"><div><div class="uni-name">위치정보 이용 안내</div><div class="uni-area">GPS 캠퍼스 인증 · 내 위치 검색 용도</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></button>
+        <button type="button" class="uni-row" id="openLocPolicyBtn" style="padding:12px 2px;"><div><div class="uni-name">위치정보 이용 안내</div><div class="uni-area">GPS 동네 인증 · 내 위치 검색 용도</div></div><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink-3);flex-shrink:0;"><polyline points="9 18 15 12 9 6"/></svg></button>
       </div>
       <div class="muted" id="myAnonInfo" style="margin-top:10px;font-size:11.5px;"></div>
     </section>
@@ -1306,7 +1306,7 @@
     {
       tag: '청년 지원',
       title: '청년월세 · 세액공제 핵심',
-      desc: '자취생 환급 조건 핵심 요약',
+      desc: '1인가구 · 청년 환급 조건 핵심 요약',
       points: [
         '총급여 8천만 원 이하 무주택 세대주(또는 세대원)가 국민주택규모 이하 주택 거주 시 대상이 됩니다.',
         '임대차계약서 주소와 주민등록등본(전입신고) 주소가 반드시 일치해야 합니다.',
@@ -2488,7 +2488,7 @@
         { cat: '관리비', title: '이번 달 원룸 관리비·공과금 얼마 나오셨나요?', body: '1인가구 기준 평균 관리비가 궁금해요. 수도·인터넷 포함 여부도 같이 알려주세요.' },
         { cat: '질문', title: '취준·출퇴근하기 괜찮은 조용한 동네 어디인가요?', body: '방음·치안·교통 괜찮은 원룸촌 추천해 주실 수 있을까요?' },
         { cat: '집주인', title: '전입신고·보증보험 거절 없는 특약 팁 공유해요', body: '첫 독립·재계약 때 놓치기 쉬운 부분 경험 있으신 분 조언 부탁드려요.' },
-        { cat: '자유', title: '근처 혼밥·장보기 좋은 곳 공유해요', body: '자취생 입장에서 가성비 괜찮았던 곳 알려주세요.' }
+        { cat: '자유', title: '근처 혼밥·장보기 좋은 곳 공유해요', body: '1인가구 입장에서 가성비 괜찮았던 곳 알려주세요.' }
       ];
       el.innerHTML = `<div class="starter-wrap">
         <div class="starter-head">${curCampus().isAll ? '첫 글을 기다리고 있습니다' : esc(curCampus().name) + ' 첫 글을 기다리고 있습니다'}</div>
@@ -2745,7 +2745,7 @@
   function renderMy() {
     const c = curCampus(), isV = !!verified[currentCampusId];
     document.getElementById('authTitle').textContent = `${c.name} 인증`;
-    document.getElementById('authDesc').textContent = isV ? '현재 캠퍼스 인증이 완료되었습니다.' : '미인증 상태에서도 모든 기능을 사용할 수 있습니다.';
+    document.getElementById('authDesc').textContent = isV ? '현재 동네 인증이 완료되었습니다.' : '미인증 상태에서도 모든 기능을 사용할 수 있습니다.';
     const b = document.getElementById('authBadge');
     b.textContent = isV ? '인증 완료' : '미인증';
     b.className = `tag ${isV ? 'tag-ok' : ''}`;
@@ -2813,8 +2813,8 @@
       location: {
         title: '위치정보 이용 안내',
         items: [
-          '위치 권한은 사용자가 [내 위치로 찾기] 또는 [GPS 캠퍼스 인증] 버튼을 직접 눌렀을 때만 1회 요청합니다.',
-          '수집된 좌표는 주소 변환과 캠퍼스 인증 확인에만 사용되며 서버에 이동 경로로 누적 저장하지 않습니다.',
+          '위치 권한은 사용자가 [내 위치로 찾기] 또는 [GPS 동네 인증] 버튼을 직접 눌렀을 때만 1회 요청합니다.',
+          '수집된 좌표는 주소 변환과 동네 인증 확인에만 사용되며 서버에 이동 경로로 누적 저장하지 않습니다.',
           '비정상 정확도 및 급격한 좌표 이동은 위치 조작 방어를 위해 차단될 수 있습니다.'
         ]
       }
