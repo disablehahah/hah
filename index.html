@@ -882,10 +882,15 @@
   let myPostIds = load('jt_my_posts', {});
   let notifReadAt = load('jt_notif_read', 0);
   let theme = load('jt_c_theme', 'light');
-  let verifiedRegion = load('jt_verified_region', null);
+  // Clean up legacy stale district & manual apt caches (e.g. 창녕/자이)
+  try {
+    localStorage.removeItem('jt_my_apt');
+    localStorage.removeItem('jt_campus_v2');
+    localStorage.removeItem('jt_verified_region');
+  } catch {}
+  currentCampusId = load('jt_campus_v3', 'snu');
+  let verifiedRegion = load('jt_verified_region_v3', null);
 
-  // Clean up legacy manual apt cache from v50 (e.g. test string '자이')
-  try { localStorage.removeItem('jt_my_apt'); } catch {}
   let myApt = load('jt_my_apt_v2', '');
   let myAptVerified = load('jt_my_apt_verified_v2', false);
   let myAptAddr = load('jt_my_apt_addr_v2', '');
@@ -1669,95 +1674,104 @@
     return (jong === 0 || jong === 8) ? '로' : '으로';
   }
   function openDistrictModal() {
-    let selReg = verifiedRegion || '전체';
-    let selCho = '전체';
-    let q = '';
-    const CHO_LIST = ['전체','ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
-
+    const cur = curCampus();
+    const isVer = !!verifiedRegion;
     openModal({
       title: '내 동네 인증',
       full: true,
       body: `
-        <div style="padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-subtle);margin-bottom:14px;">
-          <div style="font-size:14px;font-weight:800;margin-bottom:4px;">GPS로 내 동네 바로 인증</div>
-          <div class="sec-sub" style="margin-bottom:10px;">현재 위치의 실제 행정구역(시·군·구)을 자동으로 맞춰 줍니다.</div>
-          <button type="button" class="btn btn-accent" id="modalGpsBtn" style="width:100%;">내 위치로 동네 인증하기</button>
-          <div id="modalGpsStatus" class="sec-sub" style="margin-top:6px;"></div>
+        <div style="padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface-subtle);margin-bottom:14px;">
+          <div style="font-size:15px;font-weight:800;margin-bottom:4px;">내 위치로 동네 인증</div>
+          <div class="sec-sub" style="margin-bottom:12px;">검색으로 다른 동네를 고를 수 없어요. GPS로 확인된 내 주변 동네만 표시돼요.</div>
+          <button type="button" class="btn btn-accent" id="modalGpsBtn" style="width:100%;height:44px;">내 위치로 동네 인증하기</button>
+          <div id="modalGpsStatus" class="sec-sub" style="margin-top:8px;"></div>
         </div>
-        <input class="input" id="distSearch" placeholder="동네·시·군·구 이름 또는 초성 (예: 창녕, 강남, ㅎㅅ)" style="margin-bottom:10px;" />
-        <div class="chip-scroll" id="distRegRow"></div>
-        <div class="chip-scroll" id="distChoRow"></div>
-        <div id="distList"></div>
+        <div id="nearDistWrap">
+          <div style="font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px;">${isVer ? '현재 인증된 내 동네' : '아직 GPS 인증 전이에요'}</div>
+          <div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);">
+            <div style="font-size:15px;font-weight:800;color:var(--ink);">${esc(splitDistrictLabel(cur).main)}</div>
+            <div class="sec-sub" style="margin-top:3px;">${esc(cur.area)} · ${isVer ? 'GPS 인증 완료' : '위 버튼으로 실제 위치를 확인해 주세요'}</div>
+          </div>
+        </div>
       `,
       foot: `<button type="button" class="btn btn-accent" id="distConfirmBtn" style="width:100%;height:44px;">확인</button>`
     });
     document.getElementById('distConfirmBtn').onclick = closeModal;
-
-    function drawList() {
-      const regEl = document.getElementById('distRegRow');
-      const choEl = document.getElementById('distChoRow');
-      regEl.innerHTML = REGIONS.map(r => `<button type="button" class="cat-chip ${selReg===r?'on':''}" data-r="${r}">${r}</button>`).join('');
-      choEl.innerHTML = CHO_LIST.map(c => `<button type="button" class="cat-chip ${selCho===c?'on':''}" data-c="${c}">${c}</button>`).join('');
-      regEl.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { selReg = b.dataset.r; drawList(); });
-      choEl.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { selCho = b.dataset.c; drawList(); });
-
-      let list = [...allCampuses()].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-      if (selReg !== '전체') list = list.filter(x => x.region === selReg);
-      if (selCho !== '전체') list = list.filter(x => firstCho(x.name) === selCho);
-      if (q) {
-        const ql = q.toLowerCase();
-        list = list.filter(x => x.name.toLowerCase().includes(ql) || x.area.toLowerCase().includes(ql) || getChosung(x.name).includes(ql));
-      }
-      document.getElementById('distList').innerHTML = list.length ? list.map(d => `
-        <button type="button" class="uni-row" data-did="${esc(d.id)}">
-          <div><div class="uni-name">${esc(d.name)}</div><div class="uni-area">${esc(d.area)}</div></div>
-          <span style="color:var(--accent);font-size:12.5px;font-weight:700;">${d.id===currentCampusId?'선택됨':'선택'}</span>
-        </button>
-      `).join('') : '<div class="sec-sub" style="padding:24px 0;text-align:center;">일치하는 동네가 없어요.</div>';
-      document.querySelectorAll('[data-did]').forEach(b => {
-        b.onclick = () => {
-          currentCampusId = b.dataset.did; save('jt_campus_v2', currentCampusId); pushRecentCampus(currentCampusId);
-          closeModal(); renderAll();
-          const nm = splitDistrictLabel(curCampus()).main;
-          showToast(`${nm}${eulRo(nm)} 설정됐어요.`);
-        };
-      });
-    }
-    drawList();
-    document.getElementById('distSearch').oninput = e => { q = e.target.value.trim(); drawList(); };
     document.getElementById('modalGpsBtn').onclick = async () => {
       const st = document.getElementById('modalGpsStatus');
+      const wrap = document.getElementById('nearDistWrap');
       st.textContent = '현재 위치를 확인하고 있어요...';
       try {
         const pos = await getFreshPosition();
         const { latitude: lat, longitude: lng } = pos.coords;
         const geo = await reverseGeocodeKr(lat, lng);
+        const nearby = allCampuses()
+          .map(d => ({ ...d, km: distKm(lat, lng, d.lat, d.lng) }))
+          .sort((a, b) => a.km - b.km)
+          .slice(0, 5);
+        let matched = null;
         if (geo && (geo.sigungu || geo.sido)) {
-          const targetStr = `${geo.sido} ${geo.sigungu}`.trim();
-          const hit = allCampuses().find(x =>
-            (geo.sigungu && (x.area.includes(geo.sigungu) || x.name.includes(geo.sigungu)))
+          matched = allCampuses().find(x =>
+            geo.sigungu && (x.area.includes(geo.sigungu) || x.name.includes(geo.sigungu))
           );
-          if (hit) {
-            currentCampusId = hit.id; verifiedRegion = hit.region;
-            save('jt_campus_v2', hit.id); save('jt_verified_region', hit.region); pushRecentCampus(hit.id);
-            closeModal(); renderAll(); showToast(`${hit.name} 인증 완료!`);
-            return;
+          if (!matched) {
+            const targetStr = `${geo.sido || ''} ${geo.sigungu || ''}`.trim();
+            const customId = 'gps-' + targetStr.replace(/\s+/g, '-');
+            matched = customCampuses.find(x => x.id === customId);
+            if (!matched) {
+              matched = {
+                id: customId,
+                name: `${geo.sigungu || geo.sido}${geo.dong ? ` (${geo.dong})` : ''}`,
+                region: '전체',
+                area: geo.full || targetStr,
+                lat, lng,
+                rentRef: nearby[0]?.rentRef || null
+              };
+              customCampuses.push(matched);
+              save('jt_c_custom', customCampuses);
+            }
           }
-          const customId = 'gps-' + targetStr.replace(/\s+/g, '-');
-          if (!customCampuses.some(x => x.id === customId)) {
-            customCampuses.push({ id: customId, name: `${geo.sigungu || geo.sido}${geo.dong ? ` (${geo.dong})` : ''}`, region: '전체', area: geo.full || targetStr, lat, lng });
-            save('jt_c_custom', customCampuses);
-          }
-          currentCampusId = customId; save('jt_campus_v2', customId);
-          closeModal(); renderAll(); showToast(`${geo.sigungu || geo.sido} 인증 완료!`);
-          return;
         }
-        let best = DEFAULT_CAMPUSES[0], minD = 1e9;
-        DEFAULT_CAMPUSES.forEach(d => { const dd = distKm(lat, lng, d.lat, d.lng); if (dd < minD) { minD = dd; best = d; } });
-        currentCampusId = best.id; verifiedRegion = best.region;
-        save('jt_campus_v2', best.id); save('jt_verified_region', best.region); pushRecentCampus(best.id);
-        closeModal(); renderAll(); showToast(`${best.name}로 연결됐어요.`);
-      } catch (err) { st.textContent = formatGpsErr(err, 'auth'); }
+        if (!matched) matched = nearby[0];
+        if (matched) {
+          currentCampusId = matched.id;
+          verifiedRegion = matched.region || '인증됨';
+          save('jt_campus_v3', currentCampusId);
+          save('jt_verified_region_v3', verifiedRegion);
+          pushRecentCampus(currentCampusId);
+          renderAll();
+          const nm = splitDistrictLabel(matched).main;
+          st.textContent = `${nm}${eulRo(nm)} 인증됐어요.`;
+        }
+        wrap.innerHTML = `
+          <div style="font-size:12.5px;font-weight:700;color:var(--ink-2);margin-bottom:6px;">내 위치 주변 동네</div>
+          <div class="apt-pick-list">
+            ${nearby.map(d => `
+              <button type="button" class="apt-pick-row" data-near-id="${esc(d.id)}">
+                <div>
+                  <div class="apt-pick-name">${esc(splitDistrictLabel(d).main)}</div>
+                  <div class="apt-pick-addr">${esc(d.area)} · 약 ${d.km < 1 ? Math.round(d.km * 1000) + 'm' : d.km.toFixed(1) + 'km'}</div>
+                </div>
+                <span class="apt-badge">${d.id === currentCampusId ? '선택됨' : '선택'}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+        wrap.querySelectorAll('[data-near-id]').forEach(btn => {
+          btn.onclick = () => {
+            currentCampusId = btn.dataset.nearId;
+            verifiedRegion = curCampus().region || '인증됨';
+            save('jt_campus_v3', currentCampusId);
+            save('jt_verified_region_v3', verifiedRegion);
+            pushRecentCampus(currentCampusId);
+            closeModal(); renderAll();
+            const nm = splitDistrictLabel(curCampus()).main;
+            showToast(`${nm}${eulRo(nm)} 설정됐어요.`);
+          };
+        });
+      } catch (err) {
+        st.textContent = formatGpsErr(err, 'auth');
+      }
     };
   }
 
