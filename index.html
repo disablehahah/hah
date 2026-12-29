@@ -1856,6 +1856,58 @@
     const m = String(s || '').match(/(\d+(?:\.\d+)?)/);
     return m ? Number(m[1]) : 9999;
   }
+  function openRentAddDistrictModal() {
+    let q = '';
+    openModal({
+      title: '비교할 동네 추가',
+      full: true,
+      body: `
+        <div class="sec-sub" style="margin-bottom:10px;">집 후기·월세 시세를 비교할 동네를 여러 곳 선택해 주세요.</div>
+        <input class="input" id="rentCmpSearch" placeholder="동네·구·시 검색 (예: 강남, 마포, 창녕, 부산)" style="margin-bottom:10px;" />
+        <div id="rentCmpPickList"></div>
+      `,
+      foot: `<button type="button" class="btn btn-accent" id="rentCmpDoneBtn" style="width:100%;height:44px;">완료 (${recentCampuses.length}곳 선택됨)</button>`
+    });
+    const draw = () => {
+      const doneBtn = document.getElementById('rentCmpDoneBtn');
+      if (doneBtn) doneBtn.textContent = `완료 (${recentCampuses.length}곳 선택됨)`;
+      const ql = q.toLowerCase();
+      let list = [...allCampuses()].filter(d => d.rentRef && d.rentRef.one).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+      if (ql) list = list.filter(x => x.name.toLowerCase().includes(ql) || x.area.toLowerCase().includes(ql) || getChosung(x.name).includes(ql));
+      const box = document.getElementById('rentCmpPickList');
+      if (!box) return;
+      box.innerHTML = list.length ? `<div class="apt-pick-list">${list.map(d => {
+        const picked = recentCampuses.includes(d.id);
+        return `<button type="button" class="apt-pick-row" data-rcp-id="${esc(d.id)}">
+          <div>
+            <div class="apt-pick-name">${esc(splitDistrictLabel(d).main)} <span style="color:var(--accent);font-weight:800;">월 ${esc(d.rentRef.one)}</span></div>
+            <div class="apt-pick-addr">${esc(d.area)} · 보증금 ${esc(d.rentRef.dep || '2,000만↓')}</div>
+          </div>
+          <span class="apt-badge" style="${picked ? '' : 'background:var(--surface-subtle);color:var(--ink-2);'}">${picked ? '담김 ✓' : '+ 추가'}</span>
+        </button>`;
+      }).join('')}</div>` : '<div class="sec-sub" style="padding:18px 0;text-align:center;">일치하는 동네가 없어요.</div>';
+      box.querySelectorAll('[data-rcp-id]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.rcpId;
+          if (recentCampuses.includes(id)) {
+            recentCampuses = recentCampuses.filter(x => x !== id);
+          } else {
+            recentCampuses = [id, ...recentCampuses].slice(0, 6);
+          }
+          save('jt_recent_campuses', recentCampuses);
+          renderRevRecentBar();
+          draw();
+        };
+      });
+    };
+    draw();
+    document.getElementById('rentCmpSearch').oninput = e => { q = e.target.value.trim(); draw(); };
+    document.getElementById('rentCmpDoneBtn').onclick = () => {
+      closeModal();
+      if (recentCampuses.length >= 2) openRentCompareModal();
+      else renderAll();
+    };
+  }
   function renderRevRecentBar() {
     const el = document.getElementById('revRecentBar');
     if (!el) return;
@@ -1863,7 +1915,7 @@
     el.classList.remove('hidden');
     el.innerHTML = `
       <div class="rev-recent-head">
-        <span>최근 본 동네 시세 비교</span>
+        <span>동네별 월세 시세 비교 (${items.length})</span>
         ${items.length >= 2 ? `<button type="button" class="rc-cmp-btn" id="openRentCmpBtn">비교표</button>` : ''}
       </div>
       <div class="rev-recent-strip">
@@ -1881,7 +1933,7 @@
     el.querySelectorAll('[data-rc-id]').forEach(b => {
       b.onclick = () => {
         currentCampusId = b.dataset.rcId;
-        save('jt_campus_v2', currentCampusId);
+        save('jt_campus_v3', currentCampusId);
         renderAll();
       };
     });
@@ -1891,14 +1943,14 @@
         recentCampuses = recentCampuses.filter(x => x !== delId);
         save('jt_recent_campuses', recentCampuses);
         if (currentCampusId === delId) {
-          currentCampusId = recentCampuses[0] || 'all';
-          save('jt_campus_v2', currentCampusId);
+          currentCampusId = recentCampuses[0] || 'snu';
+          save('jt_campus_v3', currentCampusId);
         }
         renderAll();
       };
     });
     const addBtn = document.getElementById('rcAddBtn');
-    if (addBtn) addBtn.onclick = openDistrictModal;
+    if (addBtn) addBtn.onclick = openRentAddDistrictModal;
     const cmpBtn = document.getElementById('openRentCmpBtn');
     if (cmpBtn) cmpBtn.onclick = openRentCompareModal;
   }
@@ -2056,9 +2108,19 @@
       full: true,
       body: `
         <div id="rvWarn" class="warn-box hidden"></div>
-        <div style="margin-bottom:12px;">
-          <div style="font-size:15px;font-weight:800;">${esc(b.name)}</div>
-          <div class="sec-sub">${esc(b.address)}</div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-subtle);">
+          <div style="min-width:0;">
+            <div style="font-size:15px;font-weight:800;" id="rvTargetName">${esc(b.name)}</div>
+            <div class="sec-sub" id="rvTargetAddr">${esc(b.address)}</div>
+          </div>
+          <button type="button" class="btn btn-ghost" id="rvChangeAddrBtn" style="height:32px;padding:0 10px;font-size:12px;flex-shrink:0;">주소 변경</button>
+        </div>
+        <div id="rvAddrSearchWrap" class="hidden" style="margin-bottom:12px;">
+          <div class="search-row">
+            <input class="input" id="rvAddrSearchInput" placeholder="도로명 주소 또는 정확한 건물명 검색" />
+            <button type="button" class="btn btn-accent" id="rvAddrSearchGo" style="flex-shrink:0;">검색</button>
+          </div>
+          <div id="rvAddrSearchRes"></div>
         </div>
         <div class="field"><label>주거 유형</label>
           <select class="select" id="rvType"><option>원룸</option><option>투룸·빌라</option><option>오피스텔</option><option>쉐어·하숙</option></select>
@@ -2077,6 +2139,47 @@
       `,
       foot: `<button type="button" class="btn btn-primary" id="rvSubmitBtn" style="width:100%;height:44px;">후기 등록</button>`
     });
+    document.getElementById('rvChangeAddrBtn').onclick = () => {
+      document.getElementById('rvAddrSearchWrap').classList.toggle('hidden');
+      const inp = document.getElementById('rvAddrSearchInput');
+      if (inp) inp.focus();
+    };
+    const runRvAddrSearch = async () => {
+      const q = document.getElementById('rvAddrSearchInput').value.trim();
+      const box = document.getElementById('rvAddrSearchRes');
+      if (!q) return;
+      box.innerHTML = '<div class="sec-sub" style="padding:8px 0;">검색 중...</div>';
+      try {
+        const res = await searchAddresses(q);
+        const list = (Array.isArray(res) ? res : []).slice(0, 6);
+        box.innerHTML = list.length ? `<div class="apt-pick-list">${list.map((it, i) => `
+          <button type="button" class="apt-pick-row" data-rva="${i}">
+            <div>
+              <div class="apt-pick-name">${esc(it.name || it.address)}</div>
+              <div class="apt-pick-addr">${esc(it.address || '')}</div>
+            </div>
+            <span class="apt-badge">선택</span>
+          </button>
+        `).join('')}</div>` : '<div class="sec-sub" style="padding:8px 0;">검색 결과가 없어요. 도로명·건물명으로 다시 검색해 보세요.</div>';
+        box.querySelectorAll('[data-rva]').forEach(btn => {
+          btn.onclick = () => {
+            const p = list[Number(btn.dataset.rva)];
+            b.name = p.name || p.address;
+            b.address = p.address || b.address;
+            if (p.lat) b.lat = p.lat;
+            if (p.lng) b.lng = p.lng;
+            document.getElementById('rvTargetName').textContent = b.name;
+            document.getElementById('rvTargetAddr').textContent = b.address;
+            document.getElementById('rvAddrSearchWrap').classList.add('hidden');
+            showToast('주소가 변경됐어요.');
+          };
+        });
+      } catch {
+        box.innerHTML = '<div class="sec-sub" style="padding:8px 0;">검색에 실패했어요.</div>';
+      }
+    };
+    document.getElementById('rvAddrSearchGo').onclick = runRvAddrSearch;
+    document.getElementById('rvAddrSearchInput').onkeydown = e => { if (e.key === 'Enter') runRvAddrSearch(); };
     document.getElementById('rvSubmitBtn').onclick = () => {
       const pros = document.getElementById('rvPros').value.trim();
       const cons = document.getElementById('rvCons').value.trim();
