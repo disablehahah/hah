@@ -165,7 +165,7 @@
 
     /* Filter Chips (underline or minimal pill) */
     .chip-row {
-      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+      display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; min-height: 38px;
       padding: 12px 20px; border-bottom: 1px solid var(--line); min-width: 0;
     }
     .chip-row::-webkit-scrollbar { display: none; }
@@ -2258,71 +2258,155 @@
     return ch.toUpperCase();
   }
   function openCampusModal() {
-    let pickRegion = '전체';
+    let verifiedRegion = load('jt_verified_region', '');
+    let browseAllRegions = false;
+    let pickRegion = verifiedRegion || '전체';
     let pickCho = '전체';
+
     openModal(`
       <div class="sheet-head">
-        <div><div class="sheet-title">우리 동네 선택</div><div class="muted">전국 ${allCampuses().length}개 주요 1인가구 생활권</div></div>
+        <div>
+          <div class="sheet-title">내 동네 인증</div>
+          <div class="muted" id="uniModalSub">${verifiedRegion ? `${esc(verifiedRegion)} 권역 인증됨 · 주변 동네만 표시` : '현재 위치로 내 지역 권역을 인증해 주세요'}</div>
+        </div>
         <button type="button" class="icon-btn" id="mClose" aria-label="닫기">${ICON_CLOSE}</button>
       </div>
-      <div class="search-wrap">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input type="search" class="input search-input" id="uniSearch" placeholder="동네·구·초성 검색 (예: 신림, 마포, ㄱㄴ)" />
+      <div style="background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:12px;flex-shrink:0;">
+        <button type="button" class="btn-primary" id="modalGpsAuthBtn" style="width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:6px;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          ${verifiedRegion ? '내 위치 다시 인증하기' : '내 위치로 동네 인증하기'}
+        </button>
+        <div class="muted" id="modalGpsStatus" style="margin-top:6px;text-align:center;font-size:12px;">${verifiedRegion ? `현재 ${esc(verifiedRegion)} 권역 동네만 보여 주고 있어요.` : '권역 밖 광고·허위 글을 줄이기 위해 위치 인증을 권장해요.'}</div>
       </div>
-      <div class="chip-row" id="uniChoPills" style="padding:2px 0;border-bottom:none;gap:5px;"></div>
-      <div class="chip-row" id="uniRegionPills" style="padding:2px 0;border-bottom:none;"></div>
+      <div id="uniFilterWrap" class="${verifiedRegion ? '' : 'hidden'}" style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" class="input search-input" id="uniSearch" placeholder="동네·구·초성 검색 (예: 신림, 마포, ㄱㄴ)" />
+        </div>
+        <div class="chip-row" id="uniChoPills" style="padding:2px 0;border-bottom:none;gap:5px;"></div>
+        <div class="chip-row hidden" id="uniRegionPills" style="padding:2px 0;border-bottom:none;"></div>
+      </div>
       <div class="uni-scroll" id="uniList"></div>
-      <div style="border-top:1px solid var(--line);padding-top:12px;">
-        <div class="muted" style="margin-bottom:6px;">목록에 없는 동네 직접 추가</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:10px;flex-shrink:0;">
+        <button type="button" class="link-btn" id="toggleBrowseRegionsBtn" style="font-size:12.5px;">${verifiedRegion ? '다른 지역 둘러보기' : '위치 없이 다른 지역 먼저 보기'}</button>
+        <button type="button" class="link-btn" id="toggleAddCustomBtn" style="font-size:12.5px;">직접 추가</button>
+      </div>
+      <div id="customAddWrap" class="hidden" style="flex-shrink:0;">
         <div class="search-row">
           <input type="text" class="input" id="customUniName" placeholder="예: 서울 영등포구 · 당산동" maxlength="28" />
           <button type="button" class="btn-outline" id="addUniBtn" style="flex-shrink:0;min-height:42px;">추가</button>
         </div>
       </div>
     `);
+
     document.getElementById('mClose').onclick = closeModal;
+    document.getElementById('toggleAddCustomBtn').onclick = () => document.getElementById('customAddWrap').classList.toggle('hidden');
+    document.getElementById('toggleBrowseRegionsBtn').onclick = () => {
+      browseAllRegions = !browseAllRegions;
+      const fw = document.getElementById('uniFilterWrap');
+      const rp = document.getElementById('uniRegionPills');
+      const tb = document.getElementById('toggleBrowseRegionsBtn');
+      fw.classList.remove('hidden');
+      rp.classList.toggle('hidden', !browseAllRegions);
+      if (browseAllRegions) {
+        pickRegion = '전체';
+        tb.textContent = verifiedRegion ? `${verifiedRegion} 권역만 보기` : '접기';
+      } else {
+        pickRegion = verifiedRegion || '전체';
+        if (!verifiedRegion) fw.classList.add('hidden');
+        tb.textContent = verifiedRegion ? '다른 지역 둘러보기' : '위치 없이 다른 지역 먼저 보기';
+      }
+      drawRegions(); drawChos(); drawUnis();
+    };
+
+    document.getElementById('modalGpsAuthBtn').onclick = async () => {
+      const btn = document.getElementById('modalGpsAuthBtn');
+      const st = document.getElementById('modalGpsStatus');
+      btn.disabled = true;
+      st.textContent = '현재 위치 확인 중...';
+      try {
+        const pos = await getFreshPosition();
+        const { latitude: lat, longitude: lng } = pos.coords;
+        let best = null, bestD = Infinity;
+        allCampuses().forEach(u => {
+          const d = Math.hypot((u.lat - lat) * 111, (u.lng - lng) * 88);
+          if (d < bestD) { bestD = d; best = u; }
+        });
+        if (!best) throw new Error('no_region');
+        verifiedRegion = best.region;
+        save('jt_verified_region', verifiedRegion);
+        save('jt_verified', true);
+        verified = true;
+        currentCampusId = best.id;
+        save('jt_campus_v2', currentCampusId);
+        let rec = load('jt_recent_campuses', []);
+        if (!Array.isArray(rec)) rec = [];
+        save('jt_recent_campuses', [best.id, ...rec.filter(x => x !== best.id)].slice(0, 6));
+        pickRegion = verifiedRegion;
+        browseAllRegions = false;
+        pickCho = '전체';
+        document.getElementById('uniFilterWrap').classList.remove('hidden');
+        document.getElementById('uniRegionPills').classList.add('hidden');
+        document.getElementById('uniModalSub').textContent = `${verifiedRegion} 권역 인증됨 · 주변 동네만 표시`;
+        document.getElementById('toggleBrowseRegionsBtn').textContent = '다른 지역 둘러보기';
+        st.textContent = `${best.name} (${best.region}) 인증 완료!`;
+        toast(`${best.name} 동네 인증 완료`);
+        renderAll();
+        if (mapOpen) renderMainMap();
+        drawRegions(); drawChos(); drawUnis();
+      } catch (err) {
+        st.textContent = formatGpsErr(err);
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
     function drawChos() {
-      document.getElementById('uniChoPills').innerHTML = CHO_BTNS.map(ch => `<button type="button" class="chip ${pickCho === ch ? 'active' : ''}" data-cho="${esc(ch)}" style="min-width:${ch==='전체'?'auto':'32px'};padding:0 9px;height:29px;font-size:12px;">${esc(ch)}</button>`).join('');
+      document.getElementById('uniChoPills').innerHTML = CHO_BTNS.map(ch => `<button type="button" class="chip ${pickCho === ch ? 'active' : ''}" data-cho="${esc(ch)}" style="flex-shrink:0;min-width:${ch==='전체'?'auto':'32px'};padding:0 9px;height:30px;font-size:12px;">${esc(ch)}</button>`).join('');
       document.querySelectorAll('[data-cho]').forEach(b => { b.onclick = () => { pickCho = b.dataset.cho; drawChos(); drawUnis(); }; });
     }
     function drawRegions() {
-      document.getElementById('uniRegionPills').innerHTML = REGIONS.map(r => `<button type="button" class="chip ${pickRegion === r ? 'active' : ''}" data-reg="${esc(r)}">${esc(r)}</button>`).join('');
+      document.getElementById('uniRegionPills').innerHTML = REGIONS.map(r => `<button type="button" class="chip ${pickRegion === r ? 'active' : ''}" data-reg="${esc(r)}" style="flex-shrink:0;height:30px;font-size:12px;">${esc(r)}</button>`).join('');
       document.querySelectorAll('[data-reg]').forEach(b => { b.onclick = () => { pickRegion = b.dataset.reg; drawRegions(); drawUnis(); }; });
     }
     function drawUnis() {
-      const q = document.getElementById('uniSearch').value.trim().toLowerCase();
+      const box = document.getElementById('uniList');
+      if (!verifiedRegion && !browseAllRegions) {
+        box.innerHTML = `<div style="text-align:center;padding:24px 12px;color:var(--ink-3);font-size:13px;line-height:1.6;">위 버튼으로 현재 위치를 인증하면<br/><strong style="color:var(--ink);">내 지역 권역 동네만</strong> 깔끔하게 열려요.</div>`;
+        return;
+      }
+      const qEl = document.getElementById('uniSearch');
+      const q = qEl ? qEl.value.trim().toLowerCase() : '';
       let list = [...allCampuses()].sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-      if (pickRegion !== '전체') list = list.filter(u => u.region === pickRegion);
+      const activeReg = browseAllRegions ? pickRegion : (verifiedRegion || pickRegion);
+      if (activeReg && activeReg !== '전체') list = list.filter(u => u.region === activeReg);
       if (pickCho !== '전체') list = list.filter(u => firstChosung(u.name) === pickCho);
       if (q) list = list.filter(u => {
         const hay = `${u.name} ${u.area} ${u.region}`.toLowerCase();
         return hay.includes(q) || getChosung(u.name).toLowerCase().includes(q);
       });
-      const box = document.getElementById('uniList');
       if (!list.length) { box.innerHTML = `<div class="muted" style="text-align:center;padding:24px 0;">검색 결과가 없습니다.</div>`; return; }
       const parts = [];
-      if (pickRegion !== '전체') parts.push(esc(pickRegion));
+      if (activeReg && activeReg !== '전체') parts.push(esc(activeReg));
       if (pickCho !== '전체') parts.push(`'${esc(pickCho)}'`);
       parts.push(`가나다순 ${list.length}`);
-      const headerLabel = parts.join(' · ');
-      box.innerHTML = (pickCho === '전체' && !q ? `<button type="button" class="uni-row ${currentCampusId === 'all' ? 'active' : ''}" data-uid="all" style="margin-bottom:8px;"><div><div class="uni-name">전체 · 전국 (동네 없이 보기)</div><div class="uni-area">전국 글과 후기를 한꺼번에 확인</div></div>${currentCampusId === 'all' ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>` : '') + `<div><div class="uni-reg-lbl">${headerLabel}</div><div>${list.map(u => `<button type="button" class="uni-row ${u.id === currentCampusId ? 'active' : ''}" data-uid="${esc(u.id)}"><div><div class="uni-name">${esc(u.name)}</div><div class="uni-area">${esc(u.area)}</div></div>${u.id === currentCampusId ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>`).join('')}</div></div>`;
+      box.innerHTML = `<div><div class="uni-reg-lbl">${parts.join(' · ')}</div><div>${list.map(u => `<button type="button" class="uni-row ${u.id === currentCampusId ? 'active' : ''}" data-uid="${esc(u.id)}"><div><div class="uni-name">${esc(u.name)}</div><div class="uni-area">${esc(u.area)}</div></div>${u.id === currentCampusId ? '<span class="tag tag-accent">선택됨</span>' : ''}</button>`).join('')}</div></div>`;
       box.querySelectorAll('[data-uid]').forEach(b => { b.onclick = () => {
         const uid = b.dataset.uid;
         currentCampusId = uid; save('jt_campus_v2', currentCampusId);
-        if (uid !== 'all') {
-          let rec = load('jt_recent_campuses', []);
-          if (!Array.isArray(rec)) rec = [];
-          save('jt_recent_campuses', [uid, ...rec.filter(x => x !== uid)].slice(0, 6));
-        }
+        let rec = load('jt_recent_campuses', []);
+        if (!Array.isArray(rec)) rec = [];
+        save('jt_recent_campuses', [uid, ...rec.filter(x => x !== uid)].slice(0, 6));
         closeModal(); renderAll(); if (mapOpen) renderMainMap();
       }; });
     }
-    document.getElementById('uniSearch').oninput = drawUnis;
+    const sEl = document.getElementById('uniSearch');
+    if (sEl) sEl.oninput = drawUnis;
     document.getElementById('addUniBtn').onclick = () => {
       const raw = document.getElementById('customUniName').value.trim();
       if (!raw) return toast('동네 이름을 입력해 주세요.');
       const parts = raw.split('·').map(s => s.trim());
-      const nu = { id: 'custom-' + uid(), name: parts[0], region: '직접 추가', area: parts[1] || '주변 생활권', lat: 37.5665, lng: 126.9780 };
+      const nu = { id: 'custom-' + uid(), name: parts[0], region: verifiedRegion || '직접 추가', area: parts[1] || '주변 생활권', lat: 37.5665, lng: 126.9780 };
       customCampuses.push(nu); save('jt_c_custom', customCampuses); currentCampusId = nu.id; save('jt_campus_v2', currentCampusId); closeModal(); renderAll(); toast(`${nu.name} 추가 완료`);
     };
     drawChos(); drawRegions(); drawUnis();
