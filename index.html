@@ -1295,6 +1295,7 @@
       </div>
       <div class="pin-map-wrap">
         <div class="pin-map-canvas" id="pinPickerMap"></div>
+        <button type="button" class="map-expand-btn" id="expandPinMapBtn" aria-label="지도 크게 보기"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>크게 보기</button>
         <div class="pin-crosshair">
           <div class="pin-pill">이 위치</div>
           <svg width="28" height="36" viewBox="0 0 28 36" fill="none"><path d="M14 0C6.27 0 0 6.27 0 14c0 10.1 14 22 14 22s14-11.9 14-22C28 6.27 21.73 0 14 0z" fill="#0f0f10"/><circle cx="14" cy="14" r="5" fill="#fff"/></svg>
@@ -1316,9 +1317,23 @@
     loadLeaflet(() => {
       const box = document.getElementById('pinPickerMap');
       if (!box) return;
-      const pm = L.map(box, { center: [pickLat, pickLng], zoom: 17, zoomControl: true, attributionControl: false });
+      const pm = L.map(box, { center: [pickLat, pickLng], zoom: 17, zoomControl: true, tap: false, attributionControl: false });
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { subdomains: 'abc', maxZoom: 19 }).addTo(pm);
       L.circleMarker([c.lat, c.lng], { radius: 6, color: '#1d4ed8', fillColor: '#1d4ed8', fillOpacity: 0.9 }).addTo(pm).bindTooltip(c.name, { permanent: false });
+      pm.on('click', e => pm.panTo(e.latlng, { animate: true }));
+      const expPin = document.getElementById('expandPinMapBtn');
+      if (expPin) expPin.onclick = () => openFullscreenMap(
+        { id: 'pin-tmp', name: document.getElementById('pinBldgName').value.trim() || '선택한 위치', address: pickAddr, lat: pickLat, lng: pickLng, campusId: currentCampusId },
+        chosen => {
+          pickLat = chosen.lat; pickLng = chosen.lng;
+          pickAddr = chosen.address || pickAddr;
+          pm.setView([pickLat, pickLng], 17, { animate: true });
+          const addrEl = document.getElementById('pinLiveAddr');
+          if (addrEl) addrEl.textContent = pickAddr;
+          const nmEl = document.getElementById('pinBldgName');
+          if (nmEl && !nmEl.value.trim() && chosen.name) nmEl.value = chosen.name;
+        }
+      );
 
       pm.on('moveend', () => {
         const ctr = pm.getCenter();
