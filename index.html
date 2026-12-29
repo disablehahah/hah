@@ -2080,7 +2080,7 @@
     const cntLbl = document.getElementById('feedCountLabel');
     if (cntLbl) cntLbl.textContent = `${commCat} 글 · ${list.length}`;
     const qText = document.getElementById('quickComposeText');
-    if (qText) qText.textContent = `${curCampus().name} 이웃과 자취 고민을 나눠 보세요`;
+    if (qText) qText.textContent = curCampus().isAll ? '우리 동네 자취 고민을 나눠 보세요' : `${curCampus().name} 이웃과 자취 고민을 나눠 보세요`;
 
     const el = document.getElementById('postList');
     if (!list.length) {
@@ -2098,7 +2098,7 @@
         { cat: '자유', title: '근처 혼밥·장보기 좋은 곳 공유해요', body: '자취생 입장에서 가성비 괜찮았던 곳 알려주세요.' }
       ];
       el.innerHTML = `<div class="starter-wrap">
-        <div class="starter-head">${esc(curCampus().name)} 첫 글을 기다리고 있습니다</div>
+        <div class="starter-head">${curCampus().isAll ? '첫 글을 기다리고 있습니다' : esc(curCampus().name) + ' 첫 글을 기다리고 있습니다'}</div>
         <div class="starter-sub">주제를 고르면 바로 글쓰기 화면이 열립니다.</div>
         <div class="starter-grid">
           ${starters.map((s,i) => `<button type="button" class="starter-card" data-starter="${i}">
