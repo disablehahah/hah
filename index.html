@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#FF5A36" />
   <link rel="manifest" href="manifest.json" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com https://dapi.kakao.com https://*.daumcdn.net https://*.kakaocdn.net; style-src 'self' 'unsafe-inline' https://unpkg.com https://*.kakaocdn.net; img-src 'self' data: https://*.tile.openstreetmap.org https://unpkg.com https://*.daumcdn.net https://*.kakaocdn.net; connect-src 'self' https://nominatim.openstreetmap.org https://dapi.kakao.com https://*.kakao.com https://*.kakaocdn.net https://*.daumcdn.net https://herxppjfthlixhfqybfy.supabase.co; frame-ancestors 'none'; base-uri 'self';" />
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
@@ -15,44 +15,44 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
-      --bg: #f4f5f7;
+      --bg: #ffffff;
       --surface: #ffffff;
-      --surface-subtle: #f7f8fa;
-      --line: #ebedf0;
-      --line-strong: #d8dce2;
-      --ink: #111827;
-      --ink-2: #4b5563;
+      --surface-subtle: #f5f6f8;
+      --line: #f1f2f4;
+      --line-strong: #dfe2e6;
+      --ink: #191f28;
+      --ink-2: #4e5968;
       --ink-3: #8b95a1;
-      --accent: #2563eb;
-      --accent-soft: #eff6ff;
-      --hot: #dc2626;
-      --hot-soft: #fef2f2;
-      --social: #059669;
-      --social-soft: #ecfdf5;
-      --report: #d97706;
-      --report-soft: #fffbeb;
-      --danger: #dc2626;
+      --accent: #FF5A36;
+      --accent-soft: #fff1ed;
+      --hot: #FF5A36;
+      --hot-soft: #fff1ed;
+      --social: #191f28;
+      --social-soft: #f5f6f8;
+      --report: #c2410c;
+      --report-soft: #fff7ed;
+      --danger: #e11d48;
       --nav-h: 58px;
       --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     }
     html.dark {
-      --bg: #0b0d10;
-      --surface: #14171c;
-      --surface-subtle: #1c2027;
-      --line: #232831;
-      --line-strong: #323845;
+      --bg: #0f1115;
+      --surface: #15181e;
+      --surface-subtle: #1e222a;
+      --line: #232730;
+      --line-strong: #343a46;
       --ink: #f3f4f6;
       --ink-2: #b4bac5;
-      --ink-3: #788292;
-      --accent: #60a5fa;
-      --accent-soft: #17253b;
-      --hot: #f87171;
-      --hot-soft: #2e1518;
-      --social: #34d399;
-      --social-soft: #112921;
-      --report: #fbbf24;
-      --report-soft: #2c2210;
-      --danger: #f87171;
+      --ink-3: #7f8896;
+      --accent: #FF7050;
+      --accent-soft: #2f1b17;
+      --hot: #FF7050;
+      --hot-soft: #2f1b17;
+      --social: #e5e7eb;
+      --social-soft: #232730;
+      --report: #fdba74;
+      --report-soft: #2c2015;
+      --danger: #fb7185;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -163,69 +163,102 @@
     }
     .hot-meta { flex-shrink: 0; font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
 
-    /* High-density Everytime-style post row */
-    .post-list { display: flex; flex-direction: column; }
+    /* Splash screen (#jtSplash) */
+    #jtSplash {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #jtSplash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .sp-logo {
+      width: 56px; height: 56px; margin-bottom: 12px;
+      animation: spPop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+    }
+    .sp-word {
+      font-size: 24px; font-weight: 800; letter-spacing: -0.04em; color: var(--ink);
+      animation: spFade 0.5s ease 0.08s both;
+    }
+    .sp-sub {
+      position: fixed; bottom: calc(36px + env(safe-area-inset-bottom));
+      font-size: 11.5px; font-weight: 600; letter-spacing: 0.16em;
+      color: var(--ink-3); text-transform: lowercase;
+      animation: spFade 0.5s ease 0.14s both;
+    }
+    @keyframes spPop { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: scale(1); } }
+    @keyframes spFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* High-density real Korean app post row */
+    .post-list { display: flex; flex-direction: column; background: var(--surface); }
     .post-row {
       display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
-      padding: 12px 16px; border-bottom: 1px solid var(--line);
+      padding: 13px 16px; border-bottom: 1px solid var(--line);
       text-align: left; width: 100%; background: var(--surface);
     }
     .post-row:active { background: var(--surface-subtle); }
     .post-main { flex: 1; min-width: 0; }
     .post-title-line {
-      display: flex; align-items: center; gap: 5px; min-width: 0; margin-bottom: 3px;
+      display: flex; align-items: center; gap: 5px; min-width: 0; margin-bottom: 4px;
     }
     .tag {
-      flex-shrink: 0; font-size: 10.5px; font-weight: 700;
-      padding: 1px 6px; border-radius: 5px; line-height: 1.45;
+      flex-shrink: 0; font-size: 11px; font-weight: 700;
+      padding: 1px 6px; border-radius: 4px; line-height: 1.45;
       background: var(--surface-subtle); color: var(--ink-2);
     }
-    .tag.social { background: var(--social-soft); color: var(--social); }
+    .tag.social { background: var(--surface-subtle); color: var(--ink); }
     .tag.report { background: var(--report-soft); color: var(--report); }
     .tag.sub { background: var(--accent-soft); color: var(--accent); }
     .post-title {
-      font-size: 14.5px; font-weight: 700; color: var(--ink);
+      font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -0.015em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
     }
     .post-excerpt {
-      font-size: 13px; color: var(--ink-2); line-height: 1.42; margin-bottom: 6px;
+      font-size: 13.5px; color: var(--ink-2); line-height: 1.45; margin-bottom: 7px;
       display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
     }
     .post-meta {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 11.5px; color: var(--ink-3); font-weight: 500;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      font-size: 12px; color: var(--ink-3); font-weight: 400;
     }
-    .post-meta .m-like { color: var(--hot); font-weight: 600; display: inline-flex; align-items: center; gap: 2px; }
-    .post-meta .m-cmt { color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; gap: 2px; }
+    .post-meta .m-loc { color: var(--ink-2); font-weight: 600; }
+    .post-meta .m-like { color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; gap: 2px; }
+    .post-meta .m-cmt { color: var(--ink-2); font-weight: 500; display: inline-flex; align-items: center; gap: 2px; }
     .post-thumb {
-      width: 56px; height: 56px; border-radius: 8px; object-fit: cover;
+      width: 58px; height: 58px; border-radius: 8px; object-fit: cover;
       flex-shrink: 0; border: 1px solid var(--line); background: var(--surface-subtle);
       margin-top: 2px;
     }
-
-    /* Empty state */
-    .empty-wrap { padding: 48px 20px; text-align: center; }
-    .empty-title { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 5px; }
-    .empty-sub { font-size: 13px; color: var(--ink-3); margin-bottom: 16px; }
-    .starter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: left; margin-top: 12px; }
-    .starter-card {
-      padding: 12px; border: 1px solid var(--line); border-radius: 10px;
-      background: var(--surface); display: flex; flex-direction: column; gap: 4px;
+    .load-more-btn {
+      width: 100%; height: 48px; border-bottom: 1px solid var(--line);
+      font-size: 13.5px; font-weight: 700; color: var(--ink-2); background: var(--surface);
     }
-    .starter-card strong { font-size: 12.5px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+    .load-more-btn:active { background: var(--surface-subtle); }
 
-    /* FAB */
+    /* Clean Korean-app empty state (1-line note + 1-col text starter list) */
+    .empty-wrap { padding: 36px 16px 24px; text-align: left; }
+    .empty-title { font-size: 14.5px; font-weight: 600; color: var(--ink-2); margin-bottom: 12px; text-align: center; }
+    .empty-cta-wrap { text-align: center; margin-bottom: 22px; }
+    .starter-list { border-top: 1px solid var(--line); }
+    .starter-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 13px 2px; border-bottom: 1px solid var(--line); text-align: left; background: var(--surface);
+    }
+    .starter-row:active { background: var(--surface-subtle); }
+    .starter-row-text { font-size: 14px; font-weight: 600; color: var(--ink); min-width: 0; flex: 1; }
+    .starter-row-cat { font-size: 11.5px; font-weight: 700; color: var(--ink-3); flex-shrink: 0; }
+
+    /* FAB (warm coral accent) */
     .fab {
       position: fixed; z-index: 45;
       right: max(16px, calc((100vw - 520px) / 2 + 16px));
       bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom));
-      height: 44px; padding: 0 16px; border-radius: 999px;
-      background: var(--ink); color: var(--surface);
-      font-size: 13.5px; font-weight: 700;
+      height: 46px; padding: 0 18px; border-radius: 999px;
+      background: var(--accent); color: #ffffff;
+      font-size: 14px; font-weight: 700;
       display: inline-flex; align-items: center; gap: 6px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+      box-shadow: 0 6px 18px rgba(255, 90, 54, 0.34);
     }
-    .fab:active { transform: scale(0.97); }
+    .fab:active { transform: scale(0.96); }
 
     /* Bottom nav (3 tabs) */
     .bnav {
@@ -240,7 +273,7 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       gap: 3px; font-size: 10.5px; font-weight: 600; color: var(--ink-3);
     }
-    .bnav-btn.on { color: var(--ink); font-weight: 800; }
+    .bnav-btn.on { color: var(--accent); font-weight: 700; }
 
     /* Sections for Tab 2 & Tab 3 */
     .section { padding: 16px; border-bottom: 1px solid var(--line); }
@@ -406,6 +439,15 @@
   </style>
 </head>
 <body>
+<div id="jtSplash" aria-label="집톡">
+  <svg class="sp-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="64" height="64" rx="18" fill="#FF5A36"/>
+    <path d="M17 31.5L32 19L47 31.5V45C47 46.1 46.1 47 45 47H19C17.9 47 17 46.1 17 45V31.5Z" fill="#FFFFFF"/>
+    <rect x="28" y="36" width="8" height="11" rx="2" fill="#FF5A36"/>
+  </svg>
+  <div class="sp-word">집톡</div>
+  <div class="sp-sub">jiptalk</div>
+</div>
 <div class="app-shell">
   <!-- Header -->
   <header class="topbar">
@@ -706,12 +748,14 @@
 
   let currentTab = 'board';
   let boardCat = '전체';
-  let feedScope = 'local'; // local | all
+  let feedScope = 'all'; // 기본값 '전국' (초기 유령 앱 방지)
   let searchOpen = false;
   let searchQuery = '';
   let mapOpen = false;
   let revMapObj = null;
   let openDetailPostId = null;
+  let hasMorePosts = false;
+  let loadingMorePosts = false;
 
   // Helpers
   const allCampuses = () => [...DEFAULT_CAMPUSES, ...customCampuses];
@@ -813,7 +857,7 @@
         id: p.id, campus_id: p.campusId, cat: p.cat,
         title: p.subtag ? `[${p.subtag}] ${p.title}` : p.title,
         body: p.body, author: p.author || '익명', likes: p.likes || 0,
-        photo: p.photo || null, created_at: p.createdAt
+        photo: p.photo || null, ts: p.createdAt
       })
     });
   }
@@ -830,7 +874,7 @@
       method: 'POST', headers: { Prefer: 'return=minimal' },
       body: JSON.stringify({
         id: cm.id, post_id: postId, author: cm.author || '익명',
-        body: cm.text, created_at: cm.createdAt
+        body: cm.text, ts: cm.createdAt
       })
     });
   }
@@ -842,7 +886,7 @@
         bldg_address: bldg.address, bldg_lat: bldg.lat, bldg_lng: bldg.lng,
         house_type: r.type, rent: r.rent || null,
         sound: r.sound, bug: r.bug, fee: r.fee, safe: r.safe,
-        pros: r.pros || null, cons: r.cons || null, created_at: r.createdAt
+        pros: r.pros || null, cons: r.cons || null, ts: r.createdAt
       })
     });
   }
@@ -851,30 +895,31 @@
     if (m) return { subtag: m[1], title: m[2] };
     return { subtag: '', title: String(rawTitle || '') };
   }
+  function mapPostRow(r, prev) {
+    const pt = parseTitleSubtag(r.title);
+    const normCat = (r.cat === '관리비' || r.cat === '집주인' || r.cat === '질문') ? '제보'
+      : (r.cat === '나눔' ? '친목' : (WRITE_CATS.includes(r.cat) ? r.cat : '자유'));
+    return {
+      id: r.id, campusId: r.campus_id, cat: normCat, subtag: pt.subtag,
+      title: pt.title, body: r.body, author: r.author || '익명',
+      likes: Number(r.likes || 0), photo: r.photo || null,
+      createdAt: Number(r.ts || r.created_at || Date.now()),
+      authorId: prev ? prev.authorId : null
+    };
+  }
   async function syncFromSupabase() {
     if (!IS_WEB) return;
     const [pRows, rRows, cRows] = await Promise.all([
-      sbReq('jt_posts?select=*&order=created_at.desc&limit=150'),
-      sbReq('jt_reviews?select=*&order=created_at.desc&limit=150'),
-      sbReq('jt_comments?select=*&order=created_at.asc&limit=400')
+      sbReq('jt_posts?select=*&order=ts.desc&limit=20'),
+      sbReq('jt_reviews?select=*&order=ts.desc&limit=50'),
+      sbReq('jt_comments?select=*&order=ts.asc&limit=300')
     ]);
     let changed = false;
     if (Array.isArray(pRows)) {
+      hasMorePosts = pRows.length === 20;
       const localMap = new Map(posts.map(p => [p.id, p]));
       const merged = new Map();
-      pRows.forEach(r => {
-        const pt = parseTitleSubtag(r.title);
-        const normCat = (r.cat === '관리비' || r.cat === '집주인' || r.cat === '질문') ? '제보'
-          : (r.cat === '나눔' ? '친목' : (WRITE_CATS.includes(r.cat) ? r.cat : '자유'));
-        const prev = localMap.get(r.id);
-        merged.set(r.id, {
-          id: r.id, campusId: r.campus_id, cat: normCat, subtag: pt.subtag,
-          title: pt.title, body: r.body, author: r.author || '익명',
-          likes: Number(r.likes || 0), photo: r.photo || null,
-          createdAt: Number(r.created_at || Date.now()),
-          authorId: prev ? prev.authorId : null
-        });
-      });
+      pRows.forEach(r => merged.set(r.id, mapPostRow(r, localMap.get(r.id))));
       posts.forEach(p => { if (!merged.has(p.id) && myPostIds[p.id]) merged.set(p.id, p); });
       posts = [...merged.values()].sort((a, b) => b.createdAt - a.createdAt);
       save('jt_c_posts', posts); changed = true;
@@ -890,7 +935,7 @@
           id: r.id, bldgId: r.bldg_id, campusId: r.campus_id, type: r.house_type || '원룸',
           rent: r.rent || '', sound: Number(r.sound||3), bug: Number(r.bug||3),
           fee: Number(r.fee||3), safe: Number(r.safe||3),
-          pros: r.pros || '', cons: r.cons || '', createdAt: Number(r.created_at || Date.now())
+          pros: r.pros || '', cons: r.cons || '', createdAt: Number(r.ts || r.created_at || Date.now())
         });
       });
       buildings = [...bMap.values()];
@@ -901,7 +946,7 @@
       const grouped = {};
       cRows.forEach(c => {
         if (!grouped[c.post_id]) grouped[c.post_id] = [];
-        grouped[c.post_id].push({ id: c.id, author: c.author || '익명', text: c.body, createdAt: Number(c.created_at || Date.now()) });
+        grouped[c.post_id].push({ id: c.id, author: c.author || '익명', text: c.body, createdAt: Number(c.ts || c.created_at || Date.now()) });
       });
       Object.keys(comments).forEach(pid => { if (!grouped[pid]) grouped[pid] = comments[pid]; });
       comments = grouped;
@@ -911,6 +956,25 @@
       renderBoard(); renderReviewsTab(); renderMyTab(); updateNotifBadge();
       if (openDetailPostId) renderDetailComments(openDetailPostId);
     }
+  }
+  async function loadMorePosts() {
+    if (!IS_WEB || loadingMorePosts || !posts.length) return;
+    loadingMorePosts = true;
+    const btn = document.getElementById('loadMoreBtn');
+    if (btn) btn.textContent = '불러오는 중...';
+    const lastTs = Math.min(...posts.map(p => Number(p.createdAt || Date.now())));
+    const more = await sbReq(`jt_posts?select=*&ts=lt.${lastTs}&order=ts.desc&limit=20`);
+    loadingMorePosts = false;
+    if (Array.isArray(more) && more.length) {
+      hasMorePosts = more.length === 20;
+      const seen = new Set(posts.map(p => p.id));
+      more.forEach(r => { if (!seen.has(r.id)) posts.push(mapPostRow(r, null)); });
+      posts.sort((a, b) => b.createdAt - a.createdAt);
+      save('jt_c_posts', posts);
+    } else {
+      hasMorePosts = false;
+    }
+    renderBoard();
   }
 
   // Kakao SDK lazy loader (graceful fallback to OSM)
@@ -999,11 +1063,24 @@
     openDetailPostId = null;
   }
 
-  // Header & notifications
+  // Header & notifications (short 시·군·구 title + detail subtext)
+  function splitDistrictLabel(c) {
+    if (!c || c.isAll) return { main: '우리 동네', sub: '눌러서 내 동네 인증하기' };
+    const m = String(c.name).match(/^([^(]+?)(?:\s*\((.+)\))?$/);
+    const main = (m ? m[1] : c.name).trim();
+    const sub = (m && m[2]) ? m[2].trim() : c.area;
+    return { main, sub };
+  }
+  function shortDistrictName(cid) {
+    const c = allCampuses().find(x => x.id === cid);
+    if (!c || c.isAll) return '전국';
+    return splitDistrictLabel(c).main.replace(/(특별시|광역시|시|군|구)$/, '').trim() || splitDistrictLabel(c).main;
+  }
   function renderHeader() {
     const c = curCampus();
-    document.getElementById('campusName').textContent = c.name;
-    document.getElementById('campusSub').textContent = c.isAll ? '눌러서 내 동네 인증하기' : c.area;
+    const lbl = splitDistrictLabel(c);
+    document.getElementById('campusName').textContent = lbl.main;
+    document.getElementById('campusSub').textContent = lbl.sub;
     updateNotifBadge();
   }
   function getMyNotifs() {
@@ -1094,21 +1171,20 @@
       const c = curCampus();
       listEl.innerHTML = `
         <div class="empty-wrap">
-          <div class="empty-title">${searchQuery ? '검색 결과가 없어요' : (feedScope==='local' && !c.isAll ? `${esc(c.name)} 첫 글을 기다리고 있어요` : '아직 올라온 글이 없어요')}</div>
-          <div class="empty-sub">${feedScope==='local' && !c.isAll ? '전국의 다른 동네 글을 먼저 보거나 첫 글을 써 보세요.' : '가볍게 인사나 동네 소식을 남겨 보세요.'}</div>
-          ${feedScope==='local' && !c.isAll && posts.length ? '<button type="button" class="btn btn-ghost" id="switchAllNow" style="margin-bottom:10px;">전국 글 보기</button>' : ''}
-          <div class="starter-grid">
-            <button type="button" class="starter-card" data-st="친목" data-sub="혼밥" data-title="근처 혼밥하기 좋은 곳 추천해 주세요">
-              <span class="tag social">친목 · 혼밥</span><strong>근처 혼밥하기 좋은 곳 추천해요</strong>
+          <div class="empty-title">${searchQuery ? '검색 결과가 없습니다.' : (feedScope==='local' && !c.isAll ? `${esc(splitDistrictLabel(c).main)} 게시판에 아직 글이 없습니다.` : '아직 올라온 글이 없습니다.')}</div>
+          ${feedScope==='local' && !c.isAll ? '<div class="empty-cta-wrap"><button type="button" class="btn btn-ghost" id="switchAllNow">전국 글 먼저 보기</button></div>' : ''}
+          <div class="starter-list">
+            <button type="button" class="starter-row" data-st="친목" data-sub="혼밥" data-title="근처 혼밥하기 좋은 곳 추천해 주세요">
+              <span class="starter-row-text">근처 혼밥하기 좋은 곳 추천해 주세요</span>
+              <span class="starter-row-cat">친목</span>
             </button>
-            <button type="button" class="starter-card" data-st="친목" data-sub="배달나눔" data-title="오늘 저녁 배달비 같이 나누실 분?">
-              <span class="tag social">친목 · 배달나눔</span><strong>오늘 저녁 배달비 나누실 분?</strong>
+            <button type="button" class="starter-row" data-st="친목" data-sub="배달나눔" data-title="오늘 저녁 배달비 같이 나누실 분 계신가요?">
+              <span class="starter-row-text">오늘 저녁 배달비 같이 나누실 분 계신가요?</span>
+              <span class="starter-row-cat">친목</span>
             </button>
-            <button type="button" class="starter-card" data-st="제보" data-sub="" data-title="우리 동네 소음·단수·분리수거 제보">
-              <span class="tag report">제보</span><strong>단수 · 정전 · 소음 동네 제보</strong>
-            </button>
-            <button type="button" class="starter-card" data-st="자유" data-sub="" data-title="">
-              <span class="tag">자유</span><strong>동네 이웃과 가볍게 수다 떨기</strong>
+            <button type="button" class="starter-row" data-st="제보" data-sub="" data-title="우리 동네 소음·단수·분리수거 제보합니다">
+              <span class="starter-row-text">우리 동네 소음·단수·분리수거 제보합니다</span>
+              <span class="starter-row-cat">제보</span>
             </button>
           </div>
         </div>`;
@@ -1123,7 +1199,7 @@
     listEl.innerHTML = list.map(p => {
       const cCnt = comments[p.id]?.length || 0;
       const isLiked = !!likes[p.id];
-      const dName = feedScope === 'all' ? (allCampuses().find(x => x.id === p.campusId)?.name?.split(' (')[0] || '') : '';
+      const dShort = feedScope === 'all' ? shortDistrictName(p.campusId) : '';
       return `
         <button type="button" class="post-row" data-pid="${esc(p.id)}">
           <div class="post-main">
@@ -1134,17 +1210,20 @@
             </div>
             <div class="post-excerpt">${esc(p.body)}</div>
             <div class="post-meta">
+              ${dShort ? `<span class="m-loc">${esc(dShort)}</span><span>·</span>` : ''}
               <span class="m-like">${isLiked?'♥':'♡'} ${p.likes||0}</span>
-              <span class="m-cmt">💬 ${cCnt}</span>
+              <span>·</span>
+              <span class="m-cmt">댓글 ${cCnt}</span>
+              <span>·</span>
               <span>${relTime(p.createdAt)}</span>
-              <span>${esc(p.author || '익명')}</span>
-              ${dName ? `<span>· ${esc(dName)}</span>` : ''}
             </div>
           </div>
           ${p.photo ? `<img class="post-thumb" src="${p.photo}" alt="" loading="lazy" />` : ''}
         </button>`;
-    }).join('');
+    }).join('') + (hasMorePosts && !searchQuery ? `<button type="button" class="load-more-btn" id="loadMoreBtn">더보기</button>` : '');
     listEl.querySelectorAll('[data-pid]').forEach(btn => btn.onclick = () => openPostDetail(btn.dataset.pid));
+    const lm = document.getElementById('loadMoreBtn');
+    if (lm) lm.onclick = loadMorePosts;
   }
 
   // Post Detail View
@@ -1774,10 +1853,19 @@
     document.getElementById('rstYes').onclick = () => { localStorage.clear(); location.reload(); };
   };
 
-  // Boot
+  // Boot + splash fadeout (~0.78s) + Service Worker
   applyTheme();
   renderAll();
   syncFromSupabase();
+  setTimeout(() => {
+    const sp = document.getElementById('jtSplash');
+    if (sp) sp.classList.add('done');
+  }, 780);
+  if (IS_WEB && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
   setInterval(() => {
     if (document.visibilityState === 'visible' && !document.getElementById('modalRoot').classList.contains('open')) syncFromSupabase();
   }, 15000);

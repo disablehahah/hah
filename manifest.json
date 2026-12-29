@@ -1,15 +1,21 @@
 {
-  "name": "집톡 - 우리 동네 자취 이야기",
+  "name": "집톡",
   "short_name": "집톡",
-  "description": "대학가·동네 자취 커뮤니티와 실제 주소 기반 후기",
+  "description": "우리 동네 소통 · 실거주 후기 커뮤니티",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#0f0f10",
+  "theme_color": "#FF5A36",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='44' fill='%23FF5A36'/%3E%3Cpath d='M51 94.5L96 57L141 94.5V135C141 138.3 138.3 141 135 141H57C53.7 141 51 138.3 51 135V94.5Z' fill='%23FFFFFF'/%3E%3Crect x='84' y='108' width='24' height='33' rx='6' fill='%23FF5A36'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='116' fill='%23FF5A36'/%3E%3Cpath d='M136 252L256 152L376 252V360C376 368.8 368.8 376 360 376H152C143.2 376 136 368.8 136 360V252Z' fill='%23FFFFFF'/%3E%3Crect x='224' y='288' width='64' height='88' rx='16' fill='%23FF5A36'/%3E%3C/svg%3E",
+      "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
