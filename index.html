@@ -760,6 +760,28 @@
       border-radius: 8px; padding: 8px 10px; margin-top: 6px;
     }
 
+
+    /* v61 Real Account Phone OTP Verification */
+    .auth-status-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 9px;
+      border: 1px solid var(--line); background: var(--surface-subtle);
+      font-size: 12.5px; color: var(--ink-2);
+    }
+    .auth-status-row.ok {
+      border-color: rgba(15,159,110,0.35); background: var(--accent-soft); color: var(--accent);
+    }
+    .otp-timer {
+      font-size: 12.5px; font-weight: 700; color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .otp-err {
+      margin-top: 8px; padding: 9px 11px; border-radius: 8px;
+      background: #FEF2F2; border: 1px solid #FECACA; color: var(--danger);
+      font-size: 12px; line-height: 1.45;
+    }
+    html[data-theme="dark"] .otp-err { background: #3B1818; border-color: #7F1D1D; }
+
   </style>
   <script src="./kakao-config.js"></script>
 </head>
@@ -879,6 +901,10 @@
     <button type="button" class="menu-row" id="myAuthBtn">
       <div><div class="menu-label">GPS 동네 인증</div><div class="menu-sub" id="myAuthSub">GPS로 현재 동네 인증하기</div></div>
       <span class="menu-right"><span class="auth-badge" id="myAuthBadge">미인증</span><span style="color:var(--ink-3);">›</span></span>
+    </button>
+    <button type="button" class="menu-row" id="myPhoneAuthBtn">
+      <div><div class="menu-label">휴대폰 본인인증</div><div class="menu-sub" id="myPhoneAuthSub">최초 1회 SMS 인증 (공구 노쇼 방지)</div></div>
+      <span class="menu-right"><span class="auth-badge" id="myPhoneAuthBadge">미인증</span><span style="color:var(--ink-3);">›</span></span>
     </button>
     <button type="button" class="menu-row" id="myAptBtn">
       <div><div class="menu-label">우리 아파트 찾기</div><div class="menu-sub" id="myAptSub">GPS 자동 감지 또는 주소 검색으로 선택</div></div>
@@ -1099,6 +1125,178 @@
   let pollTallies = load('jt_poll_tallies_v2', {});
   let myCmtLikes = load('jt_cmt_likes_v2', {});
   let cmtLikeCnts = load('jt_cmt_like_cnts_v2', {});
+  let authSession = load('jt_auth_session_v1', null);
+  function toE164Kr(raw) {
+    const d = String(raw || '').replace(/\D/g, '');
+    if (d.startsWith('82') && d.length >= 11) return '+' + d;
+    if (d.startsWith('0') && d.length >= 10) return '+82' + d.slice(1);
+    return '';
+  }
+  function isPhoneAuthed() {
+    return !!(authSession && authSession.access_token && authSession.user && authSession.user.id && authSession.phone_masked);
+  }
+  async function sbAuthReq(path, opts = {}) {
+    if (!IS_WEB) return { ok: false, status: 0, data: { msg: '웹 환경에서만 SMS 인증이 가능합니다.' } };
+    try {
+      const headers = {
+        apikey: SB_KEY,
+        'Content-Type': 'application/json',
+        ...(authSession?.access_token ? { Authorization: `Bearer ${authSession.access_token}` } : { Authorization: `Bearer ${SB_KEY}` }),
+        ...(opts.headers || {})
+      };
+      const res = await fetch(`${SB_URL}/auth/v1/${path}`, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    } catch {
+      return { ok: false, status: 0, data: { msg: '네트워크 오류로 인증 서버에 연결하지 못했습니다.' } };
+    }
+  }
+  async function sbUpsertProfile() {
+    if (!isPhoneAuthed()) return;
+    await sbReq('jt_profiles', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${authSession.access_token}`,
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({
+        id: authSession.user.id,
+        phone_masked: authSession.phone_masked,
+        phone_verified: true,
+        nickname: myNick || '익명'
+      })
+    });
+  }
+  async function sbSyncGongguMember(postId, status) {
+    if (!isPhoneAuthed()) return;
+    await sbReq('jt_gonggu_members', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${authSession.access_token}`,
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify({
+        post_id: postId,
+        user_id: authSession.user.id,
+        phone_masked: authSession.phone_masked,
+        status
+      })
+    });
+  }
+  function openPhoneAuthModal(onSuccess) {
+    if (isPhoneAuthed()) {
+      openModal({
+        title: '휴대폰 본인인증 정보',
+        body: `
+          <div class="auth-status-row ok">
+            <span>인증 완료 계정</span>
+            <strong>${esc(authSession.phone_masked)}</strong>
+          </div>
+          <div class="phone-notice">Supabase Auth 계정으로 본인인증이 완료되어 공구 작성·참여 시 추가 번호 입력 없이 바로 이용할 수 있습니다.</div>
+        `,
+        foot: `<div class="btn-row" style="margin:0;">
+          <button type="button" class="btn btn-ghost" id="paLogoutBtn" style="color:var(--danger);">로그아웃</button>
+          <button type="button" class="btn btn-primary" id="paDoneBtn">확인</button>
+        </div>`
+      });
+      document.getElementById('paDoneBtn').onclick = closeModal;
+      document.getElementById('paLogoutBtn').onclick = async () => {
+        if (authSession?.access_token) await sbAuthReq('logout', { method: 'POST' });
+        authSession = null;
+        save('jt_auth_session_v1', null);
+        closeModal(); renderMyTab();
+        showToast('로그아웃되었습니다.');
+      };
+      return;
+    }
+    let e164 = '', masked = '', timerId = null, leftSec = 180;
+    const stopTimer = () => { if (timerId) { clearInterval(timerId); timerId = null; } };
+    const fmtTime = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+    openModal({
+      title: '휴대폰 본인인증',
+      onClose: stopTimer,
+      body: `
+        <div class="sec-sub" style="margin-bottom:12px;">공구 노쇼 방지를 위해 최초 1회 문자(SMS) 6자리 인증을 진행합니다. 원본 번호는 공개 피드에 노출되지 않습니다.</div>
+        <div class="field">
+          <label>휴대폰 번호</label>
+          <div style="display:flex;gap:6px;">
+            <input class="input" id="paPhoneInp" type="tel" inputmode="numeric" placeholder="010-1234-5678" maxlength="13" />
+            <button type="button" class="btn btn-accent" id="paSendBtn" style="height:42px;padding:0 12px;flex-shrink:0;font-size:13px;">인증번호 받기</button>
+          </div>
+        </div>
+        <div class="field hidden" id="paOtpWrap">
+          <label style="display:flex;justify-content:space-between;align-items:center;">
+            <span>인증번호 6자리</span>
+            <span class="otp-timer" id="paTimer">03:00</span>
+          </label>
+          <input class="input" id="paOtpInp" type="text" inputmode="numeric" placeholder="6자리 숫자 입력" maxlength="6" />
+        </div>
+        <div id="paErrBox" class="otp-err hidden"></div>
+      `,
+      foot: `<button type="button" class="btn btn-primary" id="paVerifyBtn" style="width:100%;height:44px;" disabled>인증 완료</button>`
+    });
+    const errBox = document.getElementById('paErrBox');
+    const showErr = msg => { errBox.textContent = msg; errBox.classList.remove('hidden'); };
+    const sendBtn = document.getElementById('paSendBtn');
+    const verifyBtn = document.getElementById('paVerifyBtn');
+    sendBtn.onclick = async () => {
+      errBox.classList.add('hidden');
+      const raw = (document.getElementById('paPhoneInp')?.value || '').trim();
+      if (!isValidPhone(raw)) { showErr('올바른 휴대폰 번호(010-XXXX-XXXX)를 입력해 주세요.'); return; }
+      e164 = toE164Kr(raw);
+      masked = maskPhone(raw);
+      sendBtn.disabled = true; sendBtn.textContent = '발송 중...';
+      const r = await sbAuthReq('otp', { method: 'POST', body: JSON.stringify({ phone: e164, create_user: true }) });
+      sendBtn.disabled = false; sendBtn.textContent = '재전송';
+      if (!r.ok) {
+        const detail = String(r.data?.msg || r.data?.error_description || r.data?.message || '');
+        if (/provider|sms|phone|unsupported|disabled/i.test(detail) || r.status === 422 || r.status === 400 || r.status === 500) {
+          showErr(`아직 실제 SMS 발송 업체가 연결되지 않았습니다. Supabase 대시보드(Authentication > Providers > Phone)에서 Twilio·솔라피 등을 연결하면 문자 인증번호가 발송됩니다. (${detail || 'HTTP ' + r.status})`);
+        } else {
+          showErr(detail || '인증번호 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+        }
+        return;
+      }
+      document.getElementById('paOtpWrap').classList.remove('hidden');
+      verifyBtn.disabled = false;
+      leftSec = 180;
+      const tEl = document.getElementById('paTimer');
+      stopTimer();
+      if (tEl) tEl.textContent = fmtTime(leftSec);
+      timerId = setInterval(() => {
+        leftSec -= 1;
+        if (tEl) tEl.textContent = fmtTime(Math.max(0, leftSec));
+        if (leftSec <= 0) { stopTimer(); verifyBtn.disabled = true; showErr('인증 시간이 만료되었습니다. 재전송 버튼을 눌러 주세요.'); }
+      }, 1000);
+      showToast('인증번호 6자리를 발송했습니다.');
+      document.getElementById('paOtpInp')?.focus();
+    };
+    verifyBtn.onclick = async () => {
+      errBox.classList.add('hidden');
+      const token = (document.getElementById('paOtpInp')?.value || '').trim();
+      if (!/^\d{6}$/.test(token)) { showErr('문자 받은 6자리 숫자를 입력해 주세요.'); return; }
+      verifyBtn.disabled = true; verifyBtn.textContent = '확인 중...';
+      const r = await sbAuthReq('verify', { method: 'POST', body: JSON.stringify({ phone: e164, token, type: 'sms' }) });
+      verifyBtn.disabled = false; verifyBtn.textContent = '인증 완료';
+      if (!r.ok || !r.data?.access_token || !r.data?.user?.id) {
+        showErr(r.data?.msg || r.data?.error_description || '인증번호가 올바르지 않거나 만료되었습니다.');
+        return;
+      }
+      stopTimer();
+      authSession = {
+        access_token: r.data.access_token,
+        refresh_token: r.data.refresh_token || '',
+        user: { id: r.data.user.id },
+        phone_masked: masked
+      };
+      save('jt_auth_session_v1', authSession);
+      sbUpsertProfile();
+      renderMyTab();
+      showToast(`본인인증 완료 (${masked})`);
+      if (typeof onSuccess === 'function') onSuccess();
+      else closeModal();
+    };
+  }
   let myGongguPhone = load('jt_gg_phone', '');
   const REVIEW_KEYWORDS = ['채광 좋음', '수압 좋음', '방음 좋음', '치안 좋음', '소음 주의', '벌레 주의', '관리비 높음', '주차 불편'];
   const REVIEW_NEG_KWS = new Set(['소음 주의', '벌레 주의', '관리비 높음', '주차 불편']);
@@ -1831,7 +2029,7 @@
                   </div>
                 </div>` : ''}
               <button type="button" class="btn ${isCl && !joined ? 'btn-ghost' : (joined ? 'btn-ghost' : 'btn-primary')}" id="dtJoinGongguBtn" style="width:100%;height:42px;margin-top:8px;" ${isCl && !joined ? 'disabled' : ''}>
-                ${joined ? '참여 중 (클릭해서 취소)' : (isCl ? '모집 마감' : '참여하기 (휴대폰 번호 확인)')}
+                ${joined ? '참여 중 (클릭해서 취소)' : (isCl ? '모집 마감' : (isPhoneAuthed() ? '참여하기' : '본인인증 후 참여하기'))}
               </button>
             </div>`;
         })() : ''}
@@ -1997,6 +2195,7 @@
         save('jt_gg_joins', myGongguJoins);
         save('jt_c_posts', posts);
         sbUpdatePost(p.id, { title: encodePostTitle(p) });
+        sbSyncGongguMember(p.id, 'canceled');
         renderBoard(); openPostDetail(p.id);
         showToast('공구 참여를 취소했습니다.');
         return;
@@ -2004,40 +2203,29 @@
       if (maxN > 0 && (p.ggJoined || 0) >= maxN) {
         showToast('이미 정원이 마감되었습니다.'); return;
       }
-      // Phone required modal for no-show prevention
-      openModal({
-        title: '공구 참여 연락처 확인',
-        body: `
-          <div class="field">
-            <label>휴대폰 번호 (필수)</label>
-            <input class="input" id="ggJoinPhoneInp" type="tel" inputmode="numeric" placeholder="010-1234-5678" maxlength="13" value="${esc(myGongguPhone)}" />
-          </div>
-          <div class="phone-notice">
-            노쇼·잠수 방지를 위해 휴대폰 번호 입력이 필수입니다. 입력한 번호는 공개 게시판이나 Supabase 글 본문에 노출되지 않으며, 내 기기에 저장되어 다음 공구 시 자동 입력됩니다.
-          </div>
-        `,
-        foot: `<div class="btn-row" style="margin:0;">
-          <button type="button" class="btn btn-ghost" id="ggJoinCancelBtn">취소</button>
-          <button type="button" class="btn btn-primary" id="ggJoinConfirmBtn">확인 후 참여</button>
-        </div>`
-      });
-      document.getElementById('ggJoinCancelBtn').onclick = () => openPostDetail(p.id);
-      document.getElementById('ggJoinConfirmBtn').onclick = () => {
-        const phVal = (document.getElementById('ggJoinPhoneInp')?.value || '').trim();
-        if (!isValidPhone(phVal)) { showToast('올바른 휴대폰 번호(010-XXXX-XXXX)를 입력해 주세요.'); return; }
-        myGongguPhone = phVal;
-        save('jt_gg_phone', myGongguPhone);
-        myGongguJoins[p.id] = true;
-        p.ggJoined = Math.max(0, Number(p.ggJoined || 0) + 1);
-        if (maxN > 0 && p.ggJoined >= maxN) p.gongguStatus = '마감';
-        save('jt_gg_joins', myGongguJoins);
-        save('jt_c_posts', posts);
-        sbUpdatePost(p.id, { title: encodePostTitle(p) });
-        renderBoard(); openPostDetail(p.id);
-        showToast(p.gongguStatus === '마감'
-          ? `참여 완료 (${maskPhone(phVal)}) · 정원이 다 차서 마감되었습니다.`
-          : `참여 완료 (${maskPhone(phVal)} 확인됨)`);
-      };
+      if (!isPhoneAuthed()) {
+        openPhoneAuthModal(() => {
+          myGongguJoins[p.id] = true;
+          p.ggJoined = Math.max(0, Number(p.ggJoined || 0) + 1);
+          if (maxN > 0 && p.ggJoined >= maxN) p.gongguStatus = '마감';
+          save('jt_gg_joins', myGongguJoins);
+          save('jt_c_posts', posts);
+          sbUpdatePost(p.id, { title: encodePostTitle(p) });
+          sbSyncGongguMember(p.id, 'joined');
+          renderBoard(); openPostDetail(p.id);
+          showToast(p.gongguStatus === '마감' ? '인증·참여 완료 · 정원이 다 차서 마감되었습니다.' : '본인인증 및 공구 참여 완료');
+        });
+        return;
+      }
+      myGongguJoins[p.id] = true;
+      p.ggJoined = Math.max(0, Number(p.ggJoined || 0) + 1);
+      if (maxN > 0 && p.ggJoined >= maxN) p.gongguStatus = '마감';
+      save('jt_gg_joins', myGongguJoins);
+      save('jt_c_posts', posts);
+      sbUpdatePost(p.id, { title: encodePostTitle(p) });
+      sbSyncGongguMember(p.id, 'joined');
+      renderBoard(); openPostDetail(p.id);
+      showToast(p.gongguStatus === '마감' ? '참여 완료 · 정원이 다 차서 마감되었습니다.' : `참여 완료 (${authSession.phone_masked})`);
     };
     const tgBtn = document.getElementById('dtToggleGongguBtn');
     if (tgBtn) tgBtn.onclick = () => {
@@ -2196,8 +2384,10 @@
             <input class="input" id="cmpGgMax" type="number" min="2" max="50" placeholder="목표 인원 (명)" value="${editPost && editPost.ggMax ? editPost.ggMax : ''}" />
           </div>
           <input class="input" id="cmpGgPlace" placeholder="만남 장소 / 시간 (예: 경비실 앞, 오늘 저녁 8시)" maxlength="30" value="${esc(editPost ? (editPost.ggPlace || '') : '')}" style="margin-bottom:8px;" />
-          <input class="input" id="cmpGgPhone" type="tel" inputmode="numeric" placeholder="작성자 휴대폰 번호 (필수, 010-XXXX-XXXX)" maxlength="13" value="${esc(myGongguPhone)}" />
-          <div class="phone-notice">노쇼 방지용으로 작성자 번호를 확인합니다. 공개 글에는 번호가 노출되지 않고 '연락처 확인됨'으로만 표시됩니다.</div>
+          <div class="auth-status-row ${isPhoneAuthed() ? 'ok' : ''}" id="cmpGgAuthRow">
+            <span>${isPhoneAuthed() ? `계정 본인인증 완료 (${esc(authSession.phone_masked)})` : '공구 작성은 휴대폰 본인인증(최초 1회)이 필요합니다.'}</span>
+            ${isPhoneAuthed() ? '' : `<button type="button" class="btn btn-accent" id="cmpGgAuthBtn" style="height:30px;padding:0 10px;font-size:12px;flex-shrink:0;">본인인증</button>`}
+          </div>
         </div>
         <div class="field ${selCat==='친목'?'':'hidden'}" id="cmpSubWrap">
           <label>친목 태그 (선택)</label>
@@ -2241,6 +2431,8 @@
       foot: `<button type="button" class="btn btn-primary" id="cmpSubmitBtn" style="width:100%;height:44px;">${editPost ? '수정 완료' : '등록하기'}</button>`
     });
 
+    const cga = document.getElementById('cmpGgAuthBtn');
+    if (cga) cga.onclick = () => openPhoneAuthModal(() => openComposeModal({ presetCat: '공구', editPost }));
     document.querySelectorAll('#cmpCatRow [data-cc]').forEach(btn => {
       btn.onclick = () => {
         selCat = btn.dataset.cc;
@@ -2304,16 +2496,15 @@
       if (!title || !body) { warn.textContent = '제목과 내용을 모두 입력해 주세요.'; warn.classList.remove('hidden'); return; }
       const pii = detectPII(title + ' ' + body);
       if (pii) { warn.textContent = pii; warn.classList.remove('hidden'); return; }
-      // Validate phone for gonggu
+      // Require real verified phone session for gonggu
       let ggPhoneOk = false;
       if (selCat === '공구') {
-        const phVal = (document.getElementById('cmpGgPhone')?.value || '').trim();
-        if (!isValidPhone(phVal)) {
-          warn.textContent = '공구 글은 노쇼 방지를 위해 올바른 휴대폰 번호(010-XXXX-XXXX)가 필요합니다.';
-          warn.classList.remove('hidden'); return;
+        if (!isPhoneAuthed()) {
+          warn.textContent = '공구 글 작성은 최초 1회 휴대폰 본인인증(SMS 6자리)이 필요합니다.';
+          warn.classList.remove('hidden');
+          openPhoneAuthModal(() => openComposeModal({ presetCat: '공구', editPost }));
+          return;
         }
-        myGongguPhone = phVal;
-        save('jt_gg_phone', myGongguPhone);
         ggPhoneOk = true;
       }
       // Read optional poll
@@ -3123,6 +3314,10 @@
       ab.textContent = isAuth ? '인증됨' : '미인증';
       ab.classList.toggle('ok', isAuth);
     }
+    const pSub = document.getElementById('myPhoneAuthSub');
+    const pBadge = document.getElementById('myPhoneAuthBadge');
+    if (pSub) pSub.textContent = isPhoneAuthed() ? `인증 완료: ${authSession.phone_masked}` : '최초 1회 SMS 인증 (공구 노쇼 방지)';
+    if (pBadge) { pBadge.textContent = isPhoneAuthed() ? '인증됨' : '미인증'; pBadge.classList.toggle('ok', isPhoneAuthed()); }
     document.getElementById('myNickSub').textContent = myNick || '익명';
     const aptSub = document.getElementById('myAptSub');
     if (aptSub) aptSub.textContent = myApt ? (myAptVerified ? `현재: ${myApt} (GPS 입주민 인증)` : `현재: ${myApt} (주소 선택)`) : 'GPS 자동 감지 또는 주소 검색으로 선택';
@@ -3394,6 +3589,8 @@
   };
 
   document.getElementById('myAuthBtn').onclick = openDistrictModal;
+  const paBtn = document.getElementById('myPhoneAuthBtn');
+  if (paBtn) paBtn.onclick = () => openPhoneAuthModal();
   document.getElementById('myPostsBtn').onclick = openMyPostsModal;
   const bmBtn = document.getElementById('myBookmarksBtn');
   if (bmBtn) bmBtn.onclick = openMyBookmarksModal;
