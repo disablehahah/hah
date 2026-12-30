@@ -1143,7 +1143,11 @@
     <div class="ob-sub">무료 계정으로 가입하고 내 동네 인증을 마치면 글쓰기, 공구, 찐후기까지 바로 이용할 수 있습니다.</div>
     <button type="button" class="ob-social-btn ob-kakao" id="obKakaoBtn">카카오로 시작하기</button>
     <button type="button" class="ob-social-btn ob-google" id="obGoogleBtn">Google로 시작하기</button>
-    <button type="button" class="ob-social-btn" id="obGoEmailBtn" style="background:var(--surface);color:var(--ink-1);border-color:var(--line);">이메일로 가입 · 로그인</button>
+    <button type="button" class="ob-social-btn" id="obGoEmailBtn" style="background:var(--surface);color:var(--ink-1);border-color:var(--line);">이메일로 가입하기</button>
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 0 6px;font-size:13px;color:var(--ink-2);">
+      <span>이미 계정이 있으신가요?</span>
+      <button type="button" id="obGoLoginBtn" style="font-size:13px;font-weight:800;color:var(--accent,#0F9F6E);text-decoration:underline;text-underline-offset:3px;padding:4px 2px;">기존 회원 로그인</button>
+    </div>
     <button type="button" class="ob-skip" id="obBrowseBtn">가입 없이 둘러보기</button>
   </div>
   <!-- Step 1b: Dedicated Email Signup / Login Screen -->
@@ -1164,7 +1168,9 @@
       <input class="input" id="obPwInp" type="password" placeholder="6자 이상 입력" autocomplete="new-password" />
     </div>
     <button type="button" class="btn btn-primary" id="obEmailSubmitBtn" style="width:100%;height:46px;font-size:14.5px;border-radius:12px;">가입하고 시작하기</button>
+    <button type="button" id="obForgotPwBtn" class="hidden" style="width:100%;margin-top:10px;padding:6px;font-size:12.5px;font-weight:600;color:var(--ink-3);text-align:center;">비밀번호를 잊으셨나요? 재설정 메일 보내기</button>
     <div id="obErr1" class="otp-err hidden"></div>
+    <div id="obOk1" class="hidden" style="margin-top:10px;padding:10px 12px;border-radius:10px;background:#ECFDF5;color:#065F46;font-size:12.5px;font-weight:600;line-height:1.45;"></div>
   </div>
   <!-- Step 2: GPS Neighborhood Verification -->
   <div class="ob-body hidden" id="obStep2">
@@ -4726,7 +4732,8 @@ const MOLIT_SEED_PINS = [{"id":"molit_11620_1","campusId":"snu","name":"관전 L
     save('jt_browse_only_v1', true);
     hideOnboard();
   });
-  document.getElementById('obGoEmailBtn')?.addEventListener('click', () => { showOnboard('email'); setTimeout(() => document.getElementById('obEmailInp')?.focus(), 80); });
+  document.getElementById('obGoEmailBtn')?.addEventListener('click', () => { setObEmailMode('signup'); showOnboard('email'); setTimeout(() => document.getElementById('obEmailInp')?.focus(), 80); });
+  document.getElementById('obGoLoginBtn')?.addEventListener('click', () => { setObEmailMode('login'); showOnboard('email'); setTimeout(() => document.getElementById('obEmailInp')?.focus(), 80); });
   document.getElementById('obEmailBackBtn')?.addEventListener('click', () => showOnboard(1));
   let obEmailMode = 'signup';
   function setObEmailMode(mode) {
@@ -4742,8 +4749,38 @@ const MOLIT_SEED_PINS = [{"id":"molit_11620_1","campusId":"snu","name":"관전 L
     if (sub) sub.textContent = isSu ? '처음 오셨으면 비밀번호만 정해서 바로 가입할 수 있어요.' : '가입하신 이메일과 비밀번호로 로그인해 주세요.';
     if (submit) submit.textContent = isSu ? '가입하고 시작하기' : '로그인하기';
     if (pw) pw.setAttribute('autocomplete', isSu ? 'new-password' : 'current-password');
+    const titleEl = document.querySelector('#obStepEmail .ob-title');
+    if (titleEl) titleEl.innerHTML = isSu ? '이메일로<br/>회원가입' : '기존 회원<br/>로그인';
+    document.getElementById('obForgotPwBtn')?.classList.toggle('hidden', isSu);
     document.getElementById('obErr1')?.classList.add('hidden');
+    document.getElementById('obOk1')?.classList.add('hidden');
   }
+  document.getElementById('obForgotPwBtn')?.addEventListener('click', async () => {
+    const err = document.getElementById('obErr1');
+    const okBox = document.getElementById('obOk1');
+    err?.classList.add('hidden');
+    okBox?.classList.add('hidden');
+    const email = (document.getElementById('obEmailInp')?.value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      if (err) { err.textContent = '비밀번호를 찾을 이메일 주소를 먼저 입력해 주세요.'; err.classList.remove('hidden'); }
+      return;
+    }
+    const btn = document.getElementById('obForgotPwBtn');
+    const orig = btn.textContent;
+    btn.disabled = true; btn.textContent = '메일 발송 중...';
+    const r = await sbAuthReq('recover', { method: 'POST', body: JSON.stringify({ email, redirect_to: location.origin + location.pathname }) });
+    btn.disabled = false; btn.textContent = orig;
+    if (!r.ok) {
+      if (err) { err.textContent = r.data?.msg || '재설정 메일 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.'; err.classList.remove('hidden'); }
+      return;
+    }
+    if (okBox) { okBox.textContent = `${email}로 비밀번호 재설정 메일을 보냈어요. 메일함을 확인해 주세요.`; okBox.classList.remove('hidden'); }
+  });
+  ['obEmailInp', 'obPwInp'].forEach(id => {
+    document.getElementById(id)?.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); document.getElementById('obEmailSubmitBtn')?.click(); }
+    });
+  });
   document.getElementById('obModeSignupBtn')?.addEventListener('click', () => setObEmailMode('signup'));
   document.getElementById('obModeLoginBtn')?.addEventListener('click', () => setObEmailMode('login'));
   document.getElementById('obEmailSubmitBtn')?.addEventListener('click', async () => {
