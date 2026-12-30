@@ -1283,7 +1283,16 @@
         </div>
       </div>
       <div id="revMapWrap" class="hidden">
+        <form id="revMapSearchForm" onsubmit="return false;" style="position:relative;display:flex;gap:6px;margin-bottom:8px;">
+          <input id="revMapSearchInp" type="search" class="input" placeholder="지도 이동: 강남역, 홍대입구, 과천, 창녕..." style="flex:1;height:38px;font-size:13px;border-radius:10px;padding:0 12px;" autocomplete="off" />
+          <button type="submit" id="revMapSearchBtn" class="btn btn-primary" style="height:38px;padding:0 14px;font-size:13px;border-radius:10px;flex-shrink:0;">이동</button>
+        </form>
+        <div id="revMapSearchResults" class="hidden" style="margin:-4px 0 8px;display:flex;flex-direction:column;gap:4px;max-height:190px;overflow-y:auto;"></div>
         <div class="rev-map-wrap-rel">
+          <div id="revMapZoomCtrl" style="position:absolute;right:10px;bottom:56px;z-index:440;display:flex;flex-direction:column;gap:4px;">
+            <button type="button" id="revMapZoomIn" aria-label="지도 확대" style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.96);border:1px solid #D1D5DB;color:#111827;font-size:18px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,0.12);line-height:1;">+</button>
+            <button type="button" id="revMapZoomOut" aria-label="지도 축소" style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,0.96);border:1px solid #D1D5DB;color:#111827;font-size:18px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,0.12);line-height:1;">−</button>
+          </div>
           <div id="revMapLoadingPill" class="hidden" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:450;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.84);color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.18);">주변 실거래 불러오는 중...</div>
           <div id="revMapBox" class="map-box"></div>
           <button type="button" id="revMapRecenterBtn" class="rev-map-recenter hidden">핀 한눈에</button>
@@ -3905,7 +3914,7 @@ let MOLIT_SEED_PINS = [];
         : '지도를 옮기거나 전국 지역으로 이동해 보세요';
     }
 
-    if (level >= 8) {
+    if (level >= 7) {
       // Wide view: 1 crisp region summary bubble per district
       getRegionGroups(inView).forEach(rg => {
         const wrap = document.createElement('div');
@@ -3927,7 +3936,7 @@ let MOLIT_SEED_PINS = [];
       return;
     }
 
-    if (level >= 6) {
+    if (level >= 5) {
       // Mid view: emerald circular clusters (zero overlap!)
       const gridDeg = level === 7 ? 0.018 : 0.008;
       getClusterGroups(inView, gridDeg).forEach(g => {
@@ -5089,6 +5098,92 @@ let MOLIT_SEED_PINS = [];
   }, 15000);
 })();
   ensureMolitSeedLoaded();
+
+  function panRevMapTo(lat, lng, label) {
+    const la = Number(lat), ln = Number(lng);
+    if (!Number.isFinite(la) || !Number.isFinite(ln)) return;
+    if (revKakaoMap && window.kakao?.maps) {
+      revKakaoMap.setLevel(4);
+      revKakaoMap.panTo(new window.kakao.maps.LatLng(la, ln));
+      setTimeout(() => renderKakaoLayer(getMergedBuildingsForCampus()), 260);
+    } else if (revMapObj) {
+      revMapObj.setView([la, ln], 15);
+      setTimeout(() => renderLeafletLayer(), 260);
+    }
+    const resBox = document.getElementById('revMapSearchResults');
+    if (resBox) { resBox.innerHTML = ''; resBox.classList.add('hidden'); }
+    if (label) showToast(`${label} 위치로 이동했어요.`);
+  }
+
+  async function searchAndMoveRevMap() {
+    const inp = document.getElementById('revMapSearchInp');
+    const resBox = document.getElementById('revMapSearchResults');
+    const q = (inp?.value || '').trim();
+    if (!q || !resBox) return;
+    resBox.classList.remove('hidden');
+    resBox.innerHTML = '<div class="sec-sub" style="padding:8px 10px;">검색 중...</div>';
+
+    let hits = [];
+    // 1) Local CAMPUSES match
+    const qLow = q.toLowerCase();
+    CAMPUSES.filter(c => (c.name + ' ' + (c.sub || '')).toLowerCase().includes(qLow)).slice(0, 3).forEach(c => {
+      hits.push({ title: c.name, sub: c.sub || '집톡 주요 지역', lat: c.lat, lng: c.lng });
+    });
+
+    // 2) Kakao Places keyword search (nationwide!)
+    const ok = await ensureKakao();
+    if (ok && window.kakao?.maps?.services) {
+      const ps = new window.kakao.maps.services.Places();
+      const kHits = await new Promise(resolve => {
+        ps.keywordSearch(q, (data, status) => {
+          if (status === window.kakao.maps.services.Status.OK && Array.isArray(data)) {
+            resolve(data.slice(0, 5).map(d => ({
+              title: d.place_name,
+              sub: d.road_address_name || d.address_name || '',
+              lat: Number(d.y),
+              lng: Number(d.x)
+            })));
+          } else resolve([]);
+        });
+      });
+      kHits.forEach(h => {
+        if (!hits.some(x => Math.abs(x.lat - h.lat) < 0.002 && Math.abs(x.lng - h.lng) < 0.002)) hits.push(h);
+      });
+    }
+
+    if (!hits.length) {
+      resBox.innerHTML = '<div class="sec-sub" style="padding:8px 10px;">검색 결과가 없어요. 동·역·건물 이름으로 다시 검색해 보세요.</div>';
+      return;
+    }
+
+    resBox.innerHTML = hits.slice(0, 6).map((h, i) => `
+      <button type="button" class="menu-row" data-map-hit="${i}" style="border:1px solid var(--line);border-radius:10px;padding:8px 11px;background:var(--surface);">
+        <div style="text-align:left;">
+          <div class="menu-label" style="font-size:13px;">${esc(h.title)}</div>
+          <div class="menu-sub" style="font-size:11.5px;">${esc(h.sub)}</div>
+        </div>
+        <span style="color:var(--accent,#0F9F6E);font-size:12px;font-weight:700;flex-shrink:0;">이동</span>
+      </button>
+    `).join('');
+    resBox.querySelectorAll('[data-map-hit]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const h = hits[Number(btn.dataset.mapHit)];
+        if (h) panRevMapTo(h.lat, h.lng, h.title);
+      });
+    });
+  }
+
+  document.getElementById('revMapSearchForm')?.addEventListener('submit', e => { e.preventDefault(); searchAndMoveRevMap(); });
+  document.getElementById('revMapSearchBtn')?.addEventListener('click', () => searchAndMoveRevMap());
+  document.getElementById('revMapZoomIn')?.addEventListener('click', () => {
+    if (revKakaoMap) { revKakaoMap.setLevel(Math.max(1, revKakaoMap.getLevel() - 1)); setTimeout(() => renderKakaoLayer(getMergedBuildingsForCampus()), 180); }
+    else if (revMapObj) { revMapObj.zoomIn(); }
+  });
+  document.getElementById('revMapZoomOut')?.addEventListener('click', () => {
+    if (revKakaoMap) { revKakaoMap.setLevel(Math.min(13, revKakaoMap.getLevel() + 1)); setTimeout(() => renderKakaoLayer(getMergedBuildingsForCampus()), 180); }
+    else if (revMapObj) { revMapObj.zoomOut(); }
+  });
+
 </script>
 </body>
 </html>
