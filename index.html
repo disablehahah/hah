@@ -863,22 +863,21 @@
   <!-- Step 1b: Dedicated Email Signup / Login Screen -->
   <div class="ob-body hidden" id="obStepEmail">
     <button type="button" id="obEmailBackBtn" style="align-self:flex-start;margin-bottom:14px;font-size:13px;font-weight:700;color:var(--ink-2);">‹ 뒤로</button>
-    <div class="ob-title">이메일로<br/>시작하기</div>
-    <div class="ob-sub">입력하신 이메일로 6자리 인증코드를 보내 드립니다.</div>
+    <div class="ob-title">이메일로<br/>가입 · 로그인</div>
+    <div class="ob-sub" id="obEmailSub">처음 오셨으면 비밀번호만 정해서 바로 가입할 수 있어요.</div>
+    <div style="display:flex;gap:6px;margin-bottom:12px;">
+      <button type="button" class="btn btn-primary" id="obModeSignupBtn" style="flex:1;height:36px;font-size:13px;">회원가입</button>
+      <button type="button" class="btn btn-ghost" id="obModeLoginBtn" style="flex:1;height:36px;font-size:13px;">로그인</button>
+    </div>
     <div class="field" style="margin-bottom:10px;">
       <label>이메일 주소</label>
-      <div style="display:flex;gap:6px;">
-        <input class="input" id="obEmailInp" type="email" inputmode="email" placeholder="name@example.com" autocomplete="email" />
-        <button type="button" class="btn btn-accent" id="obEmailSendBtn" style="height:42px;padding:0 12px;flex-shrink:0;font-size:13px;">인증코드</button>
-      </div>
+      <input class="input" id="obEmailInp" type="email" inputmode="email" placeholder="name@example.com" autocomplete="email" />
     </div>
-    <div class="field hidden" id="obEmailOtpWrap" style="margin-bottom:10px;">
-      <label>인증코드 6자리</label>
-      <div style="display:flex;gap:6px;">
-        <input class="input" id="obEmailOtpInp" type="text" inputmode="numeric" placeholder="이메일로 받은 6자리 코드" maxlength="6" />
-        <button type="button" class="btn btn-primary" id="obEmailVerifyBtn" style="height:42px;padding:0 14px;flex-shrink:0;font-size:13px;">확인</button>
-      </div>
+    <div class="field" style="margin-bottom:12px;">
+      <label>비밀번호 (6자 이상)</label>
+      <input class="input" id="obPwInp" type="password" placeholder="6자 이상 입력" autocomplete="new-password" />
     </div>
+    <button type="button" class="btn btn-primary" id="obEmailSubmitBtn" style="width:100%;height:46px;font-size:14.5px;border-radius:12px;">가입하고 시작하기</button>
     <div id="obErr1" class="otp-err hidden"></div>
   </div>
   <!-- Step 2: GPS Neighborhood Verification -->
@@ -3848,57 +3847,71 @@
   document.getElementById('obGoogleBtn')?.addEventListener('click', () => startOAuth('google'));
   document.getElementById('obGoEmailBtn')?.addEventListener('click', () => { showOnboard('email'); setTimeout(() => document.getElementById('obEmailInp')?.focus(), 80); });
   document.getElementById('obEmailBackBtn')?.addEventListener('click', () => showOnboard(1));
-  document.getElementById('obEmailSendBtn')?.addEventListener('click', async () => {
+  let obEmailMode = 'signup';
+  function setObEmailMode(mode) {
+    obEmailMode = mode;
+    const isSu = mode === 'signup';
+    const bSu = document.getElementById('obModeSignupBtn');
+    const bLi = document.getElementById('obModeLoginBtn');
+    const sub = document.getElementById('obEmailSub');
+    const submit = document.getElementById('obEmailSubmitBtn');
+    const pw = document.getElementById('obPwInp');
+    if (bSu) bSu.className = 'btn ' + (isSu ? 'btn-primary' : 'btn-ghost');
+    if (bLi) bLi.className = 'btn ' + (!isSu ? 'btn-primary' : 'btn-ghost');
+    if (sub) sub.textContent = isSu ? '처음 오셨으면 비밀번호만 정해서 바로 가입할 수 있어요.' : '가입하신 이메일과 비밀번호로 로그인해 주세요.';
+    if (submit) submit.textContent = isSu ? '가입하고 시작하기' : '로그인하기';
+    if (pw) pw.setAttribute('autocomplete', isSu ? 'new-password' : 'current-password');
+    document.getElementById('obErr1')?.classList.add('hidden');
+  }
+  document.getElementById('obModeSignupBtn')?.addEventListener('click', () => setObEmailMode('signup'));
+  document.getElementById('obModeLoginBtn')?.addEventListener('click', () => setObEmailMode('login'));
+  document.getElementById('obEmailSubmitBtn')?.addEventListener('click', async () => {
     const err = document.getElementById('obErr1');
     err.classList.add('hidden');
     const email = (document.getElementById('obEmailInp')?.value || '').trim();
+    const password = (document.getElementById('obPwInp')?.value || '');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       err.textContent = '올바른 이메일 주소를 입력해 주세요.'; err.classList.remove('hidden'); return;
     }
-    const btn = document.getElementById('obEmailSendBtn');
-    btn.disabled = true; btn.textContent = '발송 중';
-    const r = await sbAuthReq('otp', { method: 'POST', body: JSON.stringify({ email, create_user: true }) });
-    btn.disabled = false; btn.textContent = '재전송';
+    if (password.length < 6) {
+      err.textContent = '비밀번호는 6자 이상 입력해 주세요.'; err.classList.remove('hidden'); return;
+    }
+    const btn = document.getElementById('obEmailSubmitBtn');
+    const orig = btn.textContent;
+    btn.disabled = true; btn.textContent = obEmailMode === 'signup' ? '가입 중...' : '로그인 중...';
+    const r = obEmailMode === 'signup'
+      ? await sbAuthReq('signup', { method: 'POST', body: JSON.stringify({ email, password }) })
+      : await sbAuthReq('token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
+    btn.disabled = false; btn.textContent = orig;
     if (!r.ok) {
-      err.textContent = r.data?.msg || r.data?.error_description || '인증코드 발송에 실패했습니다. 잠시 후 다시 시도해 주세요.';
-      err.classList.remove('hidden'); return;
+      const m = r.data?.msg || r.data?.error_description || '';
+      if (obEmailMode === 'signup' && /already|registered/i.test(m)) {
+        setObEmailMode('login');
+        err.textContent = '이미 가입된 이메일입니다. 로그인으로 전환했어요.';
+      } else if (obEmailMode === 'login' && /invalid/i.test(m)) {
+        err.textContent = '이메일 또는 비밀번호가 올바르지 않습니다.';
+      } else {
+        err.textContent = m || '처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
+      }
+      err.classList.remove('hidden');
+      return;
     }
-    document.getElementById('obEmailOtpWrap')?.classList.remove('hidden');
-    showToast('이메일로 6자리 인증코드를 보냈습니다.');
-    document.getElementById('obEmailOtpInp')?.focus();
-  });
-  document.getElementById('obEmailVerifyBtn')?.addEventListener('click', async () => {
-    const err = document.getElementById('obErr1');
-    err.classList.add('hidden');
-    const email = (document.getElementById('obEmailInp')?.value || '').trim();
-    const token = (document.getElementById('obEmailOtpInp')?.value || '').trim();
-    if (!/^\d{6}$/.test(token)) {
-      err.textContent = '이메일로 받은 6자리 숫자를 입력해 주세요.'; err.classList.remove('hidden'); return;
+    if (r.data?.access_token && r.data?.user?.id) {
+      authSession = {
+        access_token: r.data.access_token,
+        refresh_token: r.data.refresh_token || '',
+        expires_at: Math.floor(Date.now() / 1000) + (r.data.expires_in || 3600),
+        user: r.data.user
+      };
+      saveAuth();
+      await fetchMyProfile();
+      refreshAccountUI();
+      showToast(obEmailMode === 'signup' ? '가입 완료! 동네 위치를 인증해 주세요.' : '로그인되었습니다.');
+      showOnboard(2);
+      return;
     }
-    const btn = document.getElementById('obEmailVerifyBtn');
-    btn.disabled = true; btn.textContent = '확인 중';
-    const r = await sbAuthReq('verify', { method: 'POST', body: JSON.stringify({ email, token, type: 'email' }) });
-    btn.disabled = false; btn.textContent = '확인';
-    if (!r.ok || !r.data?.access_token || !r.data?.user?.id) {
-      err.textContent = r.data?.msg || r.data?.error_description || '인증코드가 올바르지 않거나 만료되었습니다.';
-      err.classList.remove('hidden'); return;
-    }
-    authSession = {
-      access_token: r.data.access_token,
-      refresh_token: r.data.refresh_token || '',
-      user: { id: r.data.user.id },
-      email: r.data.user.email || email,
-      provider: 'email'
-    };
-    save('jt_auth_session_v1', authSession);
-    browseOnly = false; save('jt_browse_only_v1', false);
-    sbUpsertProfile();
-    renderMyTab();
-    showOnboard(2);
-  });
-  document.getElementById('obBrowseBtn')?.addEventListener('click', () => {
-    browseOnly = true; save('jt_browse_only_v1', true);
-    hideOnboard();
+    err.textContent = '가입은 접수됐으나 이메일 확인이 필요합니다. 메일함을 확인해 주세요.';
+    err.classList.remove('hidden');
   });
   document.getElementById('obGpsBtn')?.addEventListener('click', async () => {
     const msg = document.getElementById('obGpsMsg');
