@@ -405,7 +405,7 @@
       width: 100%; height: 290px; border-radius: 12px; overflow: hidden;
       border: 1px solid var(--line); background: var(--surface-subtle); margin-top: 10px; position: relative;
     }
-    .rev-map-wrap-rel { position: relative; }
+    .rev-map-wrap-rel { position: relative; isolation: isolate; z-index: 1; }
     .rev-map-legend {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       margin-top: 7px; font-size: 11.5px; color: var(--ink-3);
@@ -477,7 +477,7 @@
     .jt-price-pin.on .pin-cnt { color: rgba(255,255,255,0.92); border-left-color: rgba(255,255,255,0.35); }
     .leaflet-div-icon.jt-pin-wrap { background: transparent !important; border: none !important; overflow: visible !important; }
     .rev-map-preview {
-      position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 450;
+      position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 500;
       background: var(--surface); border: 1px solid var(--line); border-radius: 13px;
       padding: 12px 13px; box-shadow: 0 10px 26px rgba(15,23,42,0.18);
       animation: jtPreviewUp .16s ease-out;
@@ -543,7 +543,7 @@
 
     /* Modal / Full sheet */
     .modal-root {
-      position: fixed; inset: 0; z-index: 100; display: none;
+      position: fixed; inset: 0; z-index: 1200; display: none;
       background: rgba(0,0,0,0.45); align-items: flex-end; justify-content: center;
     }
     .modal-root.open { display: flex; }
@@ -664,7 +664,7 @@
 
     /* Lightbox */
     .lightbox {
-      position: fixed; inset: 0; z-index: 200; background: rgba(5, 7, 10, 0.94);
+      position: fixed; inset: 0; z-index: 1400; background: rgba(5, 7, 10, 0.94);
       display: none; align-items: center; justify-content: center; padding: 20px 14px;
       backdrop-filter: blur(4px);
     }
@@ -786,7 +786,7 @@
     /* Toast */
     .toast {
       position: fixed; left: 50%; bottom: calc(var(--nav-h) + 70px + env(safe-area-inset-bottom));
-      transform: translateX(-50%); z-index: 300;
+      transform: translateX(-50%); z-index: 1500;
       max-width: calc(100vw - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       padding: 9px 16px; border-radius: 999px; background: rgba(17,24,39,0.92); color: #fff;
       font-size: 12.5px; font-weight: 600; pointer-events: none; opacity: 0; transition: opacity 0.2s;
@@ -3522,7 +3522,7 @@ const MOLIT_SEED_PINS = [{"id": "molit_11620_1", "campusId": "snu", "name": "관
     const closeBtn = document.getElementById('rmpCloseBtn');
     if (closeBtn) closeBtn.onclick = e => { e.stopPropagation(); renderMapPreview(null); };
     const openBtn = document.getElementById('rmpOpenSheetBtn');
-    if (openBtn) openBtn.onclick = e => { e.stopPropagation(); openBuildingSheet(b.id); };
+    if (openBtn) openBtn.onclick = e => { e.stopPropagation(); renderMapPreview(null); openBuildingSheet(b.id); };
     const writeBtn = document.getElementById('rmpWriteRevBtn');
     if (writeBtn) writeBtn.onclick = e => { e.stopPropagation(); openReviewWriteModal(b); };
   }
@@ -3674,7 +3674,7 @@ const MOLIT_SEED_PINS = [{"id": "molit_11620_1", "campusId": "snu", "name": "관
           if (revMapCampusId !== c.id) {
             if (list.length >= 2) {
               const bnds = L.latLngBounds(list.map(b => [b.lat, b.lng]));
-              revMapObj.fitBounds(bnds, { padding: [46, 46], maxZoom: 16 });
+              revMapObj.fitBounds(bnds, { padding: [54, 54], maxZoom: 15 });
             } else if (list.length === 1) {
               revMapObj.setView([list[0].lat, list[0].lng], 15);
             } else {
