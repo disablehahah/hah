@@ -447,103 +447,6 @@
       display: inline-flex; align-items: center; gap: 4px;
     }
     .act-btn.liked { border-color: var(--hot); color: var(--hot); background: var(--hot-soft); }
-    .act-btn:active, .react-btn:active, .poll-opt:active, .cmt-like-btn:active, .post-row:active { transform: scale(0.985); }
-    @keyframes reactPop {
-      0% { transform: scale(1); }
-      40% { transform: scale(1.16) translateY(-2px); }
-      72% { transform: scale(0.96); }
-      100% { transform: scale(1); }
-    }
-    .pop-anim { animation: reactPop 0.34s cubic-bezier(.22,1,.36,1); }
-    .react-grid {
-      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
-      margin: 12px 0 8px;
-    }
-    .react-btn {
-      min-height: 46px; padding: 6px 4px; border-radius: 10px;
-      border: 1px solid var(--line); background: var(--surface);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-      color: var(--ink-2); transition: border-color .16s, background .16s, color .16s, transform .1s;
-    }
-    .react-btn .r-ico { font-size: 14px; line-height: 1; }
-    .react-btn .r-lbl { font-size: 10.5px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-    .react-btn .r-cnt { font-size: 10.5px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; line-height: 1; }
-    .react-btn.on {
-      border-color: var(--accent); background: #ECFDF5; color: var(--accent);
-    }
-    .react-btn.on .r-cnt { color: var(--accent); }
-    [data-theme="dark"] .react-btn.on { background: rgba(15,159,110,.16); }
-    .react-meta-line {
-      display: flex; align-items: center; justify-content: space-between; font-size: 11.5px;
-      color: var(--ink-3); margin-bottom: 10px; font-variant-numeric: tabular-nums;
-    }
-    /* 1-second poll card */
-    .poll-card {
-      margin: 10px 0 14px; padding: 12px; border-radius: 12px;
-      border: 1px solid var(--line); background: var(--surface-subtle);
-    }
-    .poll-head {
-      display: flex; align-items: center; justify-content: space-between;
-      font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 8px;
-    }
-    .poll-head span:last-child { color: var(--ink-3); font-weight: 600; font-size: 11.5px; font-variant-numeric: tabular-nums; }
-    .poll-opt {
-      position: relative; width: 100%; min-height: 40px; padding: 8px 11px;
-      margin-bottom: 6px; border-radius: 9px; overflow: hidden;
-      border: 1px solid var(--line-strong); background: var(--surface);
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      text-align: left; font-size: 13px; font-weight: 600; color: var(--ink);
-      transition: border-color .16s, transform .1s;
-    }
-    .poll-opt:last-child { margin-bottom: 0; }
-    .poll-fill {
-      position: absolute; inset: 0 auto 0 0; width: 0%;
-      background: rgba(15,159,110,.10);
-      transition: width .38s cubic-bezier(.22,1,.36,1); pointer-events: none;
-    }
-    .poll-opt.picked { border-color: var(--accent); }
-    .poll-opt.picked .poll-fill { background: rgba(15,159,110,.20); }
-    .poll-lbl { position: relative; z-index: 1; }
-    .poll-opt.picked .poll-lbl { color: var(--accent); font-weight: 800; }
-    .poll-pct {
-      position: relative; z-index: 1; font-size: 12px; font-weight: 800;
-      color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap;
-    }
-    .poll-opt.picked .poll-pct { color: var(--accent); }
-    .poll-tag {
-      display: inline-flex; align-items: center; font-size: 10px; font-weight: 700;
-      padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line-strong);
-      color: var(--ink-2); background: var(--surface-subtle); flex-shrink: 0;
-    }
-    .poll-builder {
-      border: 1px solid var(--line); border-radius: 10px; padding: 10px;
-      background: var(--surface-subtle); margin-top: 6px;
-    }
-    .poll-builder .input { margin-bottom: 6px; height: 38px; font-size: 13px; }
-    .poll-toggle-btn {
-      width: 100%; height: 38px; border-radius: 9px; border: 1px dashed var(--line-strong);
-      background: var(--surface); color: var(--ink-2); font-size: 12.5px; font-weight: 700;
-    }
-    .poll-toggle-btn.on { border-style: solid; border-color: var(--accent); color: var(--accent); background: #ECFDF5; }
-    /* BEST comment & comment like */
-    .cmt-item.best {
-      padding: 11px 12px; margin: 6px 0 8px; border-radius: 10px;
-      border: 1px solid rgba(15,159,110,.30); background: #F3FAF7;
-    }
-    [data-theme="dark"] .cmt-item.best { background: rgba(15,159,110,.10); border-color: rgba(15,159,110,.38); }
-    .best-badge {
-      display: inline-block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.02em;
-      color: #fff; background: var(--accent); padding: 1px 5px; border-radius: 4px;
-      margin-right: 4px; vertical-align: 1px;
-    }
-    .cmt-like-btn {
-      display: inline-flex; align-items: center; gap: 3px;
-      font-size: 11.5px; font-weight: 700; color: var(--ink-3);
-      padding: 2px 6px; border-radius: 999px; border: 1px solid transparent;
-      font-variant-numeric: tabular-nums; transition: color .15s, background .15s, border-color .15s;
-    }
-    .cmt-like-btn.on { color: var(--accent); border-color: rgba(15,159,110,.28); background: #ECFDF5; }
-    [data-theme="dark"] .cmt-like-btn.on { background: rgba(15,159,110,.18); }
     .cmt-list { margin-top: 4px; }
     .cmt-item { padding: 11px 0; border-bottom: 1px solid var(--line); }
     .cmt-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 3px; }
@@ -734,25 +637,131 @@
     .range-val { width: 28px; text-align: right; font-weight: 800; color: var(--accent); font-size: 13px; flex-shrink: 0; }
     .bldg-sub-scores { font-size: 11px; color: var(--ink-3); margin-top: 3px; }
 
-    /* === v59 3-Pillar Differentiation (Free · Studio/Villa · 100% Anon) === */
-    .htype-strip {
-      display: flex; align-items: center; gap: 6px; padding: 7px 16px;
-      background: var(--surface); border-bottom: 1px solid var(--line);
-      overflow-x: auto; scrollbar-width: none;
+    /* v60 Practical Community Interactions (clean, no emoji/gradient) */
+    .warm-hello { display: none !important; }
+    .tag-poll {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      color: var(--accent); background: var(--accent-soft);
+      padding: 1px 6px; border-radius: 4px; margin-right: 4px; vertical-align: 1px;
     }
-    .htype-strip::-webkit-scrollbar { display: none; }
-    .htype-lbl { font-size: 11px; font-weight: 700; color: var(--ink-3); flex-shrink: 0; margin-right: 2px; }
-    .htype-chip {
-      height: 24px; padding: 0 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
-      color: var(--ink-2); background: var(--surface-subtle); border: 1px solid transparent; flex-shrink: 0;
+    .gg-last-seat {
+      display: inline-block; font-size: 11px; font-weight: 800;
+      color: var(--danger); background: #FEF2F2; border: 1px solid #FECACA;
+      padding: 1px 6px; border-radius: 4px;
     }
-    .htype-chip.on { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); font-weight: 800; }
-    .anon-note {
-      font-size: 11.5px; color: var(--ink-3); background: var(--surface-subtle);
-      border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-top: 10px;
-      line-height: 1.45;
+    html[data-theme="dark"] .gg-last-seat { background: #3B1818; border-color: #7F1D1D; }
+    .gg-phone-tag {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      color: var(--ink-2); background: var(--surface-subtle); border: 1px solid var(--line);
+      padding: 1px 6px; border-radius: 4px;
     }
+    .gg-notice-box {
+      margin-top: 8px; padding: 9px 11px; border-radius: 8px;
+      background: var(--surface-subtle); border: 1px solid var(--line);
+      font-size: 12.5px; color: var(--ink-1); line-height: 1.45;
+    }
+    .gg-notice-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 3px; font-size: 11.5px; font-weight: 700; color: var(--accent);
+    }
+    .gg-notice-edit-btn {
+      font-size: 11.5px; font-weight: 600; color: var(--ink-2); text-decoration: underline;
+    }
+    /* Poll */
+    .poll-card {
+      border: 1px solid var(--line); border-radius: 10px;
+      padding: 12px; margin: 12px 0; background: var(--surface);
+    }
+    .poll-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--ink-2); margin-bottom: 8px; font-weight: 600;
+    }
+    .poll-opt {
+      position: relative; width: 100%; text-align: left;
+      padding: 10px 12px; margin-top: 6px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--surface);
+      overflow: hidden; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; font-size: 13.5px; color: var(--ink-1); cursor: pointer;
+    }
+    .poll-opt.sel { border-color: var(--accent); }
+    .poll-bar {
+      position: absolute; inset: 0 auto 0 0; background: var(--accent-soft);
+      z-index: 0; transition: width .22s ease; pointer-events: none;
+    }
+    .poll-opt-label, .poll-opt-pct { position: relative; z-index: 1; }
+    .poll-opt-label { display: flex; align-items: center; gap: 7px; font-weight: 500; }
+    .poll-opt.sel .poll-opt-label { font-weight: 700; color: var(--accent); }
+    .poll-opt-pct { font-size: 12px; font-weight: 700; color: var(--ink-2); flex-shrink: 0; }
+    .poll-check-dot {
+      width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--ink-3);
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      font-size: 10px; line-height: 1; color: #fff; background: transparent;
+    }
+    .poll-check-dot.radio { border-radius: 50%; }
+    .poll-opt.sel .poll-check-dot { border-color: var(--accent); background: var(--accent); }
+    .poll-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 10px; font-size: 12px; color: var(--ink-3);
+    }
+    .poll-builder {
+      border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+      margin-top: 8px; background: var(--surface-subtle);
+    }
+    .poll-builder .input { margin-bottom: 6px; background: var(--surface); }
+    .poll-multi-row {
+      display: flex; align-items: center; gap: 7px; margin-top: 6px;
+      font-size: 13px; color: var(--ink-2); cursor: pointer;
+    }
+    /* Action bar clean icons */
+    .act-btn svg { vertical-align: -2px; margin-right: 3px; }
+    .act-btn.saved { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+    /* Comment BEST & like */
+    .cmt-item.best {
+      background: var(--accent-soft); border-radius: 8px;
+      padding: 10px 10px; margin: 4px 0 8px; border: 1px solid rgba(15,159,110,0.22);
+    }
+    .best-badge {
+      display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: 0.3px;
+      color: #fff; background: var(--accent); padding: 1px 5px; border-radius: 4px;
+      margin-right: 5px; vertical-align: 1px;
+    }
+    .cmt-like-btn {
+      font-size: 11.5px; color: var(--ink-3); font-weight: 600;
+      padding: 2px 6px; border-radius: 5px; border: 1px solid transparent;
+    }
+    .cmt-like-btn.on { color: var(--accent); border-color: rgba(15,159,110,0.3); background: var(--accent-soft); }
+    /* Feature keywords & rent compare badge */
+    .kw-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .kw-pill {
+      padding: 6px 10px; border-radius: 7px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+    }
+    .kw-pill.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .kw-pill.warn.on { border-color: var(--danger); background: #FEF2F2; color: var(--danger); }
+    html[data-theme="dark"] .kw-pill.warn.on { background: #3B1818; border-color: #7F1D1D; }
+    .kw-top-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+    .kw-top-badge {
+      font-size: 12px; font-weight: 700; padding: 4px 8px; border-radius: 6px;
+      background: var(--surface-subtle); border: 1px solid var(--line); color: var(--ink-1);
+    }
+    .kw-top-badge.neg { color: var(--danger); background: #FEF2F2; border-color: #FECACA; }
+    html[data-theme="dark"] .kw-top-badge.neg { background: #3B1818; border-color: #7F1D1D; }
+    .rent-cmp-badge {
+      display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700;
+      padding: 3px 8px; border-radius: 5px;
+      background: var(--surface-subtle); color: var(--ink-2); border: 1px solid var(--line);
+    }
+    .rent-cmp-badge.cheap { color: var(--accent); background: var(--accent-soft); border-color: rgba(15,159,110,0.28); }
+    .rent-cmp-badge.high { color: var(--danger); background: #FEF2F2; border-color: #FECACA; }
+    html[data-theme="dark"] .rent-cmp-badge.high { background: #3B1818; border-color: #7F1D1D; }
+    .phone-notice {
+      font-size: 12px; line-height: 1.45; color: var(--ink-2);
+      background: var(--surface-subtle); border: 1px solid var(--line);
+      border-radius: 8px; padding: 8px 10px; margin-top: 6px;
+    }
+
   </style>
+  <script src="./kakao-config.js"></script>
 </head>
 <body>
 <div id="jtSplash" aria-label="집톡">
@@ -791,7 +800,7 @@
       <div class="cat-strip" id="catStrip"></div>
       <div class="board-bar-row2">
         <div class="scope-toggle">
-          <button type="button" class="scope-btn" id="scopeAptBtn">우리 건물</button>
+          <button type="button" class="scope-btn" id="scopeAptBtn">우리 아파트</button>
           <button type="button" class="scope-btn on" id="scopeLocalBtn">우리 동네</button>
         </div>
         <div class="bar-right">
@@ -814,18 +823,16 @@
       <button type="button" class="btn btn-ghost" id="searchClearBtn" style="height:36px;padding:0 10px;">닫기</button>
     </div>
 
-    <div class="htype-strip" id="boardHtypeStrip"></div>
-    <div id="warmHelloBar" class="warm-hello"></div>
     <div id="hotWrap"></div>
     <div id="postList" class="post-list"></div>
   </main>
 
-  <!-- Tab 2: 집 후기 (심플 주소 검색 + 시세 비교 + 건물 평점) -->
+  <!-- Tab 2: 찐후기 (심플 주소 검색 + 시세 비교 + 건물 평점) -->
   <main id="tab-reviews" class="hidden">
     <div id="revRecentBar" class="rev-recent-bar hidden"></div>
     <section class="section">
-      <div class="sec-title">집 후기</div>
-      <div class="sec-sub">후기 강제·유료 열람 없이 원룸·빌라·오피스텔 실거주 후기를 무료로 볼 수 있어요.</div>
+      <div class="sec-title">찐후기</div>
+      <div class="sec-sub">건물별 실거주 후기와 동네 월세 시세를 확인하세요.</div>
       <div class="search-row">
         <input class="input" id="addrQuery" type="search" placeholder="주소나 건물 이름 검색" />
         <button type="button" class="btn btn-accent" id="addrSearchBtn">검색</button>
@@ -866,7 +873,7 @@
   <main id="tab-my" class="hidden">
     <div class="stat-3">
       <div class="stat-cell"><div class="stat-num" id="statMyPosts">0</div><div class="stat-lbl">내가 쓴 글</div></div>
-      <div class="stat-cell"><div class="stat-num" id="statMyReviews">0</div><div class="stat-lbl">집 후기</div></div>
+      <div class="stat-cell"><div class="stat-num" id="statMyReviews">0</div><div class="stat-lbl">찐후기</div></div>
       <div class="stat-cell"><div class="stat-num" id="statMyLikes">0</div><div class="stat-lbl">받은 공감</div></div>
     </div>
     <button type="button" class="menu-row" id="myAuthBtn">
@@ -874,7 +881,7 @@
       <span class="menu-right"><span class="auth-badge" id="myAuthBadge">미인증</span><span style="color:var(--ink-3);">›</span></span>
     </button>
     <button type="button" class="menu-row" id="myAptBtn">
-      <div><div class="menu-label">우리 건물·아파트 인증</div><div class="menu-sub" id="myAptSub">GPS 자동 감지 또는 주소 검색으로 선택</div></div>
+      <div><div class="menu-label">우리 아파트 찾기</div><div class="menu-sub" id="myAptSub">GPS 자동 감지 또는 주소 검색으로 선택</div></div>
       <span class="menu-right"><span class="auth-badge" id="myAptBadge">미설정</span><span style="color:var(--ink-3);">›</span></span>
     </button>
     <button type="button" class="menu-row" id="myNickBtn">
@@ -883,6 +890,10 @@
     </button>
     <button type="button" class="menu-row" id="myPostsBtn">
       <div><div class="menu-label">내가 쓴 글 보기</div><div class="menu-sub">작성한 글 모아보기 및 수정·삭제</div></div>
+      <span style="color:var(--ink-3);">›</span>
+    </button>
+    <button type="button" class="menu-row" id="myBookmarksBtn">
+      <div><div class="menu-label">스크랩한 글</div><div class="menu-sub" id="myBookmarksSub">저장해 둔 게시글 모아보기</div></div>
       <span style="color:var(--ink-3);">›</span>
     </button>
     <button type="button" class="menu-row" id="myGongguBtn">
@@ -913,7 +924,7 @@
     </button>
     <button type="button" class="bnav-btn" data-tab="reviews">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-      <span>집 후기</span>
+      <span>찐후기</span>
     </button>
     <button type="button" class="bnav-btn" data-tab="my">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -941,7 +952,6 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script src="kakao-config.js"></script>
 <script>
 (() => {
   const IS_WEB = true;
@@ -1062,8 +1072,8 @@
   ];
 
   const REGIONS = ['전체', '서울', '경기', '인천', '경남', '부산·울산', '대구·경북', '대전·세종·충청', '광주·전라', '강원·제주'];
-  const BOARD_CATS = ['전체', '인기', '층간소음', '관리비', '집주인', '하자·벌레', '보증금·계약', '공구'];
-  const WRITE_CATS = ['층간소음', '관리비', '집주인', '하자·벌레', '보증금·계약', '공구'];
+  const BOARD_CATS = ['전체', '인기', '자유', '공구', '정보', '생활', '친목'];
+  const WRITE_CATS = ['자유', '공구', '정보', '생활', '친목'];
   const SOCIAL_SUBTAGS = ['혼밥', '산책', '배달나눔', '동네친구', '운동'];
   const ALL_DISTRICT = { id: 'all', name: '우리 동네 선택', region: '전국', area: '눌러서 내 동네 인증하기', lat: 36.3504, lng: 127.3845, isAll: true };
 
@@ -1084,41 +1094,15 @@
   let buildings = load('jt_addr_bldgs', []);
   let reviews = load('jt_addr_reviews', []);
   let likes = load('jt_c_likes', {});
+  let myBookmarks = load('jt_bookmarks_v1', {});
+  let myPollVotes = load('jt_poll_votes_v2', {});
+  let pollTallies = load('jt_poll_tallies_v2', {});
+  let myCmtLikes = load('jt_cmt_likes_v2', {});
+  let cmtLikeCnts = load('jt_cmt_like_cnts_v2', {});
+  let myGongguPhone = load('jt_gg_phone', '');
+  const REVIEW_KEYWORDS = ['채광 좋음', '수압 좋음', '방음 좋음', '치안 좋음', '소음 주의', '벌레 주의', '관리비 높음', '주차 불편'];
+  const REVIEW_NEG_KWS = new Set(['소음 주의', '벌레 주의', '관리비 높음', '주차 불편']);
   let myGongguJoins = load('jt_gg_joins', {});
-  let myReactions = load('jt_reactions_v1', {});
-  let reactionCounts = load('jt_reaction_cnts_v1', {});
-  let myPollVotes = load('jt_poll_votes_v1', {});
-  let pollTallies = load('jt_poll_tallies_v1', {});
-  let myCmtLikes = load('jt_cmt_likes_v1', {});
-  let cmtLikeCounts = load('jt_cmt_like_cnts_v1', {});
-  const REACT_TYPES = [
-    { key: 'ok',  ico: '👍', lbl: '인정' },
-    { key: 'lol', ico: '😂', lbl: '웃김' },
-    { key: 'thx', ico: '🙏', lbl: '감사' },
-    { key: 'me2', ico: '🙋', lbl: '우리집도요' }
-  ];
-  function parsePostBody(raw) {
-    const s = String(raw || '');
-    const m = s.match(/\n?\n?\[\[POLL:([^\]]+)\]\]\s*$/);
-    if (!m) return { text: s, poll: null };
-    const opts = m[1].split('|').map(x => x.trim()).filter(Boolean).slice(0, 4);
-    const text = s.slice(0, m.index).trimEnd();
-    return { text, poll: opts.length >= 2 ? opts : null };
-  }
-  function encodePostBody(text, pollOpts) {
-    const clean = String(text || '').trim();
-    const opts = (pollOpts || []).map(x => String(x || '').replace(/[\[\]|]/g, '').trim()).filter(Boolean).slice(0, 4);
-    if (opts.length < 2) return clean;
-    return `${clean}\n\n[[POLL:${opts.join('|')}]]`;
-  }
-  function getReactMap(p) {
-    const stored = reactionCounts[p.id];
-    const base = { ok: 0, lol: 0, thx: 0, me2: 0, ...(stored || {}) };
-    const sum = base.ok + base.lol + base.thx + base.me2;
-    const totalLikes = Math.max(0, Number(p.likes || 0));
-    if (totalLikes > sum) base.ok += (totalLikes - sum);
-    return base;
-  }
   let reportedPosts = load('jt_reported_posts', {});
   let myNick = load('jt_my_nick', '익명');
   let anonId = load('jt_anon_id', null);
@@ -1259,7 +1243,7 @@
       body: JSON.stringify({
         id: p.id, campus_id: p.campusId, cat: p.cat,
         title: encodePostTitle(p),
-        body: p.body, likes: p.likes || 0,
+        body: encodePostBodyMeta(p), likes: p.likes || 0,
         verified: !!myAptVerified || !!verifiedRegion,
         photo: p.photo || '', ts: p.createdAt
       })
@@ -1293,10 +1277,76 @@
         bldg_addr: bldg.address, lat: Number(bldg.lat), lng: Number(bldg.lng),
         type: r.type, rent: r.rent || '',
         sound: r.sound, bug: r.bug, fee: r.fee, safe: r.safe,
-        pros: r.pros || '', cons: r.cons || '',
+        pros: encodeReviewProsMeta(r.pros, r.keywords), cons: r.cons || '',
         verified: !!verifiedRegion, ts: r.createdAt
       })
     });
+  }
+  function maskPhone(raw) {
+    const d = String(raw || '').replace(/\D/g, '');
+    if (d.length === 11) return `${d.slice(0,3)}-****-${d.slice(7)}`;
+    if (d.length === 10) return `${d.slice(0,3)}-***-${d.slice(6)}`;
+    return '확인됨';
+  }
+  function isValidPhone(raw) {
+    return /^01[016789]-?\d{3,4}-?\d{4}$/.test(String(raw || '').trim());
+  }
+  function parsePostBodyMeta(rawBody) {
+    const s = String(rawBody || '');
+    const m = s.match(/\n?<!--jt:(\{[\s\S]*?\})-->\s*$/);
+    if (!m) return { body: s, poll: null, ggNotice: '', ggPhoneOk: false };
+    let meta = {};
+    try { meta = JSON.parse(m[1]) || {}; } catch { meta = {}; }
+    const poll = (meta.poll && Array.isArray(meta.poll.opts) && meta.poll.opts.length >= 2)
+      ? { opts: meta.poll.opts.slice(0, 4).map(x => String(x || '').trim()).filter(Boolean), multi: !!meta.poll.multi }
+      : null;
+    return {
+      body: s.slice(0, m.index).trimEnd(),
+      poll: (poll && poll.opts.length >= 2) ? poll : null,
+      ggNotice: String(meta.ggNotice || '').trim(),
+      ggPhoneOk: !!meta.ggPhoneOk
+    };
+  }
+  function encodePostBodyMeta(p) {
+    const clean = String(p.body || '').trim();
+    const meta = {};
+    if (p.poll && Array.isArray(p.poll.opts) && p.poll.opts.length >= 2) {
+      meta.poll = { opts: p.poll.opts.slice(0, 4), multi: !!p.poll.multi };
+    }
+    if (p.cat === '공구' && p.ggNotice) meta.ggNotice = String(p.ggNotice).trim();
+    if (p.cat === '공구' && p.ggPhoneOk) meta.ggPhoneOk = true;
+    return Object.keys(meta).length ? `${clean}\n<!--jt:${JSON.stringify(meta)}-->` : clean;
+  }
+  function parseReviewProsMeta(rawPros) {
+    const s = String(rawPros || '');
+    const m = s.match(/^\[kw:([^\]]*)\]\s*/);
+    if (!m) return { pros: s, keywords: [] };
+    const keywords = m[1].split('|').map(x => x.trim()).filter(x => REVIEW_KEYWORDS.includes(x));
+    return { pros: s.slice(m[0].length), keywords };
+  }
+  function encodeReviewProsMeta(pros, keywords) {
+    const kws = Array.isArray(keywords) ? keywords.filter(x => REVIEW_KEYWORDS.includes(x)) : [];
+    const clean = String(pros || '').trim();
+    return kws.length ? `[kw:${kws.join('|')}] ${clean}`.trim() : clean;
+  }
+  function getRentCompareBadge(rentStr, campusId) {
+    if (!rentStr) return null;
+    const nums = String(rentStr).replace(/,/g, '').match(/\d+(?:\.\d+)?/g);
+    if (!nums || !nums.length) return null;
+    let monthly = 0;
+    if (nums.length >= 2) {
+      monthly = parseFloat(nums[1]) + (nums.length >= 3 ? parseFloat(nums[2]) : 0);
+    } else {
+      monthly = parseFloat(nums[0]);
+    }
+    if (!Number.isFinite(monthly) || monthly <= 0 || monthly > 1000) return null;
+    const c = allCampuses().find(x => x.id === campusId) || curCampus();
+    const refRaw = c && c.rentRef && c.rentRef.one ? parseRentNum(c.rentRef.one) : 9999;
+    if (!refRaw || refRaw >= 9000) return null;
+    const diff = Math.round(monthly - refRaw);
+    if (diff <= -3) return { cls: 'cheap', text: `동네 평균보다 ${Math.abs(diff)}만 원 저렴` };
+    if (diff >= 3) return { cls: 'high', text: `동네 평균보다 ${diff}만 원 높음` };
+    return { cls: '', text: '동네 평균 수준' };
   }
   function parsePostMetaTitle(raw) {
     let s = String(raw || '');
@@ -1344,11 +1394,11 @@
   }
   function mapPostRow(r, prev) {
     const pt = parsePostMetaTitle(r.title);
-    const normCat = WRITE_CATS.includes(r.cat) ? r.cat
-      : (r.cat === '제보' || r.cat === '생활') ? '층간소음'
-      : (r.cat === '질문' || r.cat === '정보') ? '보증금·계약'
+    const parsedBody = parsePostBodyMeta(r.body);
+    const normCat = (r.cat === '관리비' || r.cat === '제보') ? '생활'
+      : (r.cat === '집주인' || r.cat === '질문') ? '정보'
       : (r.cat === '나눔') ? '공구'
-      : '층간소음';
+      : (WRITE_CATS.includes(r.cat) ? r.cat : '자유');
     return {
       id: r.id, campusId: r.campus_id, cat: normCat,
       apt: pt.apt || (prev ? prev.apt : ''),
@@ -1358,7 +1408,10 @@
       ggMax: normCat === '공구' ? (pt.ggMax || (prev ? prev.ggMax : 0)) : 0,
       ggPlace: normCat === '공구' ? (pt.ggPlace || (prev ? prev.ggPlace : '')) : '',
       subtag: pt.subtag,
-      title: pt.title, body: r.body,
+      title: pt.title, body: parsedBody.body,
+      poll: parsedBody.poll || (prev ? prev.poll : null),
+      ggNotice: normCat === '공구' ? (parsedBody.ggNotice || (prev ? prev.ggNotice : '')) : '',
+      ggPhoneOk: normCat === '공구' ? (parsedBody.ggPhoneOk || (prev ? prev.ggPhoneOk : false)) : false,
       author: pt.author || r.author || (prev ? prev.author : '익명'),
       likes: Number(r.likes || 0), photo: r.photo || null,
       createdAt: Number(r.ts || r.created_at || Date.now()),
@@ -1393,7 +1446,7 @@
           id: r.id, bldgId: r.bldg_id, campusId: r.campus_id, type: r.type || r.house_type || '원룸',
           rent: r.rent || '', sound: Number(r.sound||3), bug: Number(r.bug||3),
           fee: Number(r.fee||3), safe: Number(r.safe||3),
-          pros: r.pros || '', cons: r.cons || '', createdAt: Number(r.ts || r.created_at || Date.now())
+          pros: parseReviewProsMeta(r.pros).pros, keywords: parseReviewProsMeta(r.pros).keywords, cons: r.cons || '', createdAt: Number(r.ts || r.created_at || Date.now())
         });
       });
       buildings = [...bMap.values()];
@@ -1589,18 +1642,10 @@
     if (cat === '제보') return 'tag report';
     return 'tag';
   }
-  function warmGreetingText() {
-    const c = splitDistrictLabel(curCampus()).main;
-    if (lurkCampusId) return `<b>${esc(c)}</b> 무료 열람 중 · 원룸/빌라/오피스텔 100% 익명 썰 (읽기 전용)`;
-    if (feedScope === 'apt' && myApt) return `<b>${esc(myApt)}</b> 입주민 100% 익명 공간 · 열람 제한·유료 없음`;
-    return `<b>${esc(c)}</b> · 무료 전체 열람 · 원룸/빌라 특화 · 100% 익명`;
-  }
   function renderBoard() {
     renderCatStrip();
     document.getElementById('scopeAptBtn').classList.toggle('on', feedScope === 'apt');
     document.getElementById('scopeLocalBtn').classList.toggle('on', feedScope === 'local');
-    const wh = document.getElementById('warmHelloBar');
-    if (wh) wh.innerHTML = warmGreetingText();
 
     const aptNorm = (myApt || '').trim().toLowerCase();
     const base = posts.filter(p => {
@@ -1616,7 +1661,7 @@
     const hotEl = document.getElementById('hotWrap');
     const lurkBanner = lurkCampusId ? `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 14px 4px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;">
-        <span>👀 다른 동네 눈팅 중 (읽기 전용)</span>
+        <span>다른 동네 눈팅 중 (읽기 전용)</span>
         <button type="button" id="exitLurkBtn" style="font-size:11.5px;font-weight:800;color:var(--accent);text-decoration:underline;">내 동네로</button>
       </div>` : '';
     const hotCandidates = [...base]
@@ -1663,7 +1708,7 @@
       if (feedScope === 'apt') {
         listEl.innerHTML = `
           <div class="empty-wrap" style="padding:56px 20px;text-align:center;">
-            <div class="empty-title" style="margin-bottom:4px;">${!aptNorm ? '우리 아파트를 먼저 찾아 주세요.' : '아직 우리 건물 첫 제보가 없어요'}</div>
+            <div class="empty-title" style="margin-bottom:4px;">${!aptNorm ? '우리 아파트를 먼저 찾아 주세요.' : '아직 등록된 글이 없어요'}</div>
             <div class="sec-sub" style="margin-bottom:16px;">${!aptNorm ? 'GPS 자동 감지나 주소 검색으로 선택하면 입주민 글만 모아볼 수 있어요.' : `${esc(myApt)} 이웃들의 첫 소식을 기다리고 있어요.`}</div>
             <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
               ${!aptNorm ? '<button type="button" class="btn btn-accent" id="setAptNowBtn">우리 아파트 찾기</button>' : ''}
@@ -1678,8 +1723,8 @@
       }
       listEl.innerHTML = `
         <div class="empty-wrap" style="padding:56px 20px;text-align:center;">
-          <div class="empty-title" style="margin-bottom:6px;">${searchQuery ? '찾으시는 이야기가 아직 없어요.' : '아직 올라온 익명 제보가 없어요.'}</div>
-          <div class="sec-sub">${searchQuery ? '다른 검색어로 천천히 찾아보세요.' : '관리비·층간소음·집주인·하자 썰을 익명으로 첫 제보해 보세요.'}</div>
+          <div class="empty-title" style="margin-bottom:6px;">${searchQuery ? '찾으시는 이야기가 아직 없어요.' : '등록된 글이 없습니다.'}</div>
+          <div class="sec-sub">${searchQuery ? '다른 검색어로 천천히 찾아보세요.' : '첫 글을 작성해 보세요.'}</div>
         </div>`;
       return;
     }
@@ -1697,8 +1742,8 @@
           <div class="post-main">
             <div class="post-title-line">
               <span class="${bracketCls}">[${esc(p.cat)}]</span>
-              ${isGonggu ? `<span class="gonggu-state ${gs==='마감'?'closed':''}">${esc(gs)}</span>` : (p.subtag ? `<span class="gonggu-state" style="background:var(--surface-subtle);color:var(--ink-2);">${esc(p.subtag)}</span>` : '')}
-              ${parsePostBody(p.body).poll ? `<span class="poll-tag">투표</span>` : ''}
+              ${isGonggu ? `<span class="gonggu-state ${gs==='마감'?'closed':''}">${esc(gs)}</span>` : ''}
+              ${p.poll ? `<span class="tag-poll">투표</span>` : ''}
               <span class="post-title" style="${gs==='마감'?'color:var(--ink-3);':''}">${esc(p.title)}</span>
               ${cCnt > 0 ? `<span class="post-cmt-inline">[${cCnt}]</span>` : ''}
               ${isNew ? `<span class="badge-new" aria-label="새 글">N</span>` : ''}
@@ -1706,6 +1751,8 @@
             ${isGonggu && (p.ggPrice || p.ggMax > 0 || p.ggPlace) ? `
               <div class="gg-row-bar">
                 ${p.ggMax > 0 ? `<span class="gg-row-pill ${gs==='마감'?'closed':''}">${p.ggJoined||0}/${p.ggMax}명</span>` : ''}
+                ${p.ggMax > 0 && gs !== '마감' && (p.ggMax - (p.ggJoined||0) === 1) ? `<span class="gg-last-seat">1자리 남음</span>` : ''}
+                ${p.ggPhoneOk ? `<span class="gg-phone-tag">연락처 확인됨</span>` : ''}
                 ${p.ggPrice ? `<span>1인 ${esc(p.ggPrice)}</span>` : ''}
                 ${p.ggPlace ? `<span>· ${esc(p.ggPlace)}</span>` : ''}
               </div>` : ''}
@@ -1715,7 +1762,7 @@
               <span>·</span>
               <span>${relTime(p.createdAt)}</span>
               <span>·</span>
-              <span class="m-like">${isLiked?'♥':'♡'} ${p.likes||0}</span>
+              <span class="m-like">${isLiked?'<b>공감</b>':'공감'} ${p.likes||0}</span>
             </div>
           </div>
           ${p.photo ? `<img class="post-thumb" src="${p.photo}" alt="" loading="lazy" />` : ''}
@@ -1733,6 +1780,7 @@
     openDetailPostId = postId;
     const isMine = !!myPostIds[p.id];
     const isLiked = !!likes[p.id];
+    const isSaved = !!myBookmarks[p.id];
     const dName = allCampuses().find(x => x.id === p.campusId)?.name || '전국';
     openModal({
       title: `${p.cat} 게시판`,
@@ -1753,10 +1801,15 @@
           const m = Math.max(0, Number(p.ggMax || 0));
           const pct = m > 0 ? Math.min(100, Math.round((j / m) * 100)) : 0;
           const joined = !!myGongguJoins[p.id];
+          const oneLeft = !isCl && m > 0 && (m - j === 1);
           return `
             <div class="gg-card ${isCl ? 'closed' : ''}">
               <div class="gg-top">
-                <span class="gg-badge">${isCl ? '공구 마감' : '공동구매 모집중'}</span>
+                <span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span class="gg-badge">${isCl ? '공구 마감' : '공동구매 모집중'}</span>
+                  ${oneLeft ? `<span class="gg-last-seat">1자리 남음</span>` : ''}
+                  ${p.ggPhoneOk ? `<span class="gg-phone-tag">작성자 연락처 확인됨</span>` : ''}
+                </span>
                 ${m > 0 ? `<span class="gg-count">${j} / ${m}명</span>` : ''}
               </div>
               ${m > 0 ? `<div class="gg-track"><div class="gg-fill" style="width:${pct}%;"></div></div>` : ''}
@@ -1765,22 +1818,31 @@
                   <div class="gg-meta-box"><div class="gg-meta-lbl">1인당 금액</div><div class="gg-meta-val">${esc(p.ggPrice || '미정')}</div></div>
                   <div class="gg-meta-box"><div class="gg-meta-lbl">만남 / 시간</div><div class="gg-meta-val">${esc(p.ggPlace || '댓글로 협의')}</div></div>
                 </div>` : ''}
-              <button type="button" class="btn ${isCl && !joined ? 'btn-ghost' : (joined ? 'btn-ghost' : 'btn-primary')}" id="dtJoinGongguBtn" style="width:100%;height:42px;" ${isCl && !joined ? 'disabled' : ''}>
-                ${joined ? '참여 중 · 클릭해서 취소' : (isCl ? '모집이 마감됐어요' : (m > 0 ? `함께 참여하기 (+1자리)` : '참여 의사 남기기'))}
+              ${(p.ggNotice || isMine) ? `
+                <div class="gg-notice-box" id="ggNoticeBox">
+                  <div class="gg-notice-head">
+                    <span>한 줄 공지</span>
+                    ${isMine ? `<button type="button" class="gg-notice-edit-btn" id="ggNoticeEditBtn">${p.ggNotice ? '수정' : '등록'}</button>` : ''}
+                  </div>
+                  <div id="ggNoticeText">${p.ggNotice ? esc(p.ggNotice) : '<span style="color:var(--ink-3);">장소·시간 변경 등 한 줄 공지를 남겨 보세요.</span>'}</div>
+                  <div id="ggNoticeForm" class="hidden" style="margin-top:6px;display:flex;gap:6px;">
+                    <input class="input" id="ggNoticeInput" maxlength="80" placeholder="예: 1층 로비에서 8시 10분으로 변경" value="${esc(p.ggNotice || '')}" style="height:36px;font-size:12.5px;" />
+                    <button type="button" class="btn btn-primary" id="ggNoticeSaveBtn" style="height:36px;padding:0 12px;font-size:12.5px;flex-shrink:0;">저장</button>
+                  </div>
+                </div>` : ''}
+              <button type="button" class="btn ${isCl && !joined ? 'btn-ghost' : (joined ? 'btn-ghost' : 'btn-primary')}" id="dtJoinGongguBtn" style="width:100%;height:42px;margin-top:8px;" ${isCl && !joined ? 'disabled' : ''}>
+                ${joined ? '참여 중 (클릭해서 취소)' : (isCl ? '모집 마감' : '참여하기 (휴대폰 번호 확인)')}
               </button>
             </div>`;
         })() : ''}
-        <div class="detail-body">${esc(parsePostBody(p.body).text)}</div>
-        <div id="dtPollMount"></div>
+        <div class="detail-body">${esc(p.body)}</div>
+        ${p.poll ? `<div id="dtPollWrap"></div>` : ''}
         ${p.photo ? `<img class="detail-photo" id="detailPhotoImg" src="${p.photo}" alt="첨부 사진" />` : ''}
-        <div class="react-grid" id="dtReactGrid"></div>
-        <div class="react-meta-line">
-          <span id="dtReactTotal">총 공감 ${p.likes||0}</span>
-          <span>탭 한 번으로 반응 남기기</span>
-        </div>
         <div class="detail-actions">
           <div class="act-group">
-            <button type="button" class="act-btn" id="dtShareBtn">공유</button>
+            <button type="button" class="act-btn ${isLiked?'liked':''}" id="dtLikeBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="${isLiked?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>공감 ${p.likes||0}</button>
+            <button type="button" class="act-btn ${isSaved?'saved':''}" id="dtSaveBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="${isSaved?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>스크랩</button>
+            <button type="button" class="act-btn" id="dtShareBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>공유</button>
             ${isMine && p.cat === '공구' ? `<button type="button" class="act-btn" id="dtToggleGongguBtn" style="color:var(--accent);border-color:var(--accent);">${p.gongguStatus==='마감'?'다시 모집중으로':'공구 마감하기'}</button>` : ''}
           </div>
           <div class="act-group">
@@ -1806,115 +1868,176 @@
       document.getElementById('lightboxImg').src = p.photo;
       document.getElementById('lightbox').classList.add('open');
     };
-    function renderDetailPoll() {
-      const mount = document.getElementById('dtPollMount');
-      if (!mount) return;
-      const parsed = parsePostBody(p.body);
-      if (!parsed.poll) { mount.innerHTML = ''; return; }
-      const opts = parsed.poll;
-      const curArr = Array.isArray(pollTallies[p.id]) && pollTallies[p.id].length === opts.length
-        ? pollTallies[p.id].map(x => Math.max(0, Number(x || 0)))
-        : opts.map(() => 0);
-      const picked = myPollVotes[p.id];
-      const total = curArr.reduce((a, b) => a + b, 0);
-      mount.innerHTML = `
+    function renderDetailPoll(post) {
+      const wrap = document.getElementById('dtPollWrap');
+      if (!wrap || !post.poll) return;
+      const opts = post.poll.opts || [];
+      const multi = !!post.poll.multi;
+      let rec = pollTallies[post.id];
+      if (!rec || !Array.isArray(rec.counts) || rec.counts.length !== opts.length) {
+        rec = { counts: opts.map(() => 0), voters: 0 };
+        pollTallies[post.id] = rec;
+      }
+      const mySel = Array.isArray(myPollVotes[post.id]) ? myPollVotes[post.id] : [];
+      const hasVoted = mySel.length > 0;
+      const totalVotes = rec.counts.reduce((a, b) => a + b, 0);
+      wrap.innerHTML = `
         <div class="poll-card">
-          <div class="poll-head"><span>1초 간편 투표</span><span>${total}명 참여</span></div>
-          ${opts.map((opt, idx) => {
-            const pct = total > 0 ? Math.round((curArr[idx] / total) * 100) : 0;
-            const isPicked = picked === idx;
+          <div class="poll-head">
+            <span>투표 · ${multi ? '복수 선택 가능' : '단일 선택'}</span>
+            <span>${rec.voters || 0}명 참여</span>
+          </div>
+          ${opts.map((label, idx) => {
+            const cnt = rec.counts[idx] || 0;
+            const pct = totalVotes > 0 ? Math.round((cnt / totalVotes) * 100) : 0;
+            const on = mySel.includes(idx);
             return `
-              <button type="button" class="poll-opt ${isPicked ? 'picked' : ''}" data-pidx="${idx}">
-                <span class="poll-fill" style="width:${picked !== undefined ? pct : 0}%;"></span>
-                <span class="poll-lbl">${esc(opt)}</span>
-                <span class="poll-pct">${picked !== undefined ? `${pct}%` : ''}</span>
+              <button type="button" class="poll-opt ${on ? 'sel' : ''}" data-pidx="${idx}">
+                <span class="poll-bar" style="width:${hasVoted ? pct : 0}%;"></span>
+                <span class="poll-opt-label">
+                  <span class="poll-check-dot ${multi ? '' : 'radio'}">${on ? '✓' : ''}</span>
+                  <span>${esc(label)}</span>
+                </span>
+                ${hasVoted ? `<span class="poll-opt-pct">${pct}% (${cnt})</span>` : ''}
               </button>`;
           }).join('')}
+          <div class="poll-foot">
+            <span>${hasVoted ? '다른 항목을 눌러 선택을 변경할 수 있습니다.' : '항목을 선택해 투표하세요.'}</span>
+            ${hasVoted ? `<button type="button" id="pollClearBtn" style="font-size:12px;font-weight:600;color:var(--ink-2);text-decoration:underline;">선택 취소</button>` : ''}
+          </div>
         </div>`;
-      mount.querySelectorAll('[data-pidx]').forEach(btn => {
+      wrap.querySelectorAll('[data-pidx]').forEach(btn => {
         btn.onclick = () => {
+          if (lurkCampusId) { showToast('눈팅 중인 동네에서는 투표할 수 없습니다.'); return; }
           const idx = Number(btn.dataset.pidx);
-          const prev = myPollVotes[p.id];
-          if (prev === idx) return;
-          if (prev !== undefined && curArr[prev] > 0) curArr[prev] -= 1;
-          curArr[idx] += 1;
-          myPollVotes[p.id] = idx;
-          pollTallies[p.id] = curArr;
-          save('jt_poll_votes_v1', myPollVotes);
-          save('jt_poll_tallies_v1', pollTallies);
-          renderDetailPoll();
-          showToast('투표가 반영됐어요.');
-        };
-      });
-    }
-    function renderDetailReactions(bounceKey = '') {
-      const grid = document.getElementById('dtReactGrid');
-      const totEl = document.getElementById('dtReactTotal');
-      if (!grid) return;
-      const rmap = getReactMap(p);
-      const mine = myReactions[p.id] || (likes[p.id] ? 'ok' : '');
-      grid.innerHTML = REACT_TYPES.map(rt => {
-        const cnt = Math.max(0, Number(rmap[rt.key] || 0));
-        const active = mine === rt.key;
-        const pop = bounceKey === rt.key ? 'pop-anim' : '';
-        return `
-          <button type="button" class="react-btn ${active ? 'on' : ''} ${pop}" data-rkey="${rt.key}">
-            <span class="r-ico">${rt.ico}</span>
-            <span class="r-lbl">${rt.lbl}</span>
-            <span class="r-cnt">${cnt}</span>
-          </button>`;
-      }).join('');
-      const sum = Math.max(0, rmap.ok + rmap.lol + rmap.thx + rmap.me2);
-      if (totEl) totEl.textContent = `총 공감 ${sum}`;
-      grid.querySelectorAll('[data-rkey]').forEach(btn => {
-        btn.onclick = () => {
-          const key = btn.dataset.rkey;
-          const prev = myReactions[p.id] || (likes[p.id] ? 'ok' : '');
-          const curMap = getReactMap(p);
-          if (prev === key) {
-            curMap[key] = Math.max(0, curMap[key] - 1);
-            delete myReactions[p.id];
-            likes[p.id] = false;
+          const prev = Array.isArray(myPollVotes[post.id]) ? [...myPollVotes[post.id]] : [];
+          let next;
+          if (multi) {
+            next = prev.includes(idx) ? prev.filter(x => x !== idx) : [...prev, idx].sort((a, b) => a - b);
           } else {
-            if (prev && curMap[prev] > 0) curMap[prev] -= 1;
-            curMap[key] = (curMap[key] || 0) + 1;
-            myReactions[p.id] = key;
-            likes[p.id] = true;
+            next = prev.includes(idx) ? [] : [idx];
           }
-          reactionCounts[p.id] = curMap;
-          p.likes = Math.max(0, curMap.ok + curMap.lol + curMap.thx + curMap.me2);
-          save('jt_reactions_v1', myReactions);
-          save('jt_reaction_cnts_v1', reactionCounts);
-          save('jt_c_likes', likes);
-          save('jt_c_posts', posts);
-          sbUpdatePost(p.id, { likes: p.likes });
-          renderDetailReactions(prev === key ? '' : key);
-          renderBoard(); renderMyTab();
+          // adjust tallies
+          prev.forEach(i => { if (rec.counts[i] > 0) rec.counts[i] -= 1; });
+          next.forEach(i => { rec.counts[i] = (rec.counts[i] || 0) + 1; });
+          if (!prev.length && next.length) rec.voters = (rec.voters || 0) + 1;
+          else if (prev.length && !next.length) rec.voters = Math.max(0, (rec.voters || 0) - 1);
+          myPollVotes[post.id] = next;
+          pollTallies[post.id] = rec;
+          save('jt_poll_votes_v2', myPollVotes);
+          save('jt_poll_tallies_v2', pollTallies);
+          renderDetailPoll(post);
         };
       });
+      const clr = document.getElementById('pollClearBtn');
+      if (clr) clr.onclick = () => {
+        const prev = Array.isArray(myPollVotes[post.id]) ? [...myPollVotes[post.id]] : [];
+        prev.forEach(i => { if (rec.counts[i] > 0) rec.counts[i] -= 1; });
+        if (prev.length) rec.voters = Math.max(0, (rec.voters || 0) - 1);
+        myPollVotes[post.id] = [];
+        pollTallies[post.id] = rec;
+        save('jt_poll_votes_v2', myPollVotes);
+        save('jt_poll_tallies_v2', pollTallies);
+        renderDetailPoll(post);
+      };
     }
-    renderDetailPoll();
-    renderDetailReactions();
+    if (p.poll) renderDetailPoll(p);
+
+    document.getElementById('dtLikeBtn').onclick = () => {
+      const liked = !!likes[p.id];
+      likes[p.id] = !liked;
+      p.likes = Math.max(0, (p.likes || 0) + (liked ? -1 : 1));
+      save('jt_c_likes', likes); save('jt_c_posts', posts);
+      const lb = document.getElementById('dtLikeBtn');
+      lb.classList.toggle('liked', !liked);
+      lb.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="${!liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>공감 ${p.likes}`;
+      sbUpdatePost(p.id, { likes: p.likes });
+      renderBoard(); renderMyTab();
+    };
+    const svBtn = document.getElementById('dtSaveBtn');
+    if (svBtn) svBtn.onclick = () => {
+      const saved = !!myBookmarks[p.id];
+      if (saved) delete myBookmarks[p.id];
+      else myBookmarks[p.id] = true;
+      save('jt_bookmarks_v1', myBookmarks);
+      svBtn.classList.toggle('saved', !saved);
+      svBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="${!saved?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>스크랩`;
+      renderMyTab();
+      showToast(saved ? '스크랩을 해제했습니다.' : '스크랩에 저장했습니다.');
+    };
+    const gnEdit = document.getElementById('ggNoticeEditBtn');
+    if (gnEdit) gnEdit.onclick = () => {
+      const f = document.getElementById('ggNoticeForm');
+      if (f) { f.classList.toggle('hidden'); document.getElementById('ggNoticeInput')?.focus(); }
+    };
+    const gnSave = document.getElementById('ggNoticeSaveBtn');
+    if (gnSave) gnSave.onclick = () => {
+      const txt = (document.getElementById('ggNoticeInput')?.value || '').trim();
+      if (txt) {
+        const pii = detectPII(txt);
+        if (pii) { showToast(pii); return; }
+      }
+      p.ggNotice = txt;
+      save('jt_c_posts', posts);
+      sbUpdatePost(p.id, { body: encodePostBodyMeta(p) });
+      openPostDetail(p.id);
+      showToast(txt ? '한 줄 공지를 저장했습니다.' : '한 줄 공지를 삭제했습니다.');
+    };
     const shBtn = document.getElementById('dtShareBtn');
     if (shBtn) shBtn.onclick = () => shareDeepLink({ post: p.id, campus: p.campusId }, `[집톡] ${p.title}`);
     const jgBtn = document.getElementById('dtJoinGongguBtn');
     if (jgBtn) jgBtn.onclick = () => {
-      if (lurkCampusId) { showToast('눈팅 중인 동네예요. 공구 참여는 내 인증 동네에서만 가능해요.'); return; }
+      if (lurkCampusId) { showToast('눈팅 중인 동네입니다. 공구 참여는 내 인증 동네에서만 가능합니다.'); return; }
       const was = !!myGongguJoins[p.id];
       const maxN = Math.max(0, Number(p.ggMax || 0));
-      if (!was && maxN > 0 && (p.ggJoined || 0) >= maxN) {
-        showToast('이미 인원이 다 찼어요.'); return;
+      if (was) {
+        myGongguJoins[p.id] = false;
+        p.ggJoined = Math.max(0, Number(p.ggJoined || 0) - 1);
+        if (maxN > 0 && p.ggJoined < maxN && p.gongguStatus === '마감') p.gongguStatus = '모집중';
+        save('jt_gg_joins', myGongguJoins);
+        save('jt_c_posts', posts);
+        sbUpdatePost(p.id, { title: encodePostTitle(p) });
+        renderBoard(); openPostDetail(p.id);
+        showToast('공구 참여를 취소했습니다.');
+        return;
       }
-      myGongguJoins[p.id] = !was;
-      p.ggJoined = Math.max(0, Number(p.ggJoined || 0) + (was ? -1 : 1));
-      if (!was && maxN > 0 && p.ggJoined >= maxN) p.gongguStatus = '마감';
-      else if (was && maxN > 0 && p.ggJoined < maxN && p.gongguStatus === '마감') p.gongguStatus = '모집중';
-      save('jt_gg_joins', myGongguJoins);
-      save('jt_c_posts', posts);
-      sbUpdatePost(p.id, { title: encodePostTitle(p) });
-      renderBoard();
-      openPostDetail(p.id);
-      showToast(was ? '공구 참여를 취소했어요.' : (p.gongguStatus === '마감' ? '참여 완료! 정원이 다 차서 마감됐어요.' : '공구에 참여했어요! 댓글로 인사 남겨 보세요.'));
+      if (maxN > 0 && (p.ggJoined || 0) >= maxN) {
+        showToast('이미 정원이 마감되었습니다.'); return;
+      }
+      // Phone required modal for no-show prevention
+      openModal({
+        title: '공구 참여 연락처 확인',
+        body: `
+          <div class="field">
+            <label>휴대폰 번호 (필수)</label>
+            <input class="input" id="ggJoinPhoneInp" type="tel" inputmode="numeric" placeholder="010-1234-5678" maxlength="13" value="${esc(myGongguPhone)}" />
+          </div>
+          <div class="phone-notice">
+            노쇼·잠수 방지를 위해 휴대폰 번호 입력이 필수입니다. 입력한 번호는 공개 게시판이나 Supabase 글 본문에 노출되지 않으며, 내 기기에 저장되어 다음 공구 시 자동 입력됩니다.
+          </div>
+        `,
+        foot: `<div class="btn-row" style="margin:0;">
+          <button type="button" class="btn btn-ghost" id="ggJoinCancelBtn">취소</button>
+          <button type="button" class="btn btn-primary" id="ggJoinConfirmBtn">확인 후 참여</button>
+        </div>`
+      });
+      document.getElementById('ggJoinCancelBtn').onclick = () => openPostDetail(p.id);
+      document.getElementById('ggJoinConfirmBtn').onclick = () => {
+        const phVal = (document.getElementById('ggJoinPhoneInp')?.value || '').trim();
+        if (!isValidPhone(phVal)) { showToast('올바른 휴대폰 번호(010-XXXX-XXXX)를 입력해 주세요.'); return; }
+        myGongguPhone = phVal;
+        save('jt_gg_phone', myGongguPhone);
+        myGongguJoins[p.id] = true;
+        p.ggJoined = Math.max(0, Number(p.ggJoined || 0) + 1);
+        if (maxN > 0 && p.ggJoined >= maxN) p.gongguStatus = '마감';
+        save('jt_gg_joins', myGongguJoins);
+        save('jt_c_posts', posts);
+        sbUpdatePost(p.id, { title: encodePostTitle(p) });
+        renderBoard(); openPostDetail(p.id);
+        showToast(p.gongguStatus === '마감'
+          ? `참여 완료 (${maskPhone(phVal)}) · 정원이 다 차서 마감되었습니다.`
+          : `참여 완료 (${maskPhone(phVal)} 확인됨)`);
+      };
     };
     const tgBtn = document.getElementById('dtToggleGongguBtn');
     if (tgBtn) tgBtn.onclick = () => {
@@ -1978,50 +2101,48 @@
     } catch { showToast('링크 복사에 실패했어요.'); }
   }
   function renderDetailComments(postId) {
-    const list = comments[postId] || [];
+    const rawList = comments[postId] || [];
     const cntEl = document.getElementById('dtCmtCount');
     const listEl = document.getElementById('dtCmtList');
-    if (cntEl) cntEl.textContent = `댓글 ${list.length}`;
+    if (cntEl) cntEl.textContent = `댓글 ${rawList.length}`;
     if (!listEl) return;
-    let bestId = '';
-    let bestCnt = 0;
-    list.forEach(c => {
-      const lc = Math.max(0, Number(cmtLikeCounts[c.id] || 0));
-      if (lc >= 1 && lc > bestCnt) { bestCnt = lc; bestId = c.id; }
+    // Find BEST comment (highest likes >= 1)
+    let bestId = null, bestCnt = 0;
+    rawList.forEach(c => {
+      const cnt = Number(cmtLikeCnts[c.id] || 0);
+      if (cnt > bestCnt) { bestCnt = cnt; bestId = c.id; }
     });
-    const ordered = bestId
-      ? [...list.filter(c => c.id === bestId), ...list.filter(c => c.id !== bestId)]
-      : list;
+    const ordered = bestId ? [rawList.find(c => c.id === bestId), ...rawList.filter(c => c.id !== bestId)] : rawList;
     listEl.innerHTML = ordered.length ? ordered.map(c => {
       const rawAuth = String(c.author || '익명');
       const isWriter = rawAuth.includes('(글쓴이)');
       const cleanAuth = rawAuth.replace(/\s*\(글쓴이\)/g, '').trim() || '익명';
       const isMyCm = !!myCommentIds[c.id];
       const isBest = bestId && c.id === bestId;
-      const cmLiked = !!myCmtLikes[c.id];
-      const cmCnt = Math.max(0, Number(cmtLikeCounts[c.id] || 0));
+      const clCnt = Number(cmtLikeCnts[c.id] || 0);
+      const clOn = !!myCmtLikes[c.id];
       return `
       <div class="cmt-item ${isBest ? 'best' : ''}">
         <div class="cmt-top">
           <span class="cmt-author">${isBest ? '<span class="best-badge">BEST</span>' : ''}${esc(cleanAuth)}${isWriter ? '<span class="author-tag">글쓴이</span>' : ''}</span>
           <span class="cmt-act-row">
             <span class="cmt-time">${relTime(c.createdAt)}</span>
-            <button type="button" class="cmt-like-btn ${cmLiked ? 'on' : ''}" data-like-cm="${esc(c.id)}">${cmLiked ? '♥' : '♡'}${cmCnt > 0 ? ` ${cmCnt}` : ' 공감'}</button>
+            <button type="button" class="cmt-like-btn ${clOn ? 'on' : ''}" data-like-cm="${esc(c.id)}">공감${clCnt > 0 ? ` ${clCnt}` : ''}</button>
             <button type="button" class="cmt-mini-btn" data-reply-to="${esc(cleanAuth)}">답글</button>
             ${isMyCm ? `<button type="button" class="cmt-mini-btn" data-del-cm="${esc(c.id)}" style="color:var(--danger);">삭제</button>` : ''}
           </span>
         </div>
         <div class="cmt-text">${esc(c.text)}</div>
       </div>`;
-    }).join('') : '<div class="sec-sub" style="padding:18px 0;text-align:center;">첫 댓글을 남겨 보세요!</div>';
+    }).join('') : '<div class="sec-sub" style="padding:18px 0;text-align:center;">등록된 댓글이 없습니다.</div>';
     listEl.querySelectorAll('[data-like-cm]').forEach(btn => {
       btn.onclick = () => {
         const cid = btn.dataset.likeCm;
         const was = !!myCmtLikes[cid];
         myCmtLikes[cid] = !was;
-        cmtLikeCounts[cid] = Math.max(0, Number(cmtLikeCounts[cid] || 0) + (was ? -1 : 1));
-        save('jt_cmt_likes_v1', myCmtLikes);
-        save('jt_cmt_like_cnts_v1', cmtLikeCounts);
+        cmtLikeCnts[cid] = Math.max(0, Number(cmtLikeCnts[cid] || 0) + (was ? -1 : 1));
+        save('jt_cmt_likes_v2', myCmtLikes);
+        save('jt_cmt_like_cnts_v2', cmtLikeCnts);
         renderDetailComments(postId);
       };
     });
@@ -2053,7 +2174,7 @@
       showToast('눈팅 중인 동네예요. 글쓰기는 내 인증 동네에서만 가능해요.');
       return;
     }
-    let selCat = editPost ? editPost.cat : (WRITE_CATS.includes(presetCat) ? presetCat : (WRITE_CATS.includes(boardCat) ? boardCat : '층간소음'));
+    let selCat = editPost ? editPost.cat : (WRITE_CATS.includes(presetCat) ? presetCat : (WRITE_CATS.includes(boardCat) ? boardCat : '자유'));
     let selSub = editPost ? (editPost.subtag || '') : presetSub;
     let photoData = editPost ? (editPost.photo || null) : null;
 
@@ -2069,25 +2190,14 @@
           </div>
         </div>
         <div class="field ${selCat==='공구'?'':'hidden'}" id="cmpGgWrap">
-          <label>공구 모집 정보 (한눈에 보여요)</label>
+          <label>공구 모집 정보</label>
           <div class="gg-grid-3" style="margin-bottom:8px;">
             <input class="input" id="cmpGgPrice" placeholder="1인당 금액 (예: 4,500원)" maxlength="20" value="${esc(editPost ? (editPost.ggPrice || '') : '')}" />
             <input class="input" id="cmpGgMax" type="number" min="2" max="50" placeholder="목표 인원 (명)" value="${editPost && editPost.ggMax ? editPost.ggMax : ''}" />
           </div>
-          <input class="input" id="cmpGgPlace" placeholder="만남 장소 / 시간 (예: 경비실 앞, 오늘 저녁 8시)" maxlength="30" value="${esc(editPost ? (editPost.ggPlace || '') : '')}" />
-        </div>
-        <div class="field" id="cmpFeeWrap">
-          <label>주거유형 · 관리비 요약 (선택 · 피드 필터에 반영)</label>
-          <div class="gg-grid-3">
-            <select class="input" id="cmpFeeType" style="height:40px;">
-              <option value="">주거유형 선택</option>
-              <option value="원룸">원룸</option>
-              <option value="투룸·빌라">투룸·빌라</option>
-              <option value="오피스텔">오피스텔</option>
-              <option value="아파트">아파트</option>
-            </select>
-            <input class="input" id="cmpFeeAmt" type="number" min="0" max="200" placeholder="월 관리비 (만원)" />
-          </div>
+          <input class="input" id="cmpGgPlace" placeholder="만남 장소 / 시간 (예: 경비실 앞, 오늘 저녁 8시)" maxlength="30" value="${esc(editPost ? (editPost.ggPlace || '') : '')}" style="margin-bottom:8px;" />
+          <input class="input" id="cmpGgPhone" type="tel" inputmode="numeric" placeholder="작성자 휴대폰 번호 (필수, 010-XXXX-XXXX)" maxlength="13" value="${esc(myGongguPhone)}" />
+          <div class="phone-notice">노쇼 방지용으로 작성자 번호를 확인합니다. 공개 글에는 번호가 노출되지 않고 '연락처 확인됨'으로만 표시됩니다.</div>
         </div>
         <div class="field ${selCat==='친목'?'':'hidden'}" id="cmpSubWrap">
           <label>친목 태그 (선택)</label>
@@ -2097,27 +2207,24 @@
         </div>
         <div class="field">
           <label>제목</label>
-          <input class="input" id="cmpTitle" placeholder="예: 이번 달 원룸 관리비 13만원 실화인가요?" maxlength="60" value="${esc(editPost ? editPost.title : presetTitle)}" />
+          <input class="input" id="cmpTitle" placeholder="한눈에 들어오는 제목을 적어 주세요" maxlength="60" value="${esc(editPost ? editPost.title : presetTitle)}" />
         </div>
         <div class="field">
           <label>내용</label>
-          <textarea class="textarea" id="cmpBody" style="min-height:150px;" placeholder="관리비 내역, 층간소음 시간대, 집주인·보증금 경험, 벌레·결로 하자를 익명으로 적어 주세요. (전화번호·정확한 호수·계좌·외부 링크는 자동 차단됩니다)">${esc(editPost ? parsePostBody(editPost.body).text : '')}</textarea>
+          <textarea class="textarea" id="cmpBody" style="min-height:170px;" placeholder="동네 소식, 친목 제안, 단수·소음 제보를 자유롭게 적어 주세요. (전화번호·호수·계좌·외부 링크는 자동 차단됩니다)">${esc(editPost ? editPost.body : '')}</textarea>
         </div>
         <div class="field">
-          <button type="button" class="poll-toggle-btn" id="cmpPollToggle">+ 1초 간편 투표 추가 (선택 · 2~4개)</button>
-          <div class="poll-builder hidden" id="cmpPollWrap">
-            <input class="input" id="cmpPollOpt0" placeholder="선택지 1 (예: 이 정도면 싼 편)" maxlength="30" />
-            <input class="input" id="cmpPollOpt1" placeholder="선택지 2 (예: 좀 비싼 편)" maxlength="30" />
-            <input class="input hidden" id="cmpPollOpt2" placeholder="선택지 3 (선택)" maxlength="30" />
-            <input class="input hidden" id="cmpPollOpt3" placeholder="선택지 4 (선택)" maxlength="30" />
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
-              <button type="button" class="cmt-mini-btn" id="cmpPollAddOpt" style="color:var(--accent);font-weight:700;">+ 선택지 추가</button>
-              <button type="button" class="cmt-mini-btn" id="cmpPollClear">투표 빼기</button>
-            </div>
+          <button type="button" class="btn btn-ghost" id="cmpPollToggleBtn" style="height:36px;padding:0 12px;font-size:12.5px;">${editPost && editPost.poll ? '투표 접기' : '+ 투표 추가 (선택 · 2~4개)'}</button>
+          <div class="poll-builder ${editPost && editPost.poll ? '' : 'hidden'}" id="cmpPollWrap">
+            <input class="input" id="cmpPollOpt0" placeholder="선택지 1" maxlength="30" value="${esc(editPost && editPost.poll && editPost.poll.opts[0] || '')}" />
+            <input class="input" id="cmpPollOpt1" placeholder="선택지 2" maxlength="30" value="${esc(editPost && editPost.poll && editPost.poll.opts[1] || '')}" />
+            <input class="input" id="cmpPollOpt2" placeholder="선택지 3 (선택)" maxlength="30" value="${esc(editPost && editPost.poll && editPost.poll.opts[2] || '')}" />
+            <input class="input" id="cmpPollOpt3" placeholder="선택지 4 (선택)" maxlength="30" value="${esc(editPost && editPost.poll && editPost.poll.opts[3] || '')}" />
+            <label class="poll-multi-row">
+              <input type="checkbox" id="cmpPollMulti" ${editPost && editPost.poll && editPost.poll.multi ? 'checked' : ''} />
+              <span>복수 선택 허용(중복 투표)</span>
+            </label>
           </div>
-        </div>
-        <div class="field">
-          <div class="anon-note">전화번호·정확한 호수·계좌·외부 링크는 자동 차단되며, 100% 익명으로 등록됩니다. 열람 유료·리뷰 강제는 없습니다.</div>
         </div>
         <div class="field">
           <label>사진 첨부 (선택)</label>
@@ -2140,10 +2247,16 @@
         document.querySelectorAll('#cmpCatRow [data-cc]').forEach(x => x.classList.toggle('on', x.dataset.cc === selCat));
         document.getElementById('cmpSubWrap').classList.toggle('hidden', selCat !== '친목');
         document.getElementById('cmpGgWrap').classList.toggle('hidden', selCat !== '공구');
-        /* v59: keep housing-type selector visible for all categories */
         if (selCat !== '친목') selSub = '';
       };
     });
+    const ptBtn = document.getElementById('cmpPollToggleBtn');
+    const ptWrap = document.getElementById('cmpPollWrap');
+    if (ptBtn && ptWrap) ptBtn.onclick = () => {
+      const opening = ptWrap.classList.contains('hidden');
+      ptWrap.classList.toggle('hidden', !opening);
+      ptBtn.textContent = opening ? '투표 접기' : '+ 투표 추가 (선택 · 2~4개)';
+    };
     document.querySelectorAll('#cmpSubRow [data-sub]').forEach(btn => {
       btn.onclick = () => {
         selSub = (selSub === btn.dataset.sub) ? '' : btn.dataset.sub;
@@ -2184,57 +2297,54 @@
       };
       reader.readAsDataURL(f);
     };
-    const initPoll = editPost ? parsePostBody(editPost.body).poll : null;
-    let pollOpen = !!initPoll;
-    let pollOptShown = initPoll ? Math.max(2, initPoll.length) : 2;
-    const pollWrap = document.getElementById('cmpPollWrap');
-    const pollToggle = document.getElementById('cmpPollToggle');
-    function syncPollBuilder() {
-      pollWrap.classList.toggle('hidden', !pollOpen);
-      pollToggle.classList.toggle('on', pollOpen);
-      pollToggle.textContent = pollOpen ? '1초 간편 투표 사용 중 (클릭해 접기)' : '+ 1초 간편 투표 추가 (선택 · 2~4개)';
-      for (let i = 0; i < 4; i++) {
-        const el = document.getElementById('cmpPollOpt' + i);
-        if (el) el.classList.toggle('hidden', i >= pollOptShown);
-      }
-      document.getElementById('cmpPollAddOpt').classList.toggle('hidden', pollOptShown >= 4);
-    }
-    if (initPoll) {
-      initPoll.forEach((v, i) => { const el = document.getElementById('cmpPollOpt' + i); if (el) el.value = v; });
-    }
-    syncPollBuilder();
-    pollToggle.onclick = () => { pollOpen = !pollOpen; syncPollBuilder(); };
-    document.getElementById('cmpPollAddOpt').onclick = () => { if (pollOptShown < 4) { pollOptShown++; syncPollBuilder(); } };
-    document.getElementById('cmpPollClear').onclick = () => {
-      pollOpen = false;
-      for (let i = 0; i < 4; i++) { const el = document.getElementById('cmpPollOpt' + i); if (el) el.value = ''; }
-      syncPollBuilder();
-    };
     document.getElementById('cmpSubmitBtn').onclick = () => {
       const title = document.getElementById('cmpTitle').value.trim();
-      const rawBody = document.getElementById('cmpBody').value.trim();
-      const pollOpts = pollOpen
-        ? [0,1,2,3].map(i => (document.getElementById('cmpPollOpt' + i)?.value || '').trim()).filter(Boolean)
-        : [];
-      const body = encodePostBody(rawBody, pollOpts);
+      const body = document.getElementById('cmpBody').value.trim();
       const warn = document.getElementById('cmpWarn');
       if (!title || !body) { warn.textContent = '제목과 내용을 모두 입력해 주세요.'; warn.classList.remove('hidden'); return; }
       const pii = detectPII(title + ' ' + body);
       if (pii) { warn.textContent = pii; warn.classList.remove('hidden'); return; }
+      // Validate phone for gonggu
+      let ggPhoneOk = false;
+      if (selCat === '공구') {
+        const phVal = (document.getElementById('cmpGgPhone')?.value || '').trim();
+        if (!isValidPhone(phVal)) {
+          warn.textContent = '공구 글은 노쇼 방지를 위해 올바른 휴대폰 번호(010-XXXX-XXXX)가 필요합니다.';
+          warn.classList.remove('hidden'); return;
+        }
+        myGongguPhone = phVal;
+        save('jt_gg_phone', myGongguPhone);
+        ggPhoneOk = true;
+      }
+      // Read optional poll
+      let pollObj = null;
+      const pollOpen = !document.getElementById('cmpPollWrap')?.classList.contains('hidden');
+      if (pollOpen) {
+        const opts = [0,1,2,3].map(i => (document.getElementById('cmpPollOpt' + i)?.value || '').trim()).filter(Boolean);
+        if (opts.length < 2) {
+          warn.textContent = '투표 선택지는 최소 2개 이상 입력해 주세요.';
+          warn.classList.remove('hidden'); return;
+        }
+        const piiOpt = detectPII(opts.join(' '));
+        if (piiOpt) { warn.textContent = piiOpt; warn.classList.remove('hidden'); return; }
+        pollObj = { opts, multi: !!document.getElementById('cmpPollMulti')?.checked };
+      }
       warn.classList.add('hidden');
 
       if (editPost) {
         editPost.cat = selCat; editPost.subtag = selSub;
         editPost.title = title; editPost.body = body; editPost.photo = photoData;
+        editPost.poll = pollObj;
         if (selCat === '공구') {
           if (!editPost.gongguStatus) editPost.gongguStatus = '모집중';
           editPost.ggPrice = (document.getElementById('cmpGgPrice')?.value || '').trim();
           editPost.ggMax = Math.max(0, parseInt(document.getElementById('cmpGgMax')?.value || '0', 10) || 0);
           editPost.ggPlace = (document.getElementById('cmpGgPlace')?.value || '').trim();
-        } else { editPost.gongguStatus = ''; editPost.ggPrice = ''; editPost.ggMax = 0; editPost.ggPlace = ''; editPost.ggJoined = 0; }
+          editPost.ggPhoneOk = ggPhoneOk || !!editPost.ggPhoneOk;
+        } else { editPost.gongguStatus = ''; editPost.ggPrice = ''; editPost.ggMax = 0; editPost.ggPlace = ''; editPost.ggJoined = 0; editPost.ggNotice = ''; editPost.ggPhoneOk = false; }
         save('jt_c_posts', posts);
-        sbUpdatePost(editPost.id, { cat: selCat, title: encodePostTitle(editPost), body, photo: photoData });
-        closeModal(); renderBoard(); showToast('글이 수정되었어요.');
+        sbUpdatePost(editPost.id, { cat: selCat, title: encodePostTitle(editPost), body: encodePostBodyMeta(editPost), photo: photoData });
+        closeModal(); renderBoard(); showToast('글이 수정되었습니다.');
       } else {
         const p = {
           id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
@@ -2245,13 +2355,15 @@
           ggMax: selCat === '공구' ? Math.max(0, parseInt(document.getElementById('cmpGgMax')?.value || '0', 10) || 0) : 0,
           ggJoined: selCat === '공구' ? 1 : 0,
           ggPlace: selCat === '공구' ? (document.getElementById('cmpGgPlace')?.value || '').trim() : '',
+          ggNotice: '', ggPhoneOk,
+          poll: pollObj,
           title, body, author: myNick ? (myAptVerified ? `${myNick} [입주민]` : myNick) : (myAptVerified ? '입주민' : '익명'), likes: 0, photo: photoData,
           createdAt: Date.now(), authorId: anonId
         };
         posts.unshift(p); myPostIds[p.id] = true;
         save('jt_c_posts', posts); save('jt_my_posts', myPostIds);
         sbInsertPost(p);
-        closeModal(); renderBoard(); renderMyTab(); showToast(selCat === '공구' ? '공구 [모집중] 글이 등록됐어요!' : '글이 등록되었어요!');
+        closeModal(); renderBoard(); renderMyTab(); showToast(selCat === '공구' ? '공구 [모집중] 글이 등록되었습니다.' : '글이 등록되었습니다.');
       }
     };
   }
@@ -2698,7 +2810,7 @@
               <div class="bldg-addr">${esc(b.address)}</div>
               ${cnt ? `<div class="bldg-sub-scores">방음 ${sound.toFixed(1)} · 관리비 ${fee.toFixed(1)}</div>` : ''}
             </div>
-            <div class="bldg-score">★ ${cnt ? avg.toFixed(1) : '-'}<small>후기 ${cnt}건</small></div>
+            <div class="bldg-score">평점 ${cnt ? avg.toFixed(1) : '-'}<small>후기 ${cnt}건</small></div>
           </button>`).join('');
       el.querySelectorAll('[data-bid]').forEach(btn => btn.onclick = () => openBuildingSheet(btn.dataset.bid));
     }
@@ -2766,10 +2878,14 @@
         <div class="score-bar-top"><span>${lbl}</span><b>${val.toFixed(1)}</b></div>
         <div class="score-bar-track"><div class="score-bar-fill" style="width:${Math.round((val/5)*100)}%;"></div></div>
       </div>`;
+    const kwCounts = {};
+    rs.forEach(r => (r.keywords || []).forEach(k => { kwCounts[k] = (kwCounts[k] || 0) + 1; }));
+    const topKws = Object.entries(kwCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
     openModal({
       title: b.name,
       body: `
-        <div class="sec-sub" style="margin-bottom:10px;">${esc(b.address)} · ★ ${avg} (후기 ${rs.length}건)</div>
+        <div class="sec-sub" style="margin-bottom:10px;">${esc(b.address)} · 평점 ${avg} (후기 ${rs.length}건)</div>
+        ${topKws.length ? `<div class="kw-top-row">${topKws.map(([k, cnt]) => `<span class="kw-top-badge ${REVIEW_NEG_KWS.has(k) ? 'neg' : ''}">${esc(k)} ${cnt}</span>`).join('')}</div>` : ''}
         ${rs.length ? `<div class="score-grid-4">
           ${scoreBar('방음', avgOf('sound'))}
           ${scoreBar('위생·수압', avgOf('bug'))}
@@ -2783,7 +2899,7 @@
         ${rs.length ? rs.map(r => `
           <div style="padding:12px 0;border-top:1px solid var(--line);">
             <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-              <strong>${esc(r.type)} · ★ ${((r.sound+r.bug+r.fee+r.safe)/4).toFixed(1)}</strong>
+              <strong>${esc(r.type)} · 평점 ${((r.sound+r.bug+r.fee+r.safe)/4).toFixed(1)}</strong>
               <span class="sec-sub">${relTime(r.createdAt)}</span>
             </div>
             <div class="rev-score-chips">
@@ -2792,31 +2908,23 @@
               <span class="rev-score-chip">관리비 ${r.fee}</span>
               <span class="rev-score-chip">치안 ${r.safe}</span>
             </div>
-            ${r.rent ? `<div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">${esc(r.rent)}${calcRealMonthly(r.rent)?` · <span style="color:var(--accent);">${esc(calcRealMonthly(r.rent))}</span>`:''}</div>` : ''}
+            ${r.rent ? (() => { const cmp = getRentCompareBadge(r.rent, r.campusId || b.campusId); return `<div style="font-size:12.5px;font-weight:700;margin-bottom:4px;">${esc(r.rent)}${calcRealMonthly(r.rent)?` · <span style="color:var(--accent);">${esc(calcRealMonthly(r.rent))}</span>`:''}${cmp ? ` <span class="rent-cmp-badge ${cmp.cls}" style="margin-top:0;margin-left:4px;">${esc(cmp.text)}</span>` : ''}</div>`; })() : ''}
+            ${(r.keywords && r.keywords.length) ? `<div class="kw-top-row" style="margin:4px 0 6px;">${r.keywords.map(k => `<span class="kw-top-badge ${REVIEW_NEG_KWS.has(k)?'neg':''}" style="font-size:11px;padding:2px 6px;">${esc(k)}</span>`).join('')}</div>` : ''}
             ${r.pros ? `<div style="font-size:13px;color:var(--social);margin-bottom:2px;">장점: ${esc(r.pros)}</div>` : ''}
             ${r.cons ? `<div style="font-size:13px;color:var(--danger);">단점: ${esc(r.cons)}</div>` : ''}
           </div>
         `).join('') : '<div class="sec-sub" style="text-align:center;padding:20px 0;">첫 실거주 후기를 남겨 보세요!</div>'}
       `,
-      foot: `<div class="btn-row" style="margin:0;"><button type="button" class="btn btn-accent" id="sheetAskResBtn" style="flex:1.4;">거주자에게 익명 질문</button><button type="button" class="btn btn-ghost" id="sheetOkBtn" style="flex:0.8;">확인</button></div>`
+      foot: `<button type="button" class="btn btn-ghost" id="sheetOkBtn" style="width:100%;">확인</button>`
     });
     document.getElementById('sheetWriteRevBtn').onclick = () => openReviewWriteModal(b);
     document.getElementById('sheetShareBldgBtn').onclick = () => shareDeepLink({ tab: 'reviews', bldg: b.id, campus: b.campusId }, `[집톡] ${b.name} 실거주 후기`);
-    const askBtn = document.getElementById('sheetAskResBtn');
-    if (askBtn) askBtn.onclick = () => {
-      if (lurkCampusId) { showToast('눈팅 중인 동네예요. 질문은 내 인증 동네에서만 쓸 수 있어요.'); return; }
-      closeModal();
-      switchTab('board');
-      openComposeModal({
-        presetCat: '보증금·계약',
-        presetTitle: `[${b.name}] 여기 실거주하시는 분께 질문 있어요`
-      });
-    };
     document.getElementById('sheetOkBtn').onclick = closeModal;
   }
   function openReviewWriteModal(b) {
+    let selKws = [];
     openModal({
-      title: '실거주 후기 작성',
+      title: '찐후기 작성',
       full: true,
       body: `
         <div id="rvWarn" class="warn-box hidden"></div>
@@ -2844,6 +2952,12 @@
         </div>
         <div class="field"><label>임대 조건 (선택, 예: 500/35/5)</label>
           <input class="input" id="rvRent" placeholder="보증금/월세/관리비 (자동 실부담 계산)" maxlength="28" />
+          <div id="rvRentCmpWrap"></div>
+        </div>
+        <div class="field"><label>건물 특징 키워드 (다중 선택)</label>
+          <div class="kw-row" id="rvKwRow">
+            ${REVIEW_KEYWORDS.map(k => `<button type="button" class="kw-pill ${REVIEW_NEG_KWS.has(k)?'warn':''}" data-rkw="${esc(k)}">${esc(k)}</button>`).join('')}
+          </div>
         </div>
         <div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:12px;">
           <div class="range-row"><span>방음</span><input type="range" id="rvSound" min="1" max="5" value="3" /><span class="range-val" id="rvSoundVal">3점</span></div>
@@ -2855,6 +2969,20 @@
         <div class="field"><label>단점</label><textarea class="textarea" id="rvCons" style="min-height:70px;" placeholder="소음, 단열, 결로 등 (호수·연락처 자동 차단)"></textarea></div>
       `,
       foot: `<button type="button" class="btn btn-primary" id="rvSubmitBtn" style="width:100%;height:44px;">후기 등록</button>`
+    });
+    const rvRentInp = document.getElementById('rvRent');
+    const rvRentCmpWrap = document.getElementById('rvRentCmpWrap');
+    if (rvRentInp && rvRentCmpWrap) rvRentInp.oninput = () => {
+      const cmp = getRentCompareBadge(rvRentInp.value, curCampus().id);
+      rvRentCmpWrap.innerHTML = cmp ? `<span class="rent-cmp-badge ${cmp.cls}">${esc(cmp.text)}</span>` : '';
+    };
+    document.querySelectorAll('#rvKwRow [data-rkw]').forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.rkw;
+        if (selKws.includes(k)) selKws = selKws.filter(x => x !== k);
+        else selKws.push(k);
+        btn.classList.toggle('on', selKws.includes(k));
+      };
     });
     [['rvSound','rvSoundVal'],['rvBug','rvBugVal'],['rvFee','rvFeeVal'],['rvSafe','rvSafeVal']].forEach(([id, vid]) => {
       const el = document.getElementById(id), vel = document.getElementById(vid);
@@ -2921,7 +3049,7 @@
         bug: Number(document.getElementById('rvBug').value),
         fee: Number(document.getElementById('rvFee').value),
         safe: Number(document.getElementById('rvSafe').value),
-        pros, cons, createdAt: Date.now()
+        pros, keywords: [...selKws], cons, createdAt: Date.now()
       };
       reviews.unshift(r); save('jt_addr_reviews', reviews);
       sbInsertReview(r, b);
@@ -3004,6 +3132,9 @@
       else if (myAptVerified) { aptBadge.textContent = '입주민'; aptBadge.classList.add('ok'); }
       else { aptBadge.textContent = '선택됨'; aptBadge.classList.remove('ok'); }
     }
+    const bmMine = posts.filter(p => myBookmarks[p.id]);
+    const bmSub = document.getElementById('myBookmarksSub');
+    if (bmSub) bmSub.textContent = bmMine.length ? `저장한 글 ${bmMine.length}건` : '저장해 둔 게시글 모아보기';
     const ggMine = posts.filter(p => p.cat === '공구' && (myGongguJoins[p.id] || myPostIds[p.id]));
     const ggSub = document.getElementById('myGongguSub');
     if (ggSub) ggSub.textContent = ggMine.length ? `진행·참여 공구 ${ggMine.length}건` : '참여 중인 공동구매 모아보기';
@@ -3025,6 +3156,22 @@
     });
     document.querySelectorAll('[data-mgpid]').forEach(b => { b.onclick = () => { const pid = b.dataset.mgpid; closeModal(); openPostDetail(pid); }; });
   }
+  function openMyBookmarksModal() {
+    const mine = posts.filter(p => myBookmarks[p.id]);
+    openModal({
+      title: `스크랩한 글 (${mine.length})`,
+      body: mine.length ? mine.map(p => `
+        <button type="button" class="uni-row" data-bmid="${esc(p.id)}">
+          <div style="min-width:0;flex:1;padding-right:8px;">
+            <div class="uni-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[${esc(p.cat)}] ${esc(p.title)}</div>
+            <div class="uni-area">공감 ${p.likes||0} · 댓글 ${comments[p.id]?.length||0} · ${relTime(p.createdAt)}</div>
+          </div>
+          <span style="color:var(--ink-3);">›</span>
+        </button>
+      `).join('') : '<div class="empty-wrap"><div class="empty-title">스크랩한 글이 없습니다</div><div class="sec-sub">글 상세에서 스크랩을 눌러 저장해 보세요.</div></div>'
+    });
+    document.querySelectorAll('[data-bmid]').forEach(b => { b.onclick = () => { const pid = b.dataset.bmid; closeModal(); openPostDetail(pid); }; });
+  }
   function openMyPostsModal() {
     const mine = posts.filter(p => myPostIds[p.id]);
     openModal({
@@ -3033,7 +3180,7 @@
         <button type="button" class="uni-row" data-mpid="${esc(p.id)}">
           <div style="min-width:0;flex:1;padding-right:8px;">
             <div class="uni-name" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">[${esc(p.cat)}] ${esc(p.title)}</div>
-            <div class="uni-area">♥ ${p.likes||0} · 💬 ${comments[p.id]?.length||0} · ${relTime(p.createdAt)}</div>
+            <div class="uni-area">공감 ${p.likes||0} · 댓글 ${comments[p.id]?.length||0} · ${relTime(p.createdAt)}</div>
           </div>
           <span style="color:var(--ink-3);">›</span>
         </button>
@@ -3248,6 +3395,8 @@
 
   document.getElementById('myAuthBtn').onclick = openDistrictModal;
   document.getElementById('myPostsBtn').onclick = openMyPostsModal;
+  const bmBtn = document.getElementById('myBookmarksBtn');
+  if (bmBtn) bmBtn.onclick = openMyBookmarksModal;
   const mgBtn = document.getElementById('myGongguBtn');
   if (mgBtn) mgBtn.onclick = openMyGongguModal;
   document.querySelectorAll('#boardSortRow [data-bsort]').forEach(btn => {
@@ -3301,42 +3450,6 @@
     document.getElementById('rstNo').onclick = closeModal;
     document.getElementById('rstYes').onclick = () => { localStorage.clear(); location.reload(); };
   };
-
-
-  // === v59 Housing-type Filter (Studio/Villa/Officetel focus) ===
-  let boardHtype = '전체';
-  const BOARD_HTYPES = ['전체', '원룸', '투룸·빌라', '오피스텔', '아파트'];
-  function renderBoardHtypeStrip() {
-    const el = document.getElementById('boardHtypeStrip');
-    if (!el) return;
-    el.innerHTML = `<span class="htype-lbl">주거유형</span>` + BOARD_HTYPES.map(t =>
-      `<button type="button" class="htype-chip ${boardHtype===t?'on':''}" data-bht="${t}">${t}</button>`
-    ).join('');
-    el.querySelectorAll('[data-bht]').forEach(btn => {
-      btn.onclick = () => { boardHtype = btn.dataset.bht; renderBoard(); };
-    });
-  }
-  const _origRenderBoard58 = renderBoard;
-  renderBoard = function() {
-    renderBoardHtypeStrip();
-    _origRenderBoard58();
-    if (boardHtype !== '전체') {
-      const listEl = document.getElementById('postList');
-      if (listEl) {
-        const rows = [...listEl.querySelectorAll('.post-row')];
-        let shown = 0;
-        rows.forEach(r => {
-          const hit = r.textContent.includes(boardHtype);
-          r.style.display = hit ? '' : 'none';
-          if (hit) shown++;
-        });
-        if (!shown) {
-          listEl.insertAdjacentHTML('beforeend', `<div class="empty-wrap" style="padding:40px 20px;text-align:center;"><div class="empty-title" style="margin-bottom:4px;">${esc(boardHtype)} 익명 제보가 아직 없어요.</div><div class="sec-sub">첫 번째로 ${esc(boardHtype)} 소음·관리비·집주인 썰을 남겨 보세요.</div></div>`);
-        }
-      }
-    }
-  };
-  // === end v59 ===
 
   // Parse deep link (?tab=reviews&cmp=id1,id2&campus=...&post=...&bldg=...)
   let deepPostId = null, deepBldgId = null;
