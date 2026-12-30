@@ -223,10 +223,18 @@
     .gg-grid-3 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     /* Cozy 2000s~2010s Korean apartment-cafe high-density list */
     .post-list { display: flex; flex-direction: column; background: var(--surface); }
+    .hdr-login-btn {
+      height: 29px; padding: 0 11px; border-radius: 999px;
+      border: 1px solid var(--accent); background: var(--accent-soft);
+      color: var(--accent); font-size: 12px; font-weight: 700;
+      margin-right: 4px; flex-shrink: 0; white-space: nowrap;
+    }
+    .hdr-login-btn:active { opacity: 0.78; }
     .post-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 10px 14px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 13px;
+      padding: 13px 15px; border-bottom: 1px solid var(--line);
       text-align: left; width: 100%; background: var(--surface);
+      transition: background 0.12s ease;
     }
     .post-row:active { background: var(--surface-subtle); }
     .post-main { flex: 1; min-width: 0; }
@@ -280,9 +288,24 @@
     .post-meta .m-loc { color: var(--ink-2); font-weight: 600; }
     .post-meta .m-like { color: var(--accent); font-weight: 600; display: inline-flex; align-items: center; gap: 2px; }
     .post-meta .m-cmt { color: var(--ink-2); font-weight: 500; display: inline-flex; align-items: center; gap: 2px; }
+    .post-thumb-wrap {
+      position: relative; width: 68px; height: 68px; flex-shrink: 0;
+      border-radius: 10px; overflow: hidden; border: 1px solid var(--line);
+      background: var(--surface-subtle);
+    }
     .post-thumb {
-      width: 48px; height: 48px; border-radius: 6px; object-fit: cover;
-      flex-shrink: 0; border: 1px solid var(--line); background: var(--surface-subtle);
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .post-thumb-more {
+      position: absolute; right: 4px; bottom: 4px;
+      padding: 1px 5px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72); color: #fff;
+      font-size: 10px; font-weight: 700; line-height: 1.4;
+      backdrop-filter: blur(4px);
+    }
+    .post-has-photo-meta {
+      display: inline-flex; align-items: center; gap: 2px;
+      color: var(--ink-3); font-weight: 600;
     }
     .load-more-btn {
       width: 100%; height: 48px; border-bottom: 1px solid var(--line);
@@ -431,9 +454,45 @@
     .detail-head { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-3); margin-bottom: 10px; flex-wrap: wrap; }
     .detail-title { font-size: 18px; font-weight: 800; line-height: 1.35; margin-bottom: 10px; }
     .detail-body { font-size: 14.5px; line-height: 1.65; color: var(--ink); white-space: pre-wrap; margin-bottom: 14px; }
-    .detail-photo {
-      width: 100%; max-height: 360px; object-fit: contain; border-radius: 10px;
-      border: 1px solid var(--line); background: var(--surface-subtle); margin-bottom: 14px; cursor: zoom-in;
+    .detail-photo-grid {
+      display: grid; gap: 6px; margin: 4px 0 14px; border-radius: 12px; overflow: hidden;
+    }
+    .detail-photo-grid.cnt-1 { grid-template-columns: 1fr; }
+    .detail-photo-grid.cnt-2 { grid-template-columns: 1fr 1fr; }
+    .detail-photo-grid.cnt-3 { grid-template-columns: 1.15fr 1fr; grid-template-rows: 132px 132px; }
+    .detail-photo-grid.cnt-4 { grid-template-columns: 1fr 1fr; grid-template-rows: 140px 140px; }
+    .detail-photo-cell {
+      position: relative; width: 100%; background: var(--surface-subtle);
+      overflow: hidden; cursor: zoom-in; border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .detail-photo-grid.cnt-1 .detail-photo-cell { max-height: 420px; border-radius: 12px; }
+    .detail-photo-grid.cnt-2 .detail-photo-cell { height: 186px; }
+    .detail-photo-grid.cnt-3 .detail-photo-cell:first-child { grid-row: span 2; height: 270px; }
+    .detail-photo-grid.cnt-3 .detail-photo-cell:not(:first-child) { height: 132px; }
+    .detail-photo-grid.cnt-4 .detail-photo-cell { height: 140px; }
+    .detail-photo-cell img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .detail-photo-grid.cnt-1 .detail-photo-cell img {
+      max-height: 420px; object-fit: cover;
+    }
+    .detail-photo-hint {
+      position: absolute; right: 8px; bottom: 8px;
+      padding: 2px 8px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.56); color: #fff;
+      font-size: 11px; font-weight: 600; backdrop-filter: blur(4px);
+    }
+    .photo-preview-strip {
+      display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch; flex: 1; min-width: 0;
+    }
+    .photo-preview-strip .photo-preview-box { flex-shrink: 0; }
+    .empty-icon-box {
+      width: 48px; height: 48px; border-radius: 14px;
+      background: var(--surface-subtle); border: 1px solid var(--line);
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--ink-3); margin-bottom: 12px;
     }
     .detail-actions {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -490,11 +549,30 @@
 
     /* Lightbox */
     .lightbox {
-      position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,0.92);
-      display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed; inset: 0; z-index: 200; background: rgba(5, 7, 10, 0.94);
+      display: none; align-items: center; justify-content: center; padding: 20px 14px;
+      backdrop-filter: blur(4px);
     }
     .lightbox.open { display: flex; }
-    .lightbox img { max-width: 100%; max-height: 90vh; object-fit: contain; border-radius: 8px; }
+    .lightbox img { max-width: 100%; max-height: 86vh; object-fit: contain; border-radius: 10px; }
+    .lb-close {
+      position: fixed; top: 14px; right: 14px; width: 36px; height: 36px;
+      border-radius: 999px; background: rgba(255,255,255,0.16); color: #fff;
+      font-size: 20px; line-height: 1; display: flex; align-items: center; justify-content: center;
+    }
+    .lb-counter {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      padding: 4px 11px; border-radius: 999px; background: rgba(255,255,255,0.16);
+      color: #fff; font-size: 12px; font-weight: 700;
+    }
+    .lb-nav {
+      position: fixed; top: 50%; transform: translateY(-50%);
+      width: 38px; height: 38px; border-radius: 999px;
+      background: rgba(255,255,255,0.16); color: #fff; font-size: 22px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .lb-nav.prev { left: 10px; }
+    .lb-nav.next { right: 10px; }
 
     /* Custom photo picker (Korean app camera tile) */
     .photo-picker-row { display: flex; align-items: center; gap: 10px; }
@@ -829,7 +907,6 @@
     }
 
   </style>
-  <script src="./kakao-config.js"></script>
 </head>
 <body>
 <div id="jtSplash" aria-label="집톡">
@@ -917,6 +994,7 @@
       <span class="campus-sub" id="campusSub">눌러서 내 동네 인증하기</span>
     </button>
     <div class="topbar-actions">
+      <button type="button" class="hdr-login-btn hidden" id="hdrLoginBtn">로그인</button>
       <button type="button" class="icon-btn" id="notifBtn" aria-label="알림">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
         <span class="notif-dot hidden" id="notifBadge">0</span>
@@ -1085,7 +1163,13 @@
 </div>
 
 <!-- Image Lightbox -->
-<div class="lightbox" id="lightbox"><img id="lightboxImg" alt="확대 사진" /></div>
+<div class="lightbox" id="lightbox">
+  <button type="button" class="lb-close" id="lbClose" aria-label="닫기">×</button>
+  <span class="lb-counter hidden" id="lbCounter">1 / 1</span>
+  <button type="button" class="lb-nav prev hidden" id="lbPrev" aria-label="이전 사진">‹</button>
+  <img id="lightboxImg" alt="확대 사진" />
+  <button type="button" class="lb-nav next hidden" id="lbNext" aria-label="다음 사진">›</button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -2041,10 +2125,16 @@
         return;
       }
       listEl.innerHTML = `
-        <div class="empty-wrap" style="padding:56px 20px;text-align:center;">
-          <div class="empty-title" style="margin-bottom:6px;">${searchQuery ? '찾으시는 이야기가 아직 없어요.' : '등록된 글이 없습니다.'}</div>
-          <div class="sec-sub">${searchQuery ? '다른 검색어로 천천히 찾아보세요.' : '첫 글을 작성해 보세요.'}</div>
+        <div class="empty-wrap" style="padding:64px 24px;text-align:center;">
+          <div class="empty-icon-box" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div class="empty-title" style="margin-bottom:5px;">${searchQuery ? '찾으시는 이야기가 아직 없어요.' : '아직 등록된 글이 없습니다.'}</div>
+          <div class="sec-sub" style="margin-bottom:16px;">${searchQuery ? '다른 검색어로 찾아보세요.' : '동네 첫 소식이나 사진, 질문을 남겨 보세요.'}</div>
+          ${searchQuery ? '' : `<button type="button" class="btn btn-primary" id="emptyWriteBtn" style="height:36px;padding:0 16px;font-size:13px;border-radius:999px;">첫 글 쓰기</button>`}
         </div>`;
+      const ew = document.getElementById('emptyWriteBtn');
+      if (ew) ew.onclick = () => openComposeModal({ presetCat: WRITE_CATS.includes(boardCat) ? boardCat : '자유' });
       return;
     }
 
@@ -2056,6 +2146,8 @@
       const isGonggu = p.cat === '공구';
       const gs = isGonggu ? (p.gongguStatus || '모집중') : '';
       const bracketCls = isGonggu ? (gs === '마감' ? 'cat-bracket closed' : 'cat-bracket gonggu') : (p.cat === '정보' ? 'cat-bracket info' : 'cat-bracket');
+      const pPhotos = parsePostPhotos(p.photo);
+      const excerpt = String(p.body || '').replace(/\s+/g, ' ').trim();
       return `
         <button type="button" class="post-row" data-pid="${esc(p.id)}">
           <div class="post-main">
@@ -2067,6 +2159,7 @@
               ${cCnt > 0 ? `<span class="post-cmt-inline">[${cCnt}]</span>` : ''}
               ${isNew ? `<span class="badge-new" aria-label="새 글">N</span>` : ''}
             </div>
+            ${excerpt && !isGonggu ? `<div class="post-excerpt">${esc(excerpt)}</div>` : ''}
             ${isGonggu && (p.ggPrice || p.ggMax > 0 || p.ggPlace) ? `
               <div class="gg-row-bar">
                 ${p.ggMax > 0 ? `<span class="gg-row-pill ${gs==='마감'?'closed':''}">${p.ggJoined||0}/${p.ggMax}명</span>` : ''}
@@ -2082,14 +2175,56 @@
               <span>${relTime(p.createdAt)}</span>
               <span>·</span>
               <span class="m-like">${isLiked?'<b>공감</b>':'공감'} ${p.likes||0}</span>
+              ${pPhotos.length > 0 ? `<span>·</span><span class="post-has-photo-meta"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>${pPhotos.length}</span>` : ''}
             </div>
           </div>
-          ${p.photo ? `<img class="post-thumb" src="${p.photo}" alt="" loading="lazy" />` : ''}
+          ${pPhotos.length > 0 ? `<div class="post-thumb-wrap"><img class="post-thumb" src="${pPhotos[0]}" alt="" loading="lazy" />${pPhotos.length > 1 ? `<span class="post-thumb-more">+${pPhotos.length - 1}</span>` : ''}</div>` : ''}
         </button>`;
     }).join('') + (hasMorePosts && !searchQuery ? `<button type="button" class="load-more-btn" id="loadMoreBtn">더보기</button>` : '');
     listEl.querySelectorAll('[data-pid]').forEach(btn => btn.onclick = () => openPostDetail(btn.dataset.pid));
     const lm = document.getElementById('loadMoreBtn');
     if (lm) lm.onclick = loadMorePosts;
+  }
+
+  // Multi-photo helpers (100% backward compatible with existing Supabase jt_posts.photo column)
+  function parsePostPhotos(raw) {
+    if (!raw) return [];
+    const s = String(raw).trim();
+    if (!s) return [];
+    if (s.startsWith('[')) {
+      try {
+        const arr = JSON.parse(s);
+        return Array.isArray(arr) ? arr.filter(x => typeof x === 'string' && x.trim()) : [];
+      } catch { return []; }
+    }
+    return [s];
+  }
+  function encodePostPhotos(arr) {
+    const clean = (arr || []).filter(Boolean).slice(0, 4);
+    if (!clean.length) return null;
+    if (clean.length === 1) return clean[0];
+    return JSON.stringify(clean);
+  }
+  let lbPhotos = [], lbIdx = 0;
+  function renderLightbox() {
+    const img = document.getElementById('lightboxImg');
+    const cnt = document.getElementById('lbCounter');
+    const prev = document.getElementById('lbPrev');
+    const next = document.getElementById('lbNext');
+    if (!img || !lbPhotos.length) return;
+    img.src = lbPhotos[lbIdx];
+    const multi = lbPhotos.length > 1;
+    cnt?.classList.toggle('hidden', !multi);
+    prev?.classList.toggle('hidden', !multi);
+    next?.classList.toggle('hidden', !multi);
+    if (cnt && multi) cnt.textContent = `${lbIdx + 1} / ${lbPhotos.length}`;
+  }
+  function openLightboxGallery(photos, startIdx = 0) {
+    if (!photos || !photos.length) return;
+    lbPhotos = photos;
+    lbIdx = Math.max(0, Math.min(startIdx, photos.length - 1));
+    renderLightbox();
+    document.getElementById('lightbox')?.classList.add('open');
   }
 
   // Post Detail View
@@ -2156,7 +2291,16 @@
         })() : ''}
         <div class="detail-body">${esc(p.body)}</div>
         ${p.poll ? `<div id="dtPollWrap"></div>` : ''}
-        ${p.photo ? `<img class="detail-photo" id="detailPhotoImg" src="${p.photo}" alt="첨부 사진" />` : ''}
+        ${(() => {
+          const dPhotos = parsePostPhotos(p.photo);
+          if (!dPhotos.length) return '';
+          const cntCls = 'cnt-' + Math.min(4, dPhotos.length);
+          return `<div class="detail-photo-grid ${cntCls}" id="detailPhotoGrid">${dPhotos.slice(0, 4).map((src, i) => `
+            <div class="detail-photo-cell" data-pidx="${i}">
+              <img src="${src}" alt="첨부 사진 ${i + 1}" loading="lazy" />
+              ${i === 0 && dPhotos.length === 1 ? `<span class="detail-photo-hint">눌러서 크게 보기</span>` : ''}
+            </div>`).join('')}</div>`;
+        })()}
         <div class="detail-actions">
           <div class="act-group">
             <button type="button" class="act-btn ${isLiked?'liked':''}" id="dtLikeBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="${isLiked?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>공감 ${p.likes||0}</button>
@@ -2182,11 +2326,10 @@
     });
     renderDetailComments(p.id);
 
-    const ph = document.getElementById('detailPhotoImg');
-    if (ph) ph.onclick = () => {
-      document.getElementById('lightboxImg').src = p.photo;
-      document.getElementById('lightbox').classList.add('open');
-    };
+    const dPhotosAll = parsePostPhotos(p.photo);
+    document.querySelectorAll('#detailPhotoGrid [data-pidx]').forEach(el => {
+      el.onclick = () => openLightboxGallery(dPhotosAll, Number(el.dataset.pidx) || 0);
+    });
     function renderDetailPoll(post) {
       const wrap = document.getElementById('dtPollWrap');
       if (!wrap || !post.poll) return;
@@ -2506,7 +2649,7 @@
     }
     let selCat = editPost ? editPost.cat : (WRITE_CATS.includes(presetCat) ? presetCat : (WRITE_CATS.includes(boardCat) ? boardCat : '자유'));
     let selSub = editPost ? (editPost.subtag || '') : presetSub;
-    let photoData = editPost ? (editPost.photo || null) : null;
+    let photoList = editPost ? parsePostPhotos(editPost.photo) : [];
 
     openModal({
       title: editPost ? '글 수정' : '글쓰기',
@@ -2559,14 +2702,14 @@
           </div>
         </div>
         <div class="field">
-          <label>사진 첨부 (선택)</label>
-          <input type="file" id="cmpPhoto" accept="image/*" class="hidden" />
+          <label>사진 첨부 (선택 · 최대 4장)</label>
+          <input type="file" id="cmpPhoto" accept="image/*" multiple class="hidden" />
           <div class="photo-picker-row">
             <button type="button" class="photo-tile-btn" id="cmpPhotoBtn" aria-label="사진 추가">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-              <span id="cmpPhotoCnt">${photoData ? '1/1' : '0/1'}</span>
+              <span id="cmpPhotoCnt">${photoList.length}/4</span>
             </button>
-            <div id="cmpPhotoPreview"></div>
+            <div id="cmpPhotoPreview" class="photo-preview-strip"></div>
           </div>
         </div>
       `,
@@ -2600,36 +2743,46 @@
     function renderCmpPhoto() {
       const cnt = document.getElementById('cmpPhotoCnt');
       const prev = document.getElementById('cmpPhotoPreview');
-      if (cnt) cnt.textContent = photoData ? '1/1' : '0/1';
+      if (cnt) cnt.textContent = `${photoList.length}/4`;
       if (!prev) return;
-      if (!photoData) { prev.innerHTML = ''; return; }
-      prev.innerHTML = `<div class="photo-preview-box"><img src="${photoData}" alt="첨부 사진" /><button type="button" class="photo-del-btn" id="cmpPhotoDel" aria-label="사진 삭제">×</button></div>`;
-      const dBtn = document.getElementById('cmpPhotoDel');
-      if (dBtn) dBtn.onclick = () => {
-        photoData = null;
-        document.getElementById('cmpPhoto').value = '';
-        renderCmpPhoto();
-      };
-    }
-    renderCmpPhoto();
-    document.getElementById('cmpPhotoBtn').onclick = () => document.getElementById('cmpPhoto').click();
-    document.getElementById('cmpPhoto').onchange = (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const img = new Image();
-        img.onload = () => {
-          const max = 900, scale = Math.min(1, max / Math.max(img.width, img.height));
-          const cv = document.createElement('canvas');
-          cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
-          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-          photoData = cv.toDataURL('image/jpeg', 0.78);
+      prev.innerHTML = photoList.map((src, i) => `
+        <div class="photo-preview-box">
+          <img src="${src}" alt="첨부 사진 ${i + 1}" />
+          <button type="button" class="photo-del-btn" data-pdel="${i}" aria-label="사진 삭제">×</button>
+        </div>`).join('');
+      prev.querySelectorAll('[data-pdel]').forEach(btn => {
+        btn.onclick = () => {
+          photoList.splice(Number(btn.dataset.pdel), 1);
           renderCmpPhoto();
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(f);
+      });
+    }
+    renderCmpPhoto();
+    document.getElementById('cmpPhotoBtn').onclick = () => {
+      if (photoList.length >= 4) { showToast('사진은 최대 4장까지 첨부할 수 있습니다.'); return; }
+      document.getElementById('cmpPhoto').click();
+    };
+    document.getElementById('cmpPhoto').onchange = (e) => {
+      const files = Array.from(e.target.files || []).slice(0, Math.max(0, 4 - photoList.length));
+      if (!files.length) return;
+      files.forEach(f => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            if (photoList.length >= 4) return;
+            const max = 880, scale = Math.min(1, max / Math.max(img.width, img.height));
+            const cv = document.createElement('canvas');
+            cv.width = Math.round(img.width * scale); cv.height = Math.round(img.height * scale);
+            cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+            photoList.push(cv.toDataURL('image/jpeg', 0.72));
+            renderCmpPhoto();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(f);
+      });
+      e.target.value = '';
     };
     document.getElementById('cmpSubmitBtn').onclick = () => {
       const title = document.getElementById('cmpTitle').value.trim();
@@ -2664,9 +2817,10 @@
       }
       warn.classList.add('hidden');
 
+      const encodedPhoto = encodePostPhotos(photoList);
       if (editPost) {
         editPost.cat = selCat; editPost.subtag = selSub;
-        editPost.title = title; editPost.body = body; editPost.photo = photoData;
+        editPost.title = title; editPost.body = body; editPost.photo = encodedPhoto;
         editPost.poll = pollObj;
         if (selCat === '공구') {
           if (!editPost.gongguStatus) editPost.gongguStatus = '모집중';
@@ -2676,7 +2830,7 @@
           editPost.ggPhoneOk = ggPhoneOk || !!editPost.ggPhoneOk;
         } else { editPost.gongguStatus = ''; editPost.ggPrice = ''; editPost.ggMax = 0; editPost.ggPlace = ''; editPost.ggJoined = 0; editPost.ggNotice = ''; editPost.ggPhoneOk = false; }
         save('jt_c_posts', posts);
-        sbUpdatePost(editPost.id, { cat: selCat, title: encodePostTitle(editPost), body: encodePostBodyMeta(editPost), photo: photoData });
+        sbUpdatePost(editPost.id, { cat: selCat, title: encodePostTitle(editPost), body: encodePostBodyMeta(editPost), photo: encodedPhoto });
         closeModal(); renderBoard(); showToast('글이 수정되었습니다.');
       } else {
         const p = {
@@ -2690,7 +2844,7 @@
           ggPlace: selCat === '공구' ? (document.getElementById('cmpGgPlace')?.value || '').trim() : '',
           ggNotice: '', ggPhoneOk,
           poll: pollObj,
-          title, body, author: myNick ? (myAptVerified ? `${myNick} [입주민]` : myNick) : (myAptVerified ? '입주민' : '익명'), likes: 0, photo: photoData,
+          title, body, author: myNick ? (myAptVerified ? `${myNick} [입주민]` : myNick) : (myAptVerified ? '입주민' : '익명'), likes: 0, photo: encodedPhoto,
           createdAt: Date.now(), authorId: anonId
         };
         posts.unshift(p); myPostIds[p.id] = true;
@@ -3460,6 +3614,7 @@
     const pBadge = document.getElementById('myPhoneAuthBadge');
     if (pSub) pSub.textContent = isAuthed() ? `로그인됨: ${authDisplayLabel()}` : '이메일·구글·카카오 무료 계정';
     if (pBadge) { pBadge.textContent = isAuthed() ? '인증됨' : '미로그인'; pBadge.classList.toggle('ok', isAuthed()); }
+    document.getElementById('hdrLoginBtn')?.classList.toggle('hidden', isAuthed());
     document.getElementById('myNickSub').textContent = myNick || '익명';
     const aptSub = document.getElementById('myAptSub');
     if (aptSub) aptSub.textContent = myApt ? (myAptVerified ? `현재: ${myApt} (GPS 입주민 인증)` : `현재: ${myApt} (주소 선택)`) : 'GPS 자동 감지 또는 주소 검색으로 선택';
@@ -3550,7 +3705,11 @@
   document.getElementById('themeBtn').onclick = toggleTheme;
   document.getElementById('modalCloseBtn').onclick = closeModal;
   document.getElementById('modalRoot').onclick = (e) => { if (e.target.id === 'modalRoot') closeModal(); };
-  document.getElementById('lightbox').onclick = () => document.getElementById('lightbox').classList.remove('open');
+  document.getElementById('lightbox').onclick = (e) => { if (e.target.id === 'lightbox') document.getElementById('lightbox').classList.remove('open'); };
+  document.getElementById('lbClose')?.addEventListener('click', () => document.getElementById('lightbox').classList.remove('open'));
+  document.getElementById('lbPrev')?.addEventListener('click', (e) => { e.stopPropagation(); if (lbPhotos.length > 1) { lbIdx = (lbIdx - 1 + lbPhotos.length) % lbPhotos.length; renderLightbox(); } });
+  document.getElementById('lbNext')?.addEventListener('click', (e) => { e.stopPropagation(); if (lbPhotos.length > 1) { lbIdx = (lbIdx + 1) % lbPhotos.length; renderLightbox(); } });
+  document.getElementById('hdrLoginBtn')?.addEventListener('click', () => showOnboard(1));
 
   function saveSelectedApt(name, addr, verified) {
     myApt = String(name || '').trim();
@@ -3841,7 +4000,8 @@
     const err = document.getElementById('obErr1');
     if (!IS_WEB) { err.textContent = '웹 브라우저에서 소셜 로그인이 가능합니다.'; err.classList.remove('hidden'); return; }
     const redirect = encodeURIComponent(location.origin + location.pathname);
-    location.href = `${SB_URL}/auth/v1/authorize?provider=${provider}&redirect_to=${redirect}`;
+    const extraScope = provider === 'kakao' ? '&scope=profile_nickname+profile_image' : '';
+    location.href = `${SB_URL}/auth/v1/authorize?provider=${provider}${extraScope}&redirect_to=${redirect}`;
   }
   document.getElementById('obKakaoBtn')?.addEventListener('click', () => startOAuth('kakao'));
   document.getElementById('obGoogleBtn')?.addEventListener('click', () => startOAuth('google'));
