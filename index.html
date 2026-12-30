@@ -5173,16 +5173,36 @@ let MOLIT_SEED_PINS = [];
     });
   }
 
-  document.getElementById('revMapSearchForm')?.addEventListener('submit', e => { e.preventDefault(); searchAndMoveRevMap(); });
-  document.getElementById('revMapSearchBtn')?.addEventListener('click', () => searchAndMoveRevMap());
-  document.getElementById('revMapZoomIn')?.addEventListener('click', () => {
-    if (revKakaoMap) { revKakaoMap.setLevel(Math.max(1, revKakaoMap.getLevel() - 1)); setTimeout(() => renderKakaoLayer(getMergedBuildingsForCampus()), 180); }
-    else if (revMapObj) { revMapObj.zoomIn(); }
+  document.addEventListener('submit', e => {
+    if (e.target && e.target.id === 'revMapSearchForm') {
+      e.preventDefault();
+      searchAndMoveRevMap();
+    }
   });
-  document.getElementById('revMapZoomOut')?.addEventListener('click', () => {
-    if (revKakaoMap) { revKakaoMap.setLevel(Math.min(13, revKakaoMap.getLevel() + 1)); setTimeout(() => renderKakaoLayer(getMergedBuildingsForCampus()), 180); }
-    else if (revMapObj) { revMapObj.zoomOut(); }
+  document.addEventListener('click', e => {
+    if (e.target.closest('#revMapSearchBtn')) {
+      e.preventDefault();
+      searchAndMoveRevMap();
+    } else if (e.target.closest('#revMapZoomIn')) {
+      if (revKakaoMap) { revKakaoMap.setLevel(Math.max(1, revKakaoMap.getLevel() - 1)); setTimeout(() => renderKakaoLayer(getMergedBuildingsForCampus()), 180); }
+      else if (revMapObj) { revMapObj.zoomIn(); }
+    } else if (e.target.closest('#revMapZoomOut')) {
+      if (revKakaoMap) { revKakaoMap.setLevel(Math.min(13, revKakaoMap.getLevel() + 1)); setTimeout(() => renderKakaoLayer(getMergedBuildingsForCampus()), 180); }
+      else if (revMapObj) { revMapObj.zoomOut(); }
+    }
   });
+  // Make sure region/cluster/pins redraw immediately as soon as molit_seed.json arrives
+  const __origEnsure = ensureMolitSeedLoaded;
+  ensureMolitSeedLoaded = function() {
+    const p = __origEnsure();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        if (revKakaoMap) renderKakaoLayer(getMergedBuildingsForCampus());
+        if (revMapObj) renderLeafletLayer();
+      }).catch(() => {});
+    }
+    return p;
+  };
 
 </script>
 </body>
