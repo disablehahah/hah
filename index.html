@@ -1035,7 +1035,7 @@
     }
 
   
-    /* === v63.2 Jiptalk Original Rounded Pin Style === */
+    /* === v64 Jiptalk Original Rounded Pin Style === */
     #revMapBox.map-box { height: 360px; }
     .jt-hn-pin {
       position: relative; display: flex; flex-direction: column; align-items: stretch;
@@ -1077,8 +1077,33 @@
     .jt-hn-main { font-size: 11px; font-weight: 800; color: #111827; line-height: 1.2; letter-spacing: -0.02em; }
     .jt-hn-sub { font-size: 9.5px; font-weight: 600; color: #6B7280; line-height: 1.2; }
     .jt-hn-pin.rev .jt-hn-sub { color: #059669; font-weight: 700; }
+    .jt-cluster-dot {
+      display: flex; align-items: center; justify-content: center;
+      min-width: 38px; height: 38px; padding: 0 9px; border-radius: 999px;
+      background: #0F9F6E; color: #FFFFFF;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 4px 14px rgba(15,159,110,0.40), 0 0 0 4px rgba(15,159,110,0.16);
+      font-size: 13px; font-weight: 800; letter-spacing: -0.02em;
+      transform: translate(-50%, -50%);
+      cursor: pointer; white-space: nowrap;
+      transition: transform .13s ease, box-shadow .13s ease;
+    }
+    .jt-cluster-dot.lg { min-width: 46px; height: 46px; font-size: 14px; background: #0C7E58; }
+    .jt-cluster-dot:hover { transform: translate(-50%, -50%) scale(1.08); }
+    .jt-region-bubble {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 6px 11px; border-radius: 12px;
+      background: #FFFFFF; border: 1.5px solid #0F9F6E;
+      box-shadow: 0 5px 14px rgba(15,159,110,0.22);
+      transform: translate(-50%, -50%);
+      cursor: pointer; white-space: nowrap; text-align: center;
+      transition: transform .13s ease;
+    }
+    .jt-region-bubble:hover { transform: translate(-50%, -50%) scale(1.06); }
+    .jt-region-bubble .rb-name { font-size: 11px; font-weight: 800; color: #111827; line-height: 1.2; }
+    .jt-region-bubble .rb-cnt { font-size: 10px; font-weight: 800; color: #0F9F6E; line-height: 1.2; }
     .rev-map-stat-pill {
-      position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 420;
+      position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 420;
       display: inline-flex; align-items: center; gap: 8px;
       background: rgba(24,24,27,0.88); backdrop-filter: blur(8px);
       border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
@@ -3476,6 +3501,61 @@ const MOLIT_SEED_PINS = [{"id":"molit_11620_1","campusId":"snu","name":"관전 L
       .map(p => ({ ...p, isMolitOnly: true }));
     return [...userBldgs, ...molitBldgs];
   }
+  function getAllMergedBuildings() {
+    const userKeys = new Set(buildings.map(b => `${b.name}|${b.campusId}`));
+    const molitBldgs = MOLIT_SEED_PINS
+      .filter(p => !userKeys.has(`${p.name}|${p.campusId}`))
+      .map(p => ({ ...p, isMolitOnly: true }));
+    let all = [...buildings, ...molitBldgs];
+    if (revTypeFilter && revTypeFilter !== '전체') {
+      all = all.filter(b => {
+        const minA = Number(b.minArea || 0);
+        if (revTypeFilter === '원룸') return b.htype === '원룸' || (minA > 0 && minA <= 26.5);
+        if (revTypeFilter === '투룸·빌라') return b.htype === '투룸·빌라' || b.htype === '빌라·연립';
+        return b.htype === revTypeFilter;
+      });
+    }
+    return all;
+  }
+  function getClusterGroups(items, gridDeg) {
+    const buckets = new Map();
+    items.forEach(b => {
+      const gx = Math.floor(b.lat / gridDeg);
+      const gy = Math.floor(b.lng / gridDeg);
+      const key = `${gx}|${gy}`;
+      if (!buckets.has(key)) buckets.set(key, { items: [], latSum: 0, lngSum: 0 });
+      const g = buckets.get(key);
+      g.items.push(b);
+      g.latSum += b.lat;
+      g.lngSum += b.lng;
+    });
+    return [...buckets.values()].map(g => ({
+      items: g.items,
+      lat: g.latSum / g.items.length,
+      lng: g.lngSum / g.items.length
+    }));
+  }
+  function getRegionGroups(items) {
+    const map = new Map();
+    items.forEach(b => {
+      const cid = b.campusId || 'etc';
+      if (!map.has(cid)) map.set(cid, { cid, items: [], latSum: 0, lngSum: 0 });
+      const g = map.get(cid);
+      g.items.push(b);
+      g.latSum += b.lat;
+      g.lngSum += b.lng;
+    });
+    return [...map.values()].map(g => {
+      const cp = CAMPUSES.find(x => x.id === g.cid);
+      return {
+        cid: g.cid,
+        name: cp ? cp.name.replace(/\s*\(.+\)/, '') : g.cid,
+        items: g.items,
+        lat: g.latSum / g.items.length,
+        lng: g.lngSum / g.items.length
+      };
+    });
+  }
   function findAnyBuilding(bldgId) {
     return buildings.find(x => x.id === bldgId) || MOLIT_SEED_PINS.find(x => x.id === bldgId) || null;
   }
@@ -3685,6 +3765,205 @@ const MOLIT_SEED_PINS = [{"id":"molit_11620_1","campusId":"snu","name":"관전 L
     }
     if (mapOpen) drawRevMap(enriched.map(x => x.b));
   }
+  let __revMapIdleTimer = null;
+  function renderKakaoLayer(list) {
+    if (!revKakaoMap || !window.kakao?.maps) return;
+    revKakaoMarkers.forEach(mk => mk.setMap(null));
+    revKakaoMarkers = [];
+    const level = revKakaoMap.getLevel();
+    const bnds = revKakaoMap.getBounds();
+    const allBldgs = getAllMergedBuildings();
+    const inView = bnds
+      ? allBldgs.filter(b => bnds.contain(new window.kakao.maps.LatLng(b.lat, b.lng)))
+      : allBldgs;
+
+    const statPill = document.getElementById('revMapStatPill');
+    if (statPill) {
+      if (inView.length) {
+        const totalDeals = inView.reduce((s, b) => s + Number(b.dealCount || 0), 0);
+        statPill.classList.remove('hidden');
+        statPill.innerHTML = `<span>건물<b>${inView.length.toLocaleString()}</b></span><span class="sep"></span><span>실거래<b>${totalDeals.toLocaleString()}</b></span>`;
+      } else {
+        statPill.classList.remove('hidden');
+        statPill.innerHTML = `<span>이 구역 등록 건물<b>0</b></span>`;
+      }
+    }
+    const emptyHint = document.getElementById('revMapEmptyHint');
+    if (emptyHint) emptyHint.classList.toggle('hidden', inView.length > 0);
+    const legendTxt = document.getElementById('revMapLegendText');
+    if (legendTxt) {
+      legendTxt.textContent = inView.length
+        ? (level >= 6
+          ? `화면 내 건물 ${inView.length}곳 · 숫자를 눌러 확대하세요`
+          : `화면 내 건물 ${inView.length}곳 · 핀을 눌러 요약 보기`)
+        : '지도를 옮기거나 전국 지역으로 이동해 보세요';
+    }
+
+    if (level >= 8) {
+      // Wide view: 1 crisp region summary bubble per district
+      getRegionGroups(inView).forEach(rg => {
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `<button type="button" class="jt-region-bubble"><span class="rb-name">${esc(rg.name)}</span><span class="rb-cnt">${rg.items.length}곳</span></button>`;
+        const el = wrap.firstElementChild;
+        if (el) el.addEventListener('click', e => {
+          e.stopPropagation();
+          renderMapPreview(null);
+          revKakaoMap.setLevel(5, { anchor: new window.kakao.maps.LatLng(rg.lat, rg.lng) });
+          revKakaoMap.panTo(new window.kakao.maps.LatLng(rg.lat, rg.lng));
+        });
+        const ov = new window.kakao.maps.CustomOverlay({
+          position: new window.kakao.maps.LatLng(rg.lat, rg.lng),
+          content: wrap, yAnchor: 0.5, xAnchor: 0.5, clickable: true
+        });
+        ov.setMap(revKakaoMap);
+        revKakaoMarkers.push(ov);
+      });
+      return;
+    }
+
+    if (level >= 6) {
+      // Mid view: emerald circular clusters (zero overlap!)
+      const gridDeg = level === 7 ? 0.018 : 0.008;
+      getClusterGroups(inView, gridDeg).forEach(g => {
+        const cnt = g.items.length;
+        if (cnt === 1) {
+          const b = g.items[0];
+          const rs = reviews.filter(r => r.bldgId === b.id);
+          const wrap = document.createElement('div');
+          wrap.innerHTML = buildPricePinHTML(b, rs, selectedMapBldgId === b.id);
+          const el = wrap.firstElementChild;
+          if (el) el.addEventListener('click', e => { e.stopPropagation(); renderMapPreview(b); });
+          const ov = new window.kakao.maps.CustomOverlay({
+            position: new window.kakao.maps.LatLng(b.lat, b.lng),
+            content: wrap, yAnchor: 0, xAnchor: 0, clickable: true
+          });
+          ov.setMap(revKakaoMap);
+          revKakaoMarkers.push(ov);
+          return;
+        }
+        const wrap = document.createElement('div');
+        wrap.innerHTML = `<button type="button" class="jt-cluster-dot${cnt >= 15 ? ' lg' : ''}">${cnt}</button>`;
+        const el = wrap.firstElementChild;
+        if (el) el.addEventListener('click', e => {
+          e.stopPropagation();
+          renderMapPreview(null);
+          revKakaoMap.setLevel(Math.max(4, level - 2), { anchor: new window.kakao.maps.LatLng(g.lat, g.lng) });
+          revKakaoMap.panTo(new window.kakao.maps.LatLng(g.lat, g.lng));
+        });
+        const ov = new window.kakao.maps.CustomOverlay({
+          position: new window.kakao.maps.LatLng(g.lat, g.lng),
+          content: wrap, yAnchor: 0.5, xAnchor: 0.5, clickable: true
+        });
+        ov.setMap(revKakaoMap);
+        revKakaoMarkers.push(ov);
+      });
+      return;
+    }
+
+    // Close view: crisp individual rounded price pins (capped to keep smooth 60fps)
+    const drawItems = inView.slice(0, 80);
+    drawItems.forEach(b => {
+      const rs = reviews.filter(r => r.bldgId === b.id);
+      const wrap = document.createElement('div');
+      wrap.innerHTML = buildPricePinHTML(b, rs, selectedMapBldgId === b.id);
+      const btnEl = wrap.firstElementChild;
+      if (btnEl) btnEl.addEventListener('click', e => { e.stopPropagation(); renderMapPreview(b); });
+      const ov = new window.kakao.maps.CustomOverlay({
+        position: new window.kakao.maps.LatLng(b.lat, b.lng),
+        content: wrap, yAnchor: 0, xAnchor: 0, clickable: true
+      });
+      ov.setMap(revKakaoMap);
+      revKakaoMarkers.push(ov);
+    });
+  }
+
+  function renderLeafletLayer() {
+    if (!revMapObj || !window.L) return;
+    revLeafletMarkers.forEach(mk => { try { revMapObj.removeLayer(mk); } catch {} });
+    revLeafletMarkers = [];
+    const zoom = revMapObj.getZoom();
+    const bnds = revMapObj.getBounds();
+    const allBldgs = getAllMergedBuildings();
+    const inView = bnds
+      ? allBldgs.filter(b => bnds.contains([b.lat, b.lng]))
+      : allBldgs;
+
+    const statPill = document.getElementById('revMapStatPill');
+    if (statPill) {
+      if (inView.length) {
+        const totalDeals = inView.reduce((s, b) => s + Number(b.dealCount || 0), 0);
+        statPill.classList.remove('hidden');
+        statPill.innerHTML = `<span>건물<b>${inView.length.toLocaleString()}</b></span><span class="sep"></span><span>실거래<b>${totalDeals.toLocaleString()}</b></span>`;
+      } else {
+        statPill.classList.remove('hidden');
+        statPill.innerHTML = `<span>이 구역 등록 건물<b>0</b></span>`;
+      }
+    }
+    const emptyHint = document.getElementById('revMapEmptyHint');
+    if (emptyHint) emptyHint.classList.toggle('hidden', inView.length > 0);
+    const legendTxt = document.getElementById('revMapLegendText');
+    if (legendTxt) {
+      legendTxt.textContent = inView.length
+        ? (zoom <= 13
+          ? `화면 내 건물 ${inView.length}곳 · 숫자를 눌러 확대하세요`
+          : `화면 내 건물 ${inView.length}곳 · 핀을 눌러 요약 보기`)
+        : '지도를 옮기거나 전국 지역으로 이동해 보세요';
+    }
+
+    if (zoom <= 11) {
+      getRegionGroups(inView).forEach(rg => {
+        const icon = L.divIcon({
+          className: 'jt-pin-wrap',
+          html: `<div class="jt-region-bubble"><span class="rb-name">${esc(rg.name)}</span><span class="rb-cnt">${rg.items.length}곳</span></div>`,
+          iconSize: [0, 0], iconAnchor: [0, 0]
+        });
+        revLeafletMarkers.push(L.marker([rg.lat, rg.lng], { icon }).addTo(revMapObj).on('click', e => {
+          if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
+          renderMapPreview(null);
+          revMapObj.setView([rg.lat, rg.lng], 14);
+        }));
+      });
+      return;
+    }
+
+    if (zoom <= 13) {
+      const gridDeg = zoom === 12 ? 0.018 : 0.008;
+      getClusterGroups(inView, gridDeg).forEach(g => {
+        const cnt = g.items.length;
+        if (cnt === 1) {
+          const b = g.items[0];
+          const rs = reviews.filter(r => r.bldgId === b.id);
+          const icon = L.divIcon({ className: 'jt-pin-wrap', html: buildPricePinHTML(b, rs, selectedMapBldgId === b.id), iconSize: [0, 0], iconAnchor: [0, 0] });
+          revLeafletMarkers.push(L.marker([b.lat, b.lng], { icon }).addTo(revMapObj).on('click', e => {
+            if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
+            renderMapPreview(b);
+          }));
+          return;
+        }
+        const icon = L.divIcon({
+          className: 'jt-pin-wrap',
+          html: `<div class="jt-cluster-dot${cnt >= 15 ? ' lg' : ''}">${cnt}</div>`,
+          iconSize: [0, 0], iconAnchor: [0, 0]
+        });
+        revLeafletMarkers.push(L.marker([g.lat, g.lng], { icon }).addTo(revMapObj).on('click', e => {
+          if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
+          renderMapPreview(null);
+          revMapObj.setView([g.lat, g.lng], Math.min(15, zoom + 2));
+        }));
+      });
+      return;
+    }
+
+    inView.slice(0, 80).forEach(b => {
+      const rs = reviews.filter(r => r.bldgId === b.id);
+      const icon = L.divIcon({ className: 'jt-pin-wrap', html: buildPricePinHTML(b, rs, selectedMapBldgId === b.id), iconSize: [0, 0], iconAnchor: [0, 0] });
+      revLeafletMarkers.push(L.marker([b.lat, b.lng], { icon }).addTo(revMapObj).on('click', e => {
+        if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
+        renderMapPreview(b);
+      }));
+    });
+  }
+
   async function drawRevMap(list) {
     const box = document.getElementById('revMapBox');
     if (!box) return;
@@ -3692,24 +3971,7 @@ const MOLIT_SEED_PINS = [{"id":"molit_11620_1","campusId":"snu","name":"관전 L
     revMapRendering = true;
     try {
       const c = curCampus();
-      const emptyHint = document.getElementById('revMapEmptyHint');
-      if (emptyHint) emptyHint.classList.toggle('hidden', list.length > 0);
-      const statPill = document.getElementById('revMapStatPill');
-      if (statPill) {
-        if (list.length) {
-          const totalDeals = list.reduce((s, b) => s + Number(b.dealCount || 0), 0);
-          statPill.classList.remove('hidden');
-          statPill.innerHTML = `<span>건물<b>${list.length.toLocaleString()}</b></span><span class="sep"></span><span>실거래<b>${totalDeals.toLocaleString()}</b></span>`;
-        } else { statPill.classList.add('hidden'); }
-      }
-      const legendTxt = document.getElementById('revMapLegendText');
-      if (legendTxt) {
-        const priceCnt = list.filter(b => getBuildingPriceSummary(b).hasPrice).length;
-        legendTxt.textContent = list.length
-          ? `건물 ${list.length}곳 (가격 확인 ${priceCnt}곳) · 핀을 눌러 요약 보기`
-          : '위에서 주소·건물 검색으로 첫 가격 핀을 등록해 보세요';
-      }
-      if (selectedMapBldgId && !list.some(b => b.id === selectedMapBldgId)) {
+      if (selectedMapBldgId && !findAnyBuilding(selectedMapBldgId)) {
         renderMapPreview(null);
       }
       const ok = await ensureKakao();
@@ -3717,31 +3979,13 @@ const MOLIT_SEED_PINS = [{"id":"molit_11620_1","campusId":"snu","name":"관전 L
         if (!revKakaoMap) {
           if (revMapObj) { try { revMapObj.remove(); } catch {} revMapObj = null; revLeafletMarkers = []; }
           box.innerHTML = '';
-          revKakaoMap = new window.kakao.maps.Map(box, { center: new window.kakao.maps.LatLng(c.lat, c.lng), level: 5 });
+          revKakaoMap = new window.kakao.maps.Map(box, { center: new window.kakao.maps.LatLng(c.lat, c.lng), level: 4 });
           window.kakao.maps.event.addListener(revKakaoMap, 'click', () => renderMapPreview(null));
-        }
-        revKakaoMarkers.forEach(mk => mk.setMap(null));
-        revKakaoMarkers = list.map(b => {
-          const rs = reviews.filter(r => r.bldgId === b.id);
-          const wrap = document.createElement('div');
-          wrap.innerHTML = buildPricePinHTML(b, rs, selectedMapBldgId === b.id);
-          const btnEl = wrap.firstElementChild;
-          if (btnEl) {
-            btnEl.addEventListener('click', e => {
-              e.stopPropagation();
-              renderMapPreview(b);
-            });
-          }
-          const ov = new window.kakao.maps.CustomOverlay({
-            position: new window.kakao.maps.LatLng(b.lat, b.lng),
-            content: wrap,
-            yAnchor: 0,
-            xAnchor: 0,
-            clickable: true
+          window.kakao.maps.event.addListener(revKakaoMap, 'idle', () => {
+            clearTimeout(__revMapIdleTimer);
+            __revMapIdleTimer = setTimeout(() => renderKakaoLayer(list), 80);
           });
-          ov.setMap(revKakaoMap);
-          return ov;
-        });
+        }
         const refreshKakao = () => {
           if (!revKakaoMap) return;
           revKakaoMap.relayout();
@@ -3757,9 +4001,10 @@ const MOLIT_SEED_PINS = [{"id":"molit_11620_1","campusId":"snu","name":"관전 L
               revKakaoMap.setCenter(new window.kakao.maps.LatLng(c.lat, c.lng));
             }
           }
+          renderKakaoLayer(list);
         };
         requestAnimationFrame(refreshKakao);
-        setTimeout(refreshKakao, 120);
+        setTimeout(refreshKakao, 140);
         revMapCampusId = `${c.id}|${revTypeFilter}|${list.length}`;
         window.__forceRevMapFit = false;
         return;
@@ -3770,52 +4015,27 @@ const MOLIT_SEED_PINS = [{"id":"molit_11620_1","campusId":"snu","name":"관전 L
           revMapObj = L.map(box).setView([c.lat, c.lng], 14);
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '' }).addTo(revMapObj);
           revMapObj.on('click', () => renderMapPreview(null));
+          revMapObj.on('moveend zoomend', () => {
+            clearTimeout(__revMapIdleTimer);
+            __revMapIdleTimer = setTimeout(() => renderLeafletLayer(), 80);
+          });
         }
-        revLeafletMarkers.forEach(mk => { try { revMapObj.removeLayer(mk); } catch {} });
-        revLeafletMarkers = list.map(b => {
-          const rs = reviews.filter(r => r.bldgId === b.id);
-          const icon = L.divIcon({
-            className: 'jt-pin-wrap',
-            html: buildPricePinHTML(b, rs, selectedMapBldgId === b.id),
-            iconSize: [0, 0],
-            iconAnchor: [0, 0]
-          });
-          return L.marker([b.lat, b.lng], { icon }).addTo(revMapObj).on('click', e => {
-            if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
-            renderMapPreview(b);
-          });
-        });
         const fitKey = `${c.id}|${revTypeFilter}|${list.length}`;
         const forceFit = (revMapCampusId !== fitKey) || window.__forceRevMapFit;
-        const recenterBtn = document.getElementById('revMapRecenterBtn');
-        if (recenterBtn) {
-          recenterBtn.classList.toggle('hidden', list.length === 0);
-          recenterBtn.onclick = e => {
-            e.stopPropagation();
-            if (!revMapObj) return;
-            revMapObj.invalidateSize();
-            if (list.length >= 2) {
-              revMapObj.fitBounds(L.latLngBounds(list.map(b => [b.lat, b.lng])), { paddingTopLeft: [46, 56], paddingBottomRight: [46, 36], maxZoom: 15 });
-            } else if (list.length === 1) {
-              revMapObj.setView([list[0].lat, list[0].lng], 15);
-            } else {
-              revMapObj.setView([c.lat, c.lng], 14);
-            }
-          };
-        }
         const refreshLeaf = () => {
           if (!revMapObj) return;
           revMapObj.invalidateSize();
           if (forceFit) {
             if (list.length >= 2) {
               const bnds = L.latLngBounds(list.map(b => [b.lat, b.lng]));
-              revMapObj.fitBounds(bnds, { paddingTopLeft: [46, 56], paddingBottomRight: [46, 36], maxZoom: 15 });
+              revMapObj.fitBounds(bnds, { paddingTopLeft: [46, 56], paddingBottomRight: [46, 48], maxZoom: 15 });
             } else if (list.length === 1) {
               revMapObj.setView([list[0].lat, list[0].lng], 15);
             } else {
               revMapObj.setView([c.lat, c.lng], 14);
             }
           }
+          renderLeafletLayer();
         };
         requestAnimationFrame(refreshLeaf);
         setTimeout(() => { refreshLeaf(); window.__forceRevMapFit = false; }, 160);
