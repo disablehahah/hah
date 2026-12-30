@@ -5096,9 +5096,6 @@ let MOLIT_SEED_PINS = [];
   setInterval(() => {
     if (document.visibilityState === 'visible' && !document.getElementById('modalRoot').classList.contains('open')) syncFromSupabase();
   }, 15000);
-})();
-  ensureMolitSeedLoaded();
-
   function panRevMapTo(lat, lng, label) {
     const la = Number(lat), ln = Number(lng);
     if (!Number.isFinite(la) || !Number.isFinite(ln)) return;
@@ -5191,18 +5188,12 @@ let MOLIT_SEED_PINS = [];
       else if (revMapObj) { revMapObj.zoomOut(); }
     }
   });
-  // Make sure region/cluster/pins redraw immediately as soon as molit_seed.json arrives
-  const __origEnsure = ensureMolitSeedLoaded;
-  ensureMolitSeedLoaded = function() {
-    const p = __origEnsure();
-    if (p && typeof p.then === 'function') {
-      p.then(() => {
-        if (revKakaoMap) renderKakaoLayer(getMergedBuildingsForCampus());
-        if (revMapObj) renderLeafletLayer();
-      }).catch(() => {});
-    }
-    return p;
-  };
+
+  ensureMolitSeedLoaded().then(() => {
+    if (typeof revKakaoMap !== 'undefined' && revKakaoMap) renderKakaoLayer(getMergedBuildingsForCampus());
+    if (typeof revMapObj !== 'undefined' && revMapObj) renderLeafletLayer();
+  }).catch(() => {});
+})();
 
 </script>
 </body>
