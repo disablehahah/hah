@@ -1,5 +1,5 @@
 # 집톡 (Jiptalk)
 
-주거·자취 리뷰 웹앱 v13.
+2030 1인가구 주거·동네 익명 커뮤니티 웹앱 v59.
 
 https://disablehahah.github.io/hah/

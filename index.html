@@ -447,6 +447,103 @@
       display: inline-flex; align-items: center; gap: 4px;
     }
     .act-btn.liked { border-color: var(--hot); color: var(--hot); background: var(--hot-soft); }
+    .act-btn:active, .react-btn:active, .poll-opt:active, .cmt-like-btn:active, .post-row:active { transform: scale(0.985); }
+    @keyframes reactPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.16) translateY(-2px); }
+      72% { transform: scale(0.96); }
+      100% { transform: scale(1); }
+    }
+    .pop-anim { animation: reactPop 0.34s cubic-bezier(.22,1,.36,1); }
+    .react-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+      margin: 12px 0 8px;
+    }
+    .react-btn {
+      min-height: 46px; padding: 6px 4px; border-radius: 10px;
+      border: 1px solid var(--line); background: var(--surface);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      color: var(--ink-2); transition: border-color .16s, background .16s, color .16s, transform .1s;
+    }
+    .react-btn .r-ico { font-size: 14px; line-height: 1; }
+    .react-btn .r-lbl { font-size: 10.5px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+    .react-btn .r-cnt { font-size: 10.5px; font-weight: 800; color: var(--ink-3); font-variant-numeric: tabular-nums; line-height: 1; }
+    .react-btn.on {
+      border-color: var(--accent); background: #ECFDF5; color: var(--accent);
+    }
+    .react-btn.on .r-cnt { color: var(--accent); }
+    [data-theme="dark"] .react-btn.on { background: rgba(15,159,110,.16); }
+    .react-meta-line {
+      display: flex; align-items: center; justify-content: space-between; font-size: 11.5px;
+      color: var(--ink-3); margin-bottom: 10px; font-variant-numeric: tabular-nums;
+    }
+    /* 1-second poll card */
+    .poll-card {
+      margin: 10px 0 14px; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--surface-subtle);
+    }
+    .poll-head {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; font-weight: 700; color: var(--ink); margin-bottom: 8px;
+    }
+    .poll-head span:last-child { color: var(--ink-3); font-weight: 600; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+    .poll-opt {
+      position: relative; width: 100%; min-height: 40px; padding: 8px 11px;
+      margin-bottom: 6px; border-radius: 9px; overflow: hidden;
+      border: 1px solid var(--line-strong); background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      text-align: left; font-size: 13px; font-weight: 600; color: var(--ink);
+      transition: border-color .16s, transform .1s;
+    }
+    .poll-opt:last-child { margin-bottom: 0; }
+    .poll-fill {
+      position: absolute; inset: 0 auto 0 0; width: 0%;
+      background: rgba(15,159,110,.10);
+      transition: width .38s cubic-bezier(.22,1,.36,1); pointer-events: none;
+    }
+    .poll-opt.picked { border-color: var(--accent); }
+    .poll-opt.picked .poll-fill { background: rgba(15,159,110,.20); }
+    .poll-lbl { position: relative; z-index: 1; }
+    .poll-opt.picked .poll-lbl { color: var(--accent); font-weight: 800; }
+    .poll-pct {
+      position: relative; z-index: 1; font-size: 12px; font-weight: 800;
+      color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .poll-opt.picked .poll-pct { color: var(--accent); }
+    .poll-tag {
+      display: inline-flex; align-items: center; font-size: 10px; font-weight: 700;
+      padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line-strong);
+      color: var(--ink-2); background: var(--surface-subtle); flex-shrink: 0;
+    }
+    .poll-builder {
+      border: 1px solid var(--line); border-radius: 10px; padding: 10px;
+      background: var(--surface-subtle); margin-top: 6px;
+    }
+    .poll-builder .input { margin-bottom: 6px; height: 38px; font-size: 13px; }
+    .poll-toggle-btn {
+      width: 100%; height: 38px; border-radius: 9px; border: 1px dashed var(--line-strong);
+      background: var(--surface); color: var(--ink-2); font-size: 12.5px; font-weight: 700;
+    }
+    .poll-toggle-btn.on { border-style: solid; border-color: var(--accent); color: var(--accent); background: #ECFDF5; }
+    /* BEST comment & comment like */
+    .cmt-item.best {
+      padding: 11px 12px; margin: 6px 0 8px; border-radius: 10px;
+      border: 1px solid rgba(15,159,110,.30); background: #F3FAF7;
+    }
+    [data-theme="dark"] .cmt-item.best { background: rgba(15,159,110,.10); border-color: rgba(15,159,110,.38); }
+    .best-badge {
+      display: inline-block; font-size: 9.5px; font-weight: 800; letter-spacing: 0.02em;
+      color: #fff; background: var(--accent); padding: 1px 5px; border-radius: 4px;
+      margin-right: 4px; vertical-align: 1px;
+    }
+    .cmt-like-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 11.5px; font-weight: 700; color: var(--ink-3);
+      padding: 2px 6px; border-radius: 999px; border: 1px solid transparent;
+      font-variant-numeric: tabular-nums; transition: color .15s, background .15s, border-color .15s;
+    }
+    .cmt-like-btn.on { color: var(--accent); border-color: rgba(15,159,110,.28); background: #ECFDF5; }
+    [data-theme="dark"] .cmt-like-btn.on { background: rgba(15,159,110,.18); }
     .cmt-list { margin-top: 4px; }
     .cmt-item { padding: 11px 0; border-bottom: 1px solid var(--line); }
     .cmt-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 3px; }
@@ -637,7 +734,7 @@
     .range-val { width: 28px; text-align: right; font-weight: 800; color: var(--accent); font-size: 13px; flex-shrink: 0; }
     .bldg-sub-scores { font-size: 11px; color: var(--ink-3); margin-top: 3px; }
 
-    /* === v58 3-Pillar Differentiation (Free · Studio/Villa · 100% Anon) === */
+    /* === v59 3-Pillar Differentiation (Free · Studio/Villa · 100% Anon) === */
     .htype-strip {
       display: flex; align-items: center; gap: 6px; padding: 7px 16px;
       background: var(--surface); border-bottom: 1px solid var(--line);
@@ -656,7 +753,6 @@
       line-height: 1.45;
     }
   </style>
-  <script src="kakao-config.js"></script>
 </head>
 <body>
 <div id="jtSplash" aria-label="집톡">
@@ -845,6 +941,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="kakao-config.js"></script>
 <script>
 (() => {
   const IS_WEB = true;
@@ -988,6 +1085,40 @@
   let reviews = load('jt_addr_reviews', []);
   let likes = load('jt_c_likes', {});
   let myGongguJoins = load('jt_gg_joins', {});
+  let myReactions = load('jt_reactions_v1', {});
+  let reactionCounts = load('jt_reaction_cnts_v1', {});
+  let myPollVotes = load('jt_poll_votes_v1', {});
+  let pollTallies = load('jt_poll_tallies_v1', {});
+  let myCmtLikes = load('jt_cmt_likes_v1', {});
+  let cmtLikeCounts = load('jt_cmt_like_cnts_v1', {});
+  const REACT_TYPES = [
+    { key: 'ok',  ico: '👍', lbl: '인정' },
+    { key: 'lol', ico: '😂', lbl: '웃김' },
+    { key: 'thx', ico: '🙏', lbl: '감사' },
+    { key: 'me2', ico: '🙋', lbl: '우리집도요' }
+  ];
+  function parsePostBody(raw) {
+    const s = String(raw || '');
+    const m = s.match(/\n?\n?\[\[POLL:([^\]]+)\]\]\s*$/);
+    if (!m) return { text: s, poll: null };
+    const opts = m[1].split('|').map(x => x.trim()).filter(Boolean).slice(0, 4);
+    const text = s.slice(0, m.index).trimEnd();
+    return { text, poll: opts.length >= 2 ? opts : null };
+  }
+  function encodePostBody(text, pollOpts) {
+    const clean = String(text || '').trim();
+    const opts = (pollOpts || []).map(x => String(x || '').replace(/[\[\]|]/g, '').trim()).filter(Boolean).slice(0, 4);
+    if (opts.length < 2) return clean;
+    return `${clean}\n\n[[POLL:${opts.join('|')}]]`;
+  }
+  function getReactMap(p) {
+    const stored = reactionCounts[p.id];
+    const base = { ok: 0, lol: 0, thx: 0, me2: 0, ...(stored || {}) };
+    const sum = base.ok + base.lol + base.thx + base.me2;
+    const totalLikes = Math.max(0, Number(p.likes || 0));
+    if (totalLikes > sum) base.ok += (totalLikes - sum);
+    return base;
+  }
   let reportedPosts = load('jt_reported_posts', {});
   let myNick = load('jt_my_nick', '익명');
   let anonId = load('jt_anon_id', null);
@@ -1567,6 +1698,7 @@
             <div class="post-title-line">
               <span class="${bracketCls}">[${esc(p.cat)}]</span>
               ${isGonggu ? `<span class="gonggu-state ${gs==='마감'?'closed':''}">${esc(gs)}</span>` : (p.subtag ? `<span class="gonggu-state" style="background:var(--surface-subtle);color:var(--ink-2);">${esc(p.subtag)}</span>` : '')}
+              ${parsePostBody(p.body).poll ? `<span class="poll-tag">투표</span>` : ''}
               <span class="post-title" style="${gs==='마감'?'color:var(--ink-3);':''}">${esc(p.title)}</span>
               ${cCnt > 0 ? `<span class="post-cmt-inline">[${cCnt}]</span>` : ''}
               ${isNew ? `<span class="badge-new" aria-label="새 글">N</span>` : ''}
@@ -1638,11 +1770,16 @@
               </button>
             </div>`;
         })() : ''}
-        <div class="detail-body">${esc(p.body)}</div>
+        <div class="detail-body">${esc(parsePostBody(p.body).text)}</div>
+        <div id="dtPollMount"></div>
         ${p.photo ? `<img class="detail-photo" id="detailPhotoImg" src="${p.photo}" alt="첨부 사진" />` : ''}
+        <div class="react-grid" id="dtReactGrid"></div>
+        <div class="react-meta-line">
+          <span id="dtReactTotal">총 공감 ${p.likes||0}</span>
+          <span>탭 한 번으로 반응 남기기</span>
+        </div>
         <div class="detail-actions">
           <div class="act-group">
-            <button type="button" class="act-btn ${isLiked?'liked':''}" id="dtLikeBtn">♥ 공감 ${p.likes||0}</button>
             <button type="button" class="act-btn" id="dtShareBtn">공유</button>
             ${isMine && p.cat === '공구' ? `<button type="button" class="act-btn" id="dtToggleGongguBtn" style="color:var(--accent);border-color:var(--accent);">${p.gongguStatus==='마감'?'다시 모집중으로':'공구 마감하기'}</button>` : ''}
           </div>
@@ -1669,16 +1806,95 @@
       document.getElementById('lightboxImg').src = p.photo;
       document.getElementById('lightbox').classList.add('open');
     };
-    document.getElementById('dtLikeBtn').onclick = () => {
-      const liked = !!likes[p.id];
-      likes[p.id] = !liked;
-      p.likes = Math.max(0, (p.likes || 0) + (liked ? -1 : 1));
-      save('jt_c_likes', likes); save('jt_c_posts', posts);
-      document.getElementById('dtLikeBtn').classList.toggle('liked', !liked);
-      document.getElementById('dtLikeBtn').textContent = `♥ 공감 ${p.likes}`;
-      sbUpdatePost(p.id, { likes: p.likes });
-      renderBoard(); renderMyTab();
-    };
+    function renderDetailPoll() {
+      const mount = document.getElementById('dtPollMount');
+      if (!mount) return;
+      const parsed = parsePostBody(p.body);
+      if (!parsed.poll) { mount.innerHTML = ''; return; }
+      const opts = parsed.poll;
+      const curArr = Array.isArray(pollTallies[p.id]) && pollTallies[p.id].length === opts.length
+        ? pollTallies[p.id].map(x => Math.max(0, Number(x || 0)))
+        : opts.map(() => 0);
+      const picked = myPollVotes[p.id];
+      const total = curArr.reduce((a, b) => a + b, 0);
+      mount.innerHTML = `
+        <div class="poll-card">
+          <div class="poll-head"><span>1초 간편 투표</span><span>${total}명 참여</span></div>
+          ${opts.map((opt, idx) => {
+            const pct = total > 0 ? Math.round((curArr[idx] / total) * 100) : 0;
+            const isPicked = picked === idx;
+            return `
+              <button type="button" class="poll-opt ${isPicked ? 'picked' : ''}" data-pidx="${idx}">
+                <span class="poll-fill" style="width:${picked !== undefined ? pct : 0}%;"></span>
+                <span class="poll-lbl">${esc(opt)}</span>
+                <span class="poll-pct">${picked !== undefined ? `${pct}%` : ''}</span>
+              </button>`;
+          }).join('')}
+        </div>`;
+      mount.querySelectorAll('[data-pidx]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.pidx);
+          const prev = myPollVotes[p.id];
+          if (prev === idx) return;
+          if (prev !== undefined && curArr[prev] > 0) curArr[prev] -= 1;
+          curArr[idx] += 1;
+          myPollVotes[p.id] = idx;
+          pollTallies[p.id] = curArr;
+          save('jt_poll_votes_v1', myPollVotes);
+          save('jt_poll_tallies_v1', pollTallies);
+          renderDetailPoll();
+          showToast('투표가 반영됐어요.');
+        };
+      });
+    }
+    function renderDetailReactions(bounceKey = '') {
+      const grid = document.getElementById('dtReactGrid');
+      const totEl = document.getElementById('dtReactTotal');
+      if (!grid) return;
+      const rmap = getReactMap(p);
+      const mine = myReactions[p.id] || (likes[p.id] ? 'ok' : '');
+      grid.innerHTML = REACT_TYPES.map(rt => {
+        const cnt = Math.max(0, Number(rmap[rt.key] || 0));
+        const active = mine === rt.key;
+        const pop = bounceKey === rt.key ? 'pop-anim' : '';
+        return `
+          <button type="button" class="react-btn ${active ? 'on' : ''} ${pop}" data-rkey="${rt.key}">
+            <span class="r-ico">${rt.ico}</span>
+            <span class="r-lbl">${rt.lbl}</span>
+            <span class="r-cnt">${cnt}</span>
+          </button>`;
+      }).join('');
+      const sum = Math.max(0, rmap.ok + rmap.lol + rmap.thx + rmap.me2);
+      if (totEl) totEl.textContent = `총 공감 ${sum}`;
+      grid.querySelectorAll('[data-rkey]').forEach(btn => {
+        btn.onclick = () => {
+          const key = btn.dataset.rkey;
+          const prev = myReactions[p.id] || (likes[p.id] ? 'ok' : '');
+          const curMap = getReactMap(p);
+          if (prev === key) {
+            curMap[key] = Math.max(0, curMap[key] - 1);
+            delete myReactions[p.id];
+            likes[p.id] = false;
+          } else {
+            if (prev && curMap[prev] > 0) curMap[prev] -= 1;
+            curMap[key] = (curMap[key] || 0) + 1;
+            myReactions[p.id] = key;
+            likes[p.id] = true;
+          }
+          reactionCounts[p.id] = curMap;
+          p.likes = Math.max(0, curMap.ok + curMap.lol + curMap.thx + curMap.me2);
+          save('jt_reactions_v1', myReactions);
+          save('jt_reaction_cnts_v1', reactionCounts);
+          save('jt_c_likes', likes);
+          save('jt_c_posts', posts);
+          sbUpdatePost(p.id, { likes: p.likes });
+          renderDetailReactions(prev === key ? '' : key);
+          renderBoard(); renderMyTab();
+        };
+      });
+    }
+    renderDetailPoll();
+    renderDetailReactions();
     const shBtn = document.getElementById('dtShareBtn');
     if (shBtn) shBtn.onclick = () => shareDeepLink({ post: p.id, campus: p.campusId }, `[집톡] ${p.title}`);
     const jgBtn = document.getElementById('dtJoinGongguBtn');
@@ -1767,17 +1983,30 @@
     const listEl = document.getElementById('dtCmtList');
     if (cntEl) cntEl.textContent = `댓글 ${list.length}`;
     if (!listEl) return;
-    listEl.innerHTML = list.length ? list.map(c => {
+    let bestId = '';
+    let bestCnt = 0;
+    list.forEach(c => {
+      const lc = Math.max(0, Number(cmtLikeCounts[c.id] || 0));
+      if (lc >= 1 && lc > bestCnt) { bestCnt = lc; bestId = c.id; }
+    });
+    const ordered = bestId
+      ? [...list.filter(c => c.id === bestId), ...list.filter(c => c.id !== bestId)]
+      : list;
+    listEl.innerHTML = ordered.length ? ordered.map(c => {
       const rawAuth = String(c.author || '익명');
       const isWriter = rawAuth.includes('(글쓴이)');
       const cleanAuth = rawAuth.replace(/\s*\(글쓴이\)/g, '').trim() || '익명';
       const isMyCm = !!myCommentIds[c.id];
+      const isBest = bestId && c.id === bestId;
+      const cmLiked = !!myCmtLikes[c.id];
+      const cmCnt = Math.max(0, Number(cmtLikeCounts[c.id] || 0));
       return `
-      <div class="cmt-item">
+      <div class="cmt-item ${isBest ? 'best' : ''}">
         <div class="cmt-top">
-          <span class="cmt-author">${esc(cleanAuth)}${isWriter ? '<span class="author-tag">글쓴이</span>' : ''}</span>
+          <span class="cmt-author">${isBest ? '<span class="best-badge">BEST</span>' : ''}${esc(cleanAuth)}${isWriter ? '<span class="author-tag">글쓴이</span>' : ''}</span>
           <span class="cmt-act-row">
             <span class="cmt-time">${relTime(c.createdAt)}</span>
+            <button type="button" class="cmt-like-btn ${cmLiked ? 'on' : ''}" data-like-cm="${esc(c.id)}">${cmLiked ? '♥' : '♡'}${cmCnt > 0 ? ` ${cmCnt}` : ' 공감'}</button>
             <button type="button" class="cmt-mini-btn" data-reply-to="${esc(cleanAuth)}">답글</button>
             ${isMyCm ? `<button type="button" class="cmt-mini-btn" data-del-cm="${esc(c.id)}" style="color:var(--danger);">삭제</button>` : ''}
           </span>
@@ -1785,6 +2014,17 @@
         <div class="cmt-text">${esc(c.text)}</div>
       </div>`;
     }).join('') : '<div class="sec-sub" style="padding:18px 0;text-align:center;">첫 댓글을 남겨 보세요!</div>';
+    listEl.querySelectorAll('[data-like-cm]').forEach(btn => {
+      btn.onclick = () => {
+        const cid = btn.dataset.likeCm;
+        const was = !!myCmtLikes[cid];
+        myCmtLikes[cid] = !was;
+        cmtLikeCounts[cid] = Math.max(0, Number(cmtLikeCounts[cid] || 0) + (was ? -1 : 1));
+        save('jt_cmt_likes_v1', myCmtLikes);
+        save('jt_cmt_like_cnts_v1', cmtLikeCounts);
+        renderDetailComments(postId);
+      };
+    });
     listEl.querySelectorAll('[data-reply-to]').forEach(btn => {
       btn.onclick = () => {
         const inp = document.getElementById('dtCmtInput');
@@ -1861,7 +2101,20 @@
         </div>
         <div class="field">
           <label>내용</label>
-          <textarea class="textarea" id="cmpBody" style="min-height:170px;" placeholder="관리비 내역, 층간소음 시간대, 집주인·보증금 경험, 벌레·결로 하자를 익명으로 적어 주세요. (전화번호·정확한 호수·계좌·외부 링크는 자동 차단됩니다)">${esc(editPost ? editPost.body : '')}</textarea>
+          <textarea class="textarea" id="cmpBody" style="min-height:150px;" placeholder="관리비 내역, 층간소음 시간대, 집주인·보증금 경험, 벌레·결로 하자를 익명으로 적어 주세요. (전화번호·정확한 호수·계좌·외부 링크는 자동 차단됩니다)">${esc(editPost ? parsePostBody(editPost.body).text : '')}</textarea>
+        </div>
+        <div class="field">
+          <button type="button" class="poll-toggle-btn" id="cmpPollToggle">+ 1초 간편 투표 추가 (선택 · 2~4개)</button>
+          <div class="poll-builder hidden" id="cmpPollWrap">
+            <input class="input" id="cmpPollOpt0" placeholder="선택지 1 (예: 이 정도면 싼 편)" maxlength="30" />
+            <input class="input" id="cmpPollOpt1" placeholder="선택지 2 (예: 좀 비싼 편)" maxlength="30" />
+            <input class="input hidden" id="cmpPollOpt2" placeholder="선택지 3 (선택)" maxlength="30" />
+            <input class="input hidden" id="cmpPollOpt3" placeholder="선택지 4 (선택)" maxlength="30" />
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+              <button type="button" class="cmt-mini-btn" id="cmpPollAddOpt" style="color:var(--accent);font-weight:700;">+ 선택지 추가</button>
+              <button type="button" class="cmt-mini-btn" id="cmpPollClear">투표 빼기</button>
+            </div>
+          </div>
         </div>
         <div class="field">
           <div class="anon-note">전화번호·정확한 호수·계좌·외부 링크는 자동 차단되며, 100% 익명으로 등록됩니다. 열람 유료·리뷰 강제는 없습니다.</div>
@@ -1887,7 +2140,7 @@
         document.querySelectorAll('#cmpCatRow [data-cc]').forEach(x => x.classList.toggle('on', x.dataset.cc === selCat));
         document.getElementById('cmpSubWrap').classList.toggle('hidden', selCat !== '친목');
         document.getElementById('cmpGgWrap').classList.toggle('hidden', selCat !== '공구');
-        /* v58: keep housing-type selector visible for all categories */
+        /* v59: keep housing-type selector visible for all categories */
         if (selCat !== '친목') selSub = '';
       };
     });
@@ -1931,9 +2184,39 @@
       };
       reader.readAsDataURL(f);
     };
+    const initPoll = editPost ? parsePostBody(editPost.body).poll : null;
+    let pollOpen = !!initPoll;
+    let pollOptShown = initPoll ? Math.max(2, initPoll.length) : 2;
+    const pollWrap = document.getElementById('cmpPollWrap');
+    const pollToggle = document.getElementById('cmpPollToggle');
+    function syncPollBuilder() {
+      pollWrap.classList.toggle('hidden', !pollOpen);
+      pollToggle.classList.toggle('on', pollOpen);
+      pollToggle.textContent = pollOpen ? '1초 간편 투표 사용 중 (클릭해 접기)' : '+ 1초 간편 투표 추가 (선택 · 2~4개)';
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById('cmpPollOpt' + i);
+        if (el) el.classList.toggle('hidden', i >= pollOptShown);
+      }
+      document.getElementById('cmpPollAddOpt').classList.toggle('hidden', pollOptShown >= 4);
+    }
+    if (initPoll) {
+      initPoll.forEach((v, i) => { const el = document.getElementById('cmpPollOpt' + i); if (el) el.value = v; });
+    }
+    syncPollBuilder();
+    pollToggle.onclick = () => { pollOpen = !pollOpen; syncPollBuilder(); };
+    document.getElementById('cmpPollAddOpt').onclick = () => { if (pollOptShown < 4) { pollOptShown++; syncPollBuilder(); } };
+    document.getElementById('cmpPollClear').onclick = () => {
+      pollOpen = false;
+      for (let i = 0; i < 4; i++) { const el = document.getElementById('cmpPollOpt' + i); if (el) el.value = ''; }
+      syncPollBuilder();
+    };
     document.getElementById('cmpSubmitBtn').onclick = () => {
       const title = document.getElementById('cmpTitle').value.trim();
-      const body = document.getElementById('cmpBody').value.trim();
+      const rawBody = document.getElementById('cmpBody').value.trim();
+      const pollOpts = pollOpen
+        ? [0,1,2,3].map(i => (document.getElementById('cmpPollOpt' + i)?.value || '').trim()).filter(Boolean)
+        : [];
+      const body = encodePostBody(rawBody, pollOpts);
       const warn = document.getElementById('cmpWarn');
       if (!title || !body) { warn.textContent = '제목과 내용을 모두 입력해 주세요.'; warn.classList.remove('hidden'); return; }
       const pii = detectPII(title + ' ' + body);
@@ -3020,7 +3303,7 @@
   };
 
 
-  // === v58 Housing-type Filter (Studio/Villa/Officetel focus) ===
+  // === v59 Housing-type Filter (Studio/Villa/Officetel focus) ===
   let boardHtype = '전체';
   const BOARD_HTYPES = ['전체', '원룸', '투룸·빌라', '오피스텔', '아파트'];
   function renderBoardHtypeStrip() {
@@ -3053,7 +3336,7 @@
       }
     }
   };
-  // === end v58 ===
+  // === end v59 ===
 
   // Parse deep link (?tab=reviews&cmp=id1,id2&campus=...&post=...&bldg=...)
   let deepPostId = null, deepBldgId = null;
