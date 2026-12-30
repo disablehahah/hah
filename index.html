@@ -4005,6 +4005,11 @@
   }
   document.getElementById('obKakaoBtn')?.addEventListener('click', () => startOAuth('kakao'));
   document.getElementById('obGoogleBtn')?.addEventListener('click', () => startOAuth('google'));
+  document.getElementById('obBrowseBtn')?.addEventListener('click', () => {
+    browseOnly = true;
+    save('jt_browse_only_v1', true);
+    hideOnboard();
+  });
   document.getElementById('obGoEmailBtn')?.addEventListener('click', () => { showOnboard('email'); setTimeout(() => document.getElementById('obEmailInp')?.focus(), 80); });
   document.getElementById('obEmailBackBtn')?.addEventListener('click', () => showOnboard(1));
   let obEmailMode = 'signup';
