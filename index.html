@@ -1681,6 +1681,190 @@
     }
     closeModal(); showOnboard(1);
   }
+
+  let myGongguPhone = load('jt_gg_phone', '');
+  const REVIEW_KEYWORDS = ['채광 좋음', '수압 좋음', '방음 좋음', '치안 좋음', '소음 주의', '벌레 주의', '관리비 높음', '주차 불편'];
+  const REVIEW_NEG_KWS = new Set(['소음 주의', '벌레 주의', '관리비 높음', '주차 불편']);
+  let myGongguJoins = load('jt_gg_joins', {});
+  let reportedPosts = load('jt_reported_posts', {});
+  let myNick = load('jt_my_nick', '익명');
+  let anonId = load('jt_anon_id', null);
+  if (!anonId) { anonId = 'u' + Math.random().toString(36).slice(2, 8); save('jt_anon_id', anonId); }
+  let myPostIds = load('jt_my_posts', {});
+  let notifReadAt = load('jt_notif_read', 0);
+  let theme = load('jt_c_theme', 'light');
+  // Clean up legacy stale district & manual apt caches (e.g. 창녕/자이)
+  try {
+    localStorage.removeItem('jt_my_apt');
+    localStorage.removeItem('jt_campus_v2');
+    localStorage.removeItem('jt_verified_region');
+  } catch {}
+  currentCampusId = load('jt_campus_v3', 'snu');
+  let verifiedRegion = load('jt_verified_region_v3', null);
+  let verifiedCampusId = load('jt_verified_campus_v3', null);
+  let lurkCampusId = null; // Read-only peeking campus id
+
+  let myApt = load('jt_my_apt_v2', '');
+  let myAptVerified = load('jt_my_apt_verified_v2', false);
+  let myAptAddr = load('jt_my_apt_addr_v2', '');
+  let myCommentIds = load('jt_my_comments', {});
+  let currentTab = 'board';
+  let boardCat = '전체';
+  let boardSort = 'latest';
+  let revTypeFilter = '전체';
+  let revSort = 'latest';
+  let feedScope = 'local'; // 기본값 '우리 동네' ('apt' | 'local')
+  let searchOpen = false;
+  let searchQuery = '';
+  let mapOpen = false;
+  let revMapObj = null;
+  let revKakaoMap = null;
+  let revKakaoMarkers = [];
+  let revLeafletMarkers = [];
+  let revMapCampusId = null;
+  let revMapRendering = false;
+  let openDetailPostId = null;
+  let hasMorePosts = false;
+  let loadingMorePosts = false;
+
+  // Helpers
+  const allCampuses = () => [...DEFAULT_CAMPUSES, ...customCampuses];
+  const curCampus = () => allCampuses().find(c => c.id === currentCampusId) || ALL_DISTRICT;
+  const inCampus = cid => {
+    const c = curCampus();
+    return c.isAll ? true : cid === c.id;
+  };
+  const showToast = (msg) => {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(t._tid); t._tid = setTimeout(() => t.classList.remove('show'), 2200);
+  };
+  const relTime = (ts) => {
+    const d = Math.max(0, Date.now() - Number(ts || Date.now()));
+    const m = Math.floor(d / 60000);
+    if (m < 1) return '방금 전';
+    if (m < 60) return `${m}분 전`;
+    const h = Math.floor(m / 60);
+    if (h < 24) return `${h}시간 전`;
+    const day = Math.floor(h / 24);
+    if (day < 7) return `${day}일 전`;
+    const dt = new Date(Number(ts));
+    return `${dt.getMonth()+1}/${dt.getDate()}`;
+  };
+  const distKm = (aLat, aLng, bLat, bLng) => {
+    const R = 6371, dLat = (bLat - aLat) * Math.PI / 180, dLng = (bLng - aLng) * Math.PI / 180;
+    const a = Math.sin(dLat/2)**2 + Math.cos(aLat*Math.PI/180)*Math.cos(bLat*Math.PI/180)*Math.sin(dLng/2)**2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  };
+  const CHOSUNG = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+  const getChosung = str => [...String(str||'')].map(ch => {
+    const code = ch.charCodeAt(0) - 0xAC00;
+    return (code >= 0 && code <= 11171) ? CHOSUNG[Math.floor(code / 588)] : ch;
+  }).join('');
+  const firstCho = str => {
+    const ch = getChosung(str).charAt(0);
+    const map = { 'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ' };
+    return map[ch] || ch;
+  };
+
+  // PII Auto-Blocker
+  function detectPII(text) {
+    const t = String(text || '');
+    if (/\b01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}\b/.test(t)) return '휴대폰 번호는 작성할 수 없습니다.';
+    if (/\b0[2-6][0-9]?[-\s.]?\d{3,4}[-\s.]?\d{4}\b/.test(t)) return '전화번호는 작성할 수 없습니다.';
+    if (/\d{2,4}\s*호\b/.test(t)) return '정확한 호수는 개인정보 보호를 위해 차단됩니다.';
+    if (/\b\d{2,6}[-\s]\d{2,6}[-\s]\d{4,6}\b/.test(t)) return '계좌번호로 보이는 숫자는 작성할 수 없습니다.';
+    if (/(https?:\/\/|www\.|open\.kakao\.com|t\.me\/|discord\.gg)/i.test(t)) return '외부 링크·오픈채팅 주소는 작성할 수 없습니다.';
+    if (/(카톡|카카오톡|톡디|인스타|DM)\s*[:：]?\s*[a-zA-Z0-9._]{4,}/i.test(t)) return '외부 메신저 아이디는 작성할 수 없습니다.';
+    return null;
+  }
+
+  // Real monthly rent helper
+  function calcRealMonthly(rentStr) {
+    if (!rentStr) return null;
+    const nums = String(rentStr).replace(/,/g, '').match(/\d+(?:\.\d+)?/g);
+    if (!nums || nums.length < 2) return null;
+    const w = parseFloat(nums[1]), fee = nums.length >= 3 ? parseFloat(nums[2]) : 0;
+    if (!isFinite(w) || w <= 0 || w > 500) return null;
+    const total = Math.round((w + (fee > 0 && fee < 100 ? fee : 0)) * 10) / 10;
+    return fee > 0 && fee < 100 ? `실부담 월 ${total}만` : `월 ${w}만`;
+  }
+
+  // Theme
+  function applyTheme() {
+    document.documentElement.classList.toggle('dark', theme === 'dark');
+    const ic = document.getElementById('themeIcon');
+    if (ic) {
+      ic.innerHTML = theme === 'dark'
+        ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>'
+        : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    }
+    const sub = document.getElementById('myThemeSub');
+    if (sub) sub.textContent = theme === 'dark' ? '다크 모드 사용 중' : '라이트 모드 사용 중';
+  }
+  const toggleTheme = () => { theme = theme === 'dark' ? 'light' : 'dark'; save('jt_c_theme', theme); applyTheme(); };
+
+  // Supabase REST sync (preserves jt_posts, jt_reviews, jt_comments schemas)
+  async function sbReq(path, opts = {}) {
+    if (!IS_WEB) return null;
+    try {
+      const headers = {
+        apikey: SB_KEY,
+        Authorization: `Bearer ${SB_KEY}`,
+        'Content-Type': 'application/json',
+        ...(opts.headers || {})
+      };
+      const res = await fetch(`${SB_URL}/rest/v1/${path}`, { ...opts, headers });
+      if (!res.ok) return null;
+      const txt = await res.text();
+      return txt ? JSON.parse(txt) : true;
+    } catch { return null; }
+  }
+  async function sbInsertPost(p) {
+    return sbReq('jt_posts', {
+      method: 'POST', headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        id: p.id, campus_id: p.campusId, cat: p.cat,
+        title: encodePostTitle(p),
+        body: encodePostBodyMeta(p), likes: p.likes || 0,
+        verified: !!myAptVerified || !!verifiedRegion,
+        photo: p.photo || '', ts: p.createdAt
+      })
+    });
+  }
+  async function sbUpdatePost(id, patch) {
+    return sbReq(`jt_posts?id=eq.${encodeURIComponent(id)}`, {
+      method: 'PATCH', body: JSON.stringify(patch)
+    });
+  }
+  async function sbDeletePost(id) {
+    return sbReq(`jt_posts?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+  }
+  async function sbInsertComment(postId, cm) {
+    return sbReq('jt_comments', {
+      method: 'POST', headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        id: cm.id, post_id: postId, author_tag: cm.author || '익명',
+        body: cm.text, ts: cm.createdAt
+      })
+    });
+  }
+  async function sbDeleteComment(cmId) {
+    return sbReq(`jt_comments?id=eq.${encodeURIComponent(cmId)}`, { method: 'DELETE' });
+  }
+  async function sbInsertReview(r, bldg) {
+    return sbReq('jt_reviews', {
+      method: 'POST', headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        id: r.id, campus_id: r.campusId, bldg_id: bldg.id, bldg_name: bldg.name,
+        bldg_addr: bldg.address, lat: Number(bldg.lat), lng: Number(bldg.lng),
+        type: r.type, rent: r.rent || '',
+        sound: r.sound, bug: r.bug, fee: r.fee, safe: r.safe,
+        pros: encodeReviewProsMeta(r.pros, r.keywords), cons: r.cons || '',
+        verified: !!verifiedRegion, ts: r.createdAt
+      })
+    });
+  }
   function maskPhone(raw) {
     const d = String(raw || '').replace(/\D/g, '');
     if (d.length === 11) return `${d.slice(0,3)}-****-${d.slice(7)}`;
