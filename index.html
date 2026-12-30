@@ -1035,54 +1035,58 @@
     }
 
   
-    /* === v63.1 Naver Real Estate / Hogangnono Map Pin Style === */
+    /* === v63.2 Jiptalk Original Rounded Pin Style === */
     #revMapBox.map-box { height: 360px; }
     .jt-hn-pin {
       position: relative; display: flex; flex-direction: column; align-items: stretch;
-      min-width: 68px; padding: 0; border-radius: 6px; overflow: visible;
-      background: #fff; border: 1.5px solid #1E2D3B;
-      box-shadow: 0 3px 10px rgba(15,23,42,0.22);
+      min-width: 66px; padding: 0; border-radius: 10px; overflow: visible;
+      background: #FFFFFF; border: 1.5px solid #1E3A34;
+      box-shadow: 0 4px 12px rgba(30,58,52,0.18);
       transform: translate(-50%, -100%);
-      cursor: pointer; font-family: inherit; text-align: left;
+      cursor: pointer; font-family: inherit; text-align: center;
       transition: transform .13s ease, box-shadow .13s ease;
     }
     .jt-hn-pin::after {
       content: ''; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
       border-width: 6px 5px 0 5px; border-style: solid;
-      border-color: #1E2D3B transparent transparent transparent;
+      border-color: #1E3A34 transparent transparent transparent;
     }
     .jt-hn-pin::before {
       content: ''; position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); z-index: 1;
       border-width: 5px 4px 0 4px; border-style: solid;
-      border-color: #fff transparent transparent transparent;
+      border-color: #FFFFFF transparent transparent transparent;
     }
+    .jt-hn-pin.offi { border-color: #0F4C5C; }
+    .jt-hn-pin.offi::after { border-color: #0F4C5C transparent transparent transparent; }
+    .jt-hn-pin.apt { border-color: #57534E; }
+    .jt-hn-pin.apt::after { border-color: #57534E transparent transparent transparent; }
     .jt-hn-pin.rev { border-color: #0F9F6E; }
     .jt-hn-pin.rev::after { border-color: #0F9F6E transparent transparent transparent; }
-    .jt-hn-pin.apt { border-color: #1D4ED8; }
-    .jt-hn-pin.apt::after { border-color: #1D4ED8 transparent transparent transparent; }
-    .jt-hn-pin.on { transform: translate(-50%, -106%) scale(1.07); z-index: 900 !important; box-shadow: 0 8px 20px rgba(15,23,42,0.30); }
+    .jt-hn-pin.on { transform: translate(-50%, -106%) scale(1.07); z-index: 900 !important; box-shadow: 0 10px 22px rgba(15,159,110,0.28); }
     .jt-hn-top {
-      background: #1E2D3B; color: #fff; font-size: 9.5px; font-weight: 700;
-      padding: 2px 6px; border-radius: 4px 4px 0 0; line-height: 1.25; white-space: nowrap;
-      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      background: #1E3A34; color: #F9FAFB; font-size: 9.5px; font-weight: 700;
+      padding: 2.5px 7px; border-radius: 8px 8px 0 0; line-height: 1.2; white-space: nowrap;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
     }
+    .jt-hn-pin.offi .jt-hn-top { background: #0F4C5C; }
+    .jt-hn-pin.apt .jt-hn-top { background: #57534E; }
     .jt-hn-pin.rev .jt-hn-top { background: #0F9F6E; }
-    .jt-hn-pin.apt .jt-hn-top { background: #1D4ED8; }
     .jt-hn-body {
-      padding: 3px 6px 3.5px; display: flex; flex-direction: column; gap: 0.5px; white-space: nowrap;
+      padding: 3.5px 7px 4px; display: flex; flex-direction: column; gap: 0.5px; white-space: nowrap;
     }
     .jt-hn-main { font-size: 11px; font-weight: 800; color: #111827; line-height: 1.2; letter-spacing: -0.02em; }
-    .jt-hn-sub { font-size: 9.5px; font-weight: 700; color: #059669; line-height: 1.2; }
+    .jt-hn-sub { font-size: 9.5px; font-weight: 600; color: #6B7280; line-height: 1.2; }
+    .jt-hn-pin.rev .jt-hn-sub { color: #059669; font-weight: 700; }
     .rev-map-stat-pill {
       position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 420;
-      display: inline-flex; align-items: center; gap: 10px;
-      background: rgba(255,255,255,0.96); backdrop-filter: blur(6px);
-      border: 1.5px solid #0F9F6E; border-radius: 999px;
-      padding: 6px 16px; box-shadow: 0 4px 14px rgba(15,23,42,0.14);
-      font-size: 12px; font-weight: 700; color: #374151; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(24,24,27,0.88); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 999px;
+      padding: 6px 14px; box-shadow: 0 6px 18px rgba(0,0,0,0.20);
+      font-size: 11.5px; font-weight: 600; color: #E5E7EB; white-space: nowrap;
     }
-    .rev-map-stat-pill b { color: #059669; font-weight: 800; margin-left: 3px; }
-    .rev-map-stat-pill .sep { width: 1px; height: 12px; background: #D1D5DB; }
+    .rev-map-stat-pill b { color: #34D399; font-weight: 800; margin-left: 3px; }
+    .rev-map-stat-pill .sep { width: 3px; height: 3px; border-radius: 999px; background: #9CA3AF; }
     .rev-map-stat-pill.hidden { display: none; }
     
   </style>
@@ -1257,7 +1261,7 @@
         </div>
         <div class="rev-map-legend">
           <span id="revMapLegendText">가격 핀을 누르면 월세 범위와 후기 요약이 열려요</span>
-          <span style="white-space:nowrap;"><span style="color:#1E2D3B;font-weight:800;">●</span> 빌라·오피스텔 · <span style="color:#1D4ED8;font-weight:800;">●</span> 아파트 · <span style="color:#0F9F6E;font-weight:800;">●</span> 후기</span>
+          <span style="white-space:nowrap;"><span style="color:#1E3A34;font-weight:800;">●</span> 빌라 · <span style="color:#0F4C5C;font-weight:800;">●</span> 오피스텔 · <span style="color:#57534E;font-weight:800;">●</span> 아파트 · <span style="color:#0F9F6E;font-weight:800;">●</span> 후기</span>
         </div>
       </div>
     </section>
@@ -3569,7 +3573,8 @@ const MOLIT_SEED_PINS = [{"id":"molit_11620_1","campusId":"snu","name":"관전 L
     const info = getBuildingPriceSummary(b, rs);
     const hasRev = info.cnt > 0;
     const isApt = b.htype === '아파트';
-    const cls = `jt-hn-pin${hasRev ? ' rev' : (isApt ? ' apt' : '')}${isSelected ? ' on' : ''}`;
+    const isOffi = b.htype === '오피스텔';
+    const cls = `jt-hn-pin${hasRev ? ' rev' : (isApt ? ' apt' : (isOffi ? ' offi' : ''))}${isSelected ? ' on' : ''}`;
     const areaLbl = b.minArea ? `${Math.round(Number(b.minArea))}㎡` : (b.htype === '아파트' ? '아파트' : '원룸');
     const topRight = hasRev ? `후기 ${info.cnt}` : (isApt ? '아파트' : (b.minArea && Number(b.minArea) <= 26.5 ? '원룸' : '빌라'));
     const mainTxt = info.hnMain || info.pillMain || '정보';
