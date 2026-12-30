@@ -1035,7 +1035,7 @@
     }
 
   
-    /* === v63 Naver Real Estate / Hogangnono Map Pin Style === */
+    /* === v63.1 Naver Real Estate / Hogangnono Map Pin Style === */
     #revMapBox.map-box { height: 360px; }
     .jt-hn-pin {
       position: relative; display: flex; flex-direction: column; align-items: stretch;
@@ -2089,10 +2089,11 @@
   function ensureKakao() {
     if (_kakaoReady) return _kakaoReady;
     _kakaoReady = new Promise(resolve => {
-      if (!IS_WEB || !window.KAKAO_JS_KEY || window.KAKAO_JS_KEY.includes('REPLACE')) return resolve(false);
+      const __kKey = window.KAKAO_JS_KEY || window.JIPTALK_KAKAO_JS_KEY || '';
+      if (!IS_WEB || !__kKey || __kKey.includes('REPLACE')) return resolve(false);
       if (window.kakao && window.kakao.maps && window.kakao.maps.services) return resolve(true);
       const sc = document.createElement('script');
-      sc.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(window.KAKAO_JS_KEY)}&libraries=services&autoload=false`;
+      sc.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(__kKey)}&libraries=services&autoload=false`;
       sc.onload = () => {
         try { window.kakao.maps.load(() => resolve(true)); } catch { resolve(false); }
       };
