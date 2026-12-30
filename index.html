@@ -456,6 +456,24 @@
     }
     .jt-price-pin.on::after { border-color: #0B7A54 transparent transparent transparent; }
     .jt-price-pin.on::before { border-color: #0F9F6E transparent transparent transparent; }
+    .jt-price-pin.molit {
+      background: #fff; color: #111827; border-color: #2563EB;
+    }
+    .jt-price-pin.molit::after { border-color: #2563EB transparent transparent transparent; }
+    .jt-price-pin.molit .pin-cnt { color: #2563EB; border-left-color: rgba(37,99,235,0.28); }
+    .jt-price-pin.molit.on {
+      background: #2563EB; color: #fff; border-color: #1D4ED8;
+      box-shadow: 0 6px 16px rgba(37,99,235,0.34);
+    }
+    .jt-price-pin.molit.on::after { border-color: #1D4ED8 transparent transparent transparent; }
+    .jt-price-pin.molit.on::before { border-color: #2563EB transparent transparent transparent; }
+    .jt-price-pin.molit.on .pin-cnt { color: rgba(255,255,255,0.92); border-left-color: rgba(255,255,255,0.35); }
+    .bldg-src-badge {
+      display: inline-flex; align-items: center; font-size: 10.5px; font-weight: 800;
+      padding: 1.5px 6px; border-radius: 5px; margin-right: 5px; vertical-align: middle;
+      background: rgba(37,99,235,0.09); color: #2563EB;
+    }
+    .bldg-src-badge.rev { background: rgba(15,159,110,0.10); color: #0F9F6E; }
     .jt-price-pin.on .pin-cnt { color: rgba(255,255,255,0.92); border-left-color: rgba(255,255,255,0.35); }
     .leaflet-div-icon.jt-pin-wrap { background: transparent !important; border: none !important; overflow: visible !important; }
     .rev-map-preview {
@@ -1169,7 +1187,7 @@
         </div>
         <div class="rev-map-legend">
           <span id="revMapLegendText">가격 핀을 누르면 월세 범위와 후기 요약이 열려요</span>
-          <span>실거주 후기 기준</span>
+          <span style="white-space:nowrap;"><span style="color:#2563EB;font-weight:800;">●</span> 실거래 · <span style="color:#0F9F6E;font-weight:800;">●</span> 후기</span>
         </div>
       </div>
     </section>
@@ -3358,6 +3376,18 @@
     document.getElementById('cmpConfirmBtn').onclick = closeModal;
   }
 
+const MOLIT_SEED_PINS = [{"id": "molit_11620_1", "campusId": "snu", "name": "관전 L 타워", "address": "서울특별시 관악구 봉천동 870-5", "lat": 37.48466, "lng": 126.95011, "htype": "오피스텔", "buildYear": 2026, "minDep": 2000, "maxDep": 5000, "minMon": 100, "maxMon": 125, "avgMon": 110, "minArea": 20.5, "maxArea": 23.4, "dealCount": 12, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11620_3", "campusId": "snu", "name": "CO-OP RESIDENCE/서울대입구", "address": "서울특별시 관악구 봉천동 861-7", "lat": 37.485922, "lng": 126.950208, "htype": "오피스텔", "buildYear": 2005, "minDep": 500, "maxDep": 2000, "minMon": 50, "maxMon": 75, "avgMon": 60, "minArea": 17.2, "maxArea": 27.5, "dealCount": 6, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11620_4", "campusId": "snu", "name": "PRAVIDA 162", "address": "서울특별시 관악구 봉천동 1568-2", "lat": 37.48585, "lng": 126.9485, "htype": "오피스텔", "buildYear": 2013, "minDep": 1000, "maxDep": 1000, "minMon": 76, "maxMon": 90, "avgMon": 84, "minArea": 18.7, "maxArea": 19.8, "dealCount": 5, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11620_5", "campusId": "snu", "name": "예성 아이 라이프", "address": "서울특별시 관악구 봉천동 875-10", "lat": 37.485922, "lng": 126.946792, "htype": "오피스텔", "buildYear": 2003, "minDep": 1000, "maxDep": 3500, "minMon": 60, "maxMon": 80, "avgMon": 69, "minArea": 21.1, "maxArea": 24.7, "dealCount": 5, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11620_6", "campusId": "snu", "name": "봉천동 1661-4 업무시설 (김경국)", "address": "서울특별시 관악구 봉천동 1661-4", "lat": 37.48466, "lng": 126.94689, "htype": "오피스텔", "buildYear": 1999, "minDep": 2000, "maxDep": 4000, "minMon": 60, "maxMon": 89, "avgMon": 75, "minArea": 31.1, "maxArea": 39.0, "dealCount": 5, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11620_7", "campusId": "snu", "name": "반석오피스텔", "address": "서울특별시 관악구 봉천동 948-7", "lat": 37.483398, "lng": 126.946792, "htype": "오피스텔", "buildYear": 2002, "minDep": 1000, "maxDep": 3000, "minMon": 51, "maxMon": 61, "avgMon": 56, "minArea": 21.1, "maxArea": 21.1, "dealCount": 4, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11620_8", "campusId": "snu", "name": "그린피아 오피스텔", "address": "서울특별시 관악구 봉천동 876-1", "lat": 37.48347, "lng": 126.9485, "htype": "오피스텔", "buildYear": 2002, "minDep": 1000, "maxDep": 1000, "minMon": 55, "maxMon": 60, "avgMon": 59, "minArea": 18.6, "maxArea": 18.9, "dealCount": 4, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11620_10", "campusId": "snu", "name": "라온3", "address": "서울특별시 관악구 봉천동 895-1", "lat": 37.483398, "lng": 126.950208, "htype": "빌라·연립", "buildYear": 2018, "minDep": 3000, "maxDep": 5000, "minMon": 59, "maxMon": 65, "avgMon": 62, "minArea": 11.8, "maxArea": 12.5, "dealCount": 3, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11620_2", "campusId": "snu", "name": "삼모 더 프라임 타워", "address": "서울특별시 관악구 신림동 1638-1", "lat": 37.4869, "lng": 126.92979, "htype": "오피스텔", "buildYear": 2011, "minDep": 1000, "maxDep": 5000, "minMon": 65, "maxMon": 105, "avgMon": 82, "minArea": 30.8, "maxArea": 43.7, "dealCount": 6, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11620_9", "campusId": "snu", "name": "로사이신림", "address": "서울특별시 관악구 신림동 1423-3", "lat": 37.4869, "lng": 126.925765, "htype": "오피스텔", "buildYear": 2022, "minDep": 1000, "maxDep": 1000, "minMon": 130, "maxMon": 130, "avgMon": 130, "minArea": 25.5, "maxArea": 26.3, "dealCount": 3, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11440_1", "campusId": "hongik", "name": "상암미르웰한올림", "address": "서울특별시 마포구 성산동 593-5", "lat": 37.56775, "lng": 126.90424, "htype": "오피스텔", "buildYear": 2018, "minDep": 1000, "maxDep": 7000, "minMon": 53, "maxMon": 85, "avgMon": 75, "minArea": 16.4, "maxArea": 16.4, "dealCount": 10, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11440_2", "campusId": "hongik", "name": "상암월드시티", "address": "서울특별시 마포구 성산동 590-5", "lat": 37.569296, "lng": 126.903838, "htype": "오피스텔", "buildYear": 2014, "minDep": 500, "maxDep": 3000, "minMon": 55, "maxMon": 90, "avgMon": 71, "minArea": 16.5, "maxArea": 29.7, "dealCount": 10, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11440_3", "campusId": "hongik", "name": "상암 도시엔 오피스텔", "address": "서울특별시 마포구 성산동 592-3", "lat": 37.568781, "lng": 126.901825, "htype": "오피스텔", "buildYear": 2017, "minDep": 1000, "maxDep": 3000, "minMon": 68, "maxMon": 85, "avgMon": 79, "minArea": 18.8, "maxArea": 18.8, "dealCount": 8, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11440_4", "campusId": "hongik", "name": "상암 우남퍼스트빌스타", "address": "서울특별시 마포구 성산동 592-5", "lat": 37.56775, "lng": 126.900215, "htype": "오피스텔", "buildYear": 2017, "minDep": 1000, "maxDep": 2000, "minMon": 71, "maxMon": 84, "avgMon": 77, "minArea": 16.7, "maxArea": 16.9, "dealCount": 7, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11440_5", "campusId": "hongik", "name": "상암 스위트포레", "address": "서울특별시 마포구 성산동 591-5", "lat": 37.566719, "lng": 126.901825, "htype": "오피스텔", "buildYear": 2016, "minDep": 1000, "maxDep": 10000, "minMon": 30, "maxMon": 78, "avgMon": 66, "minArea": 18.6, "maxArea": 18.6, "dealCount": 7, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11440_10", "campusId": "hongik", "name": "벽산상암스마트큐브", "address": "서울특별시 마포구 성산동 593-1", "lat": 37.566204, "lng": 126.903838, "htype": "오피스텔", "buildYear": 2017, "minDep": 1000, "maxDep": 3000, "minMon": 70, "maxMon": 105, "avgMon": 80, "minArea": 16.7, "maxArea": 26.0, "dealCount": 5, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11440_6", "campusId": "hongik", "name": "사보이시티디엠씨", "address": "서울특별시 마포구 상암동 1597", "lat": 37.57157, "lng": 126.87442, "htype": "오피스텔", "buildYear": 2016, "minDep": 500, "maxDep": 1000, "minMon": 73, "maxMon": 180, "avgMon": 89, "minArea": 21.6, "maxArea": 44.4, "dealCount": 7, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11440_7", "campusId": "hongik", "name": "상암 오벨리스크 2차", "address": "서울특별시 마포구 상암동 1748", "lat": 37.57157, "lng": 126.870395, "htype": "오피스텔", "buildYear": 2014, "minDep": 1000, "maxDep": 5000, "minMon": 50, "maxMon": 80, "avgMon": 65, "minArea": 20.7, "maxArea": 24.2, "dealCount": 7, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11440_8", "campusId": "hongik", "name": "공덕푸르지오시티", "address": "서울특별시 마포구 공덕동 475", "lat": 37.549927, "lng": 126.95929, "htype": "오피스텔", "buildYear": 2013, "minDep": 1000, "maxDep": 4000, "minMon": 94, "maxMon": 125, "avgMon": 108, "minArea": 27.7, "maxArea": 32.1, "dealCount": 6, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11440_9", "campusId": "hongik", "name": "갑을명가시티2", "address": "서울특별시 마포구 신공덕동 1-48", "lat": 37.5447, "lng": 126.95606, "htype": "오피스텔", "buildYear": null, "minDep": 500, "maxDep": 5000, "minMon": 52, "maxMon": 75, "avgMon": 64, "minArea": 16.8, "maxArea": 16.8, "dealCount": 6, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11680_1", "campusId": "gangnam", "name": "강남 푸르지오시티 2차(PRUGIO CITYⅡ)", "address": "서울특별시 강남구 자곡동 655", "lat": 37.47251, "lng": 127.10036, "htype": "오피스텔", "buildYear": 2014, "minDep": 500, "maxDep": 9000, "minMon": 37, "maxMon": 85, "avgMon": 68, "minArea": 20.8, "maxArea": 22.4, "dealCount": 11, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11680_2", "campusId": "gangnam", "name": "강남유탑유블레스", "address": "서울특별시 강남구 자곡동 651", "lat": 37.474208, "lng": 127.099496, "htype": "오피스텔", "buildYear": 2014, "minDep": 500, "maxDep": 2000, "minMon": 79, "maxMon": 90, "avgMon": 83, "minArea": 25.6, "maxArea": 26.8, "dealCount": 9, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11680_3", "campusId": "gangnam", "name": "강남힐스테이트에코", "address": "서울특별시 강남구 자곡동 658", "lat": 37.473209, "lng": 127.097447, "htype": "오피스텔", "buildYear": 2014, "minDep": 500, "maxDep": 2000, "minMon": 78, "maxMon": 90, "avgMon": 84, "minArea": 23.8, "maxArea": 24.1, "dealCount": 9, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11680_5", "campusId": "gangnam", "name": "강남 지웰홈스", "address": "서울특별시 강남구 자곡동 662", "lat": 37.471461, "lng": 127.096796, "htype": "오피스텔", "buildYear": 2014, "minDep": 1000, "maxDep": 10000, "minMon": 40, "maxMon": 100, "avgMon": 74, "minArea": 23.7, "maxArea": 29.9, "dealCount": 8, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11680_7", "campusId": "gangnam", "name": "강남 더샵라르고", "address": "서울특별시 강남구 자곡동 596", "lat": 37.471378, "lng": 127.099248, "htype": "오피스텔", "buildYear": 2014, "minDep": 500, "maxDep": 10000, "minMon": 35, "maxMon": 90, "avgMon": 68, "minArea": 19.9, "maxArea": 24.0, "dealCount": 6, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11680_4", "campusId": "gangnam", "name": "더스위트캐슬", "address": "서울특별시 강남구 역삼동 603-5", "lat": 37.49988, "lng": 127.04017, "htype": "오피스텔", "buildYear": 2015, "minDep": 1000, "maxDep": 1000, "minMon": 110, "maxMon": 125, "avgMon": 119, "minArea": 20.6, "maxArea": 20.6, "dealCount": 8, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11680_6", "campusId": "gangnam", "name": "역삼역센트럴푸르지오시티", "address": "서울특별시 강남구 역삼동 719-24", "lat": 37.501578, "lng": 127.039306, "htype": "오피스텔", "buildYear": 2019, "minDep": 1000, "maxDep": 3000, "minMon": 85, "maxMon": 230, "avgMon": 131, "minArea": 17.6, "maxArea": 39.3, "dealCount": 7, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11680_8", "campusId": "gangnam", "name": "강남 IBC 오피스텔", "address": "서울특별시 강남구 역삼동 648-1", "lat": 37.500579, "lng": 127.037257, "htype": "오피스텔", "buildYear": 1987, "minDep": 1000, "maxDep": 1000, "minMon": 92, "maxMon": 97, "avgMon": 96, "minArea": 25.1, "maxArea": 28.0, "dealCount": 6, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11680_9", "campusId": "gangnam", "name": "강남역 서희스타힐스 오피스텔", "address": "서울특별시 강남구 역삼동 837-18", "lat": 37.498831, "lng": 127.036606, "htype": "오피스텔", "buildYear": 2012, "minDep": 1000, "maxDep": 8000, "minMon": 50, "maxMon": 99, "avgMon": 83, "minArea": 23.6, "maxArea": 29.9, "dealCount": 5, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11680_10", "campusId": "gangnam", "name": "강남역 효성해링턴 타워 더퍼스트", "address": "서울특별시 강남구 역삼동 825-24", "lat": 37.498748, "lng": 127.039058, "htype": "오피스텔", "buildYear": 2014, "minDep": 1000, "maxDep": 4000, "minMon": 81, "maxMon": 105, "avgMon": 96, "minArea": 21.9, "maxArea": 24.8, "dealCount": 4, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11410_1", "campusId": "yonsei", "name": "파라타워", "address": "서울특별시 서대문구 대현동 90-70", "lat": 37.56058, "lng": 126.94657, "htype": "오피스텔", "buildYear": 2020, "minDep": 1000, "maxDep": 1000, "minMon": 105, "maxMon": 125, "avgMon": 115, "minArea": 20.0, "maxArea": 41.2, "dealCount": 14, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11410_2", "campusId": "yonsei", "name": "아리움Ⅰ", "address": "서울특별시 서대문구 대현동 90-15", "lat": 37.562126, "lng": 126.946168, "htype": "오피스텔", "buildYear": 2019, "minDep": 500, "maxDep": 1000, "minMon": 76, "maxMon": 85, "avgMon": 81, "minArea": 13.8, "maxArea": 16.1, "dealCount": 7, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11410_4", "campusId": "yonsei", "name": "영타운 지웰 에스테이트", "address": "서울특별시 서대문구 대현동 37-32", "lat": 37.561611, "lng": 126.944155, "htype": "오피스텔", "buildYear": 2017, "minDep": 1000, "maxDep": 1000, "minMon": 92, "maxMon": 95, "avgMon": 94, "minArea": 20.3, "maxArea": 20.3, "dealCount": 6, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11410_6", "campusId": "yonsei", "name": "유씨유 이대", "address": "서울특별시 서대문구 대현동 90-77", "lat": 37.56058, "lng": 126.942545, "htype": "오피스텔", "buildYear": 2018, "minDep": 1000, "maxDep": 5000, "minMon": 73, "maxMon": 105, "avgMon": 94, "minArea": 17.3, "maxArea": 17.7, "dealCount": 5, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11410_7", "campusId": "yonsei", "name": "이대역마에스트로", "address": "서울특별시 서대문구 대현동 150", "lat": 37.559549, "lng": 126.944155, "htype": "빌라·연립", "buildYear": 2012, "minDep": 1000, "maxDep": 3000, "minMon": 62, "maxMon": 73, "avgMon": 68, "minArea": 12.0, "maxArea": 12.1, "dealCount": 5, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11410_10", "campusId": "yonsei", "name": "아리움II", "address": "서울특별시 서대문구 대현동 110-10", "lat": 37.559034, "lng": 126.946168, "htype": "오피스텔", "buildYear": 2021, "minDep": 1000, "maxDep": 5000, "minMon": 75, "maxMon": 100, "avgMon": 90, "minArea": 15.3, "maxArea": 15.3, "dealCount": 4, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11410_3", "campusId": "yonsei", "name": "충정로대우디오빌", "address": "서울특별시 서대문구 합동 117", "lat": 37.56092, "lng": 126.96575, "htype": "오피스텔", "buildYear": 2006, "minDep": 1000, "maxDep": 10000, "minMon": 50, "maxMon": 105, "avgMon": 86, "minArea": 29.2, "maxArea": 37.1, "dealCount": 7, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11410_5", "campusId": "yonsei", "name": "헤센 스마트 더 센트럴", "address": "서울특별시 서대문구 북아현동 154-6", "lat": 37.559472, "lng": 126.955249, "htype": "오피스텔", "buildYear": 2023, "minDep": 1000, "maxDep": 5000, "minMon": 40, "maxMon": 220, "avgMon": 141, "minArea": 21.0, "maxArea": 42.5, "dealCount": 5, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11410_8", "campusId": "yonsei", "name": "서대문 디오빌 오피스텔", "address": "서울특별시 서대문구 충정로2가 192", "lat": 37.56423, "lng": 126.96346, "htype": "오피스텔", "buildYear": 2009, "minDep": 1000, "maxDep": 1500, "minMon": 80, "maxMon": 85, "avgMon": 82, "minArea": 25.4, "maxArea": 25.4, "dealCount": 5, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_11410_9", "campusId": "yonsei", "name": "파라다이스텔에스비", "address": "서울특별시 서대문구 연희동 80-7", "lat": 37.57234, "lng": 126.93084, "htype": "오피스텔", "buildYear": 2003, "minDep": 500, "maxDep": 1000, "minMon": 60, "maxMon": 70, "avgMon": 64, "minArea": 15.9, "maxArea": 19.2, "dealCount": 5, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_27230_1", "campusId": "knu", "name": "칠성동2가 296-2", "address": "대구광역시 북구 칠성동2가 296-2", "lat": 35.87995, "lng": 128.59731, "htype": "오피스텔", "buildYear": 2020, "minDep": 500, "maxDep": 9400, "minMon": 5, "maxMon": 60, "avgMon": 45, "minArea": 26.3, "maxArea": 26.3, "dealCount": 23, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_27230_3", "campusId": "knu", "name": "MH엘퍼스트 오페라", "address": "대구광역시 북구 칠성동2가 1-2", "lat": 35.881648, "lng": 128.596446, "htype": "오피스텔", "buildYear": 2015, "minDep": 200, "maxDep": 2000, "minMon": 33, "maxMon": 50, "avgMon": 43, "minArea": 29.3, "maxArea": 32.8, "dealCount": 9, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_27230_5", "campusId": "knu", "name": "오페라명작", "address": "대구광역시 북구 칠성동2가 140-2", "lat": 35.880649, "lng": 128.594397, "htype": "오피스텔", "buildYear": 2006, "minDep": 500, "maxDep": 1000, "minMon": 40, "maxMon": 45, "avgMon": 42, "minArea": 33.0, "maxArea": 34.2, "dealCount": 6, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_27230_6", "campusId": "knu", "name": "오페라 삼정 그린코아 더베스트", "address": "대구광역시 북구 칠성동2가 733", "lat": 35.878901, "lng": 128.593746, "htype": "오피스텔", "buildYear": 2017, "minDep": 400, "maxDep": 8500, "minMon": 10, "maxMon": 58, "avgMon": 46, "minArea": 29.4, "maxArea": 29.4, "dealCount": 5, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_27230_10", "campusId": "knu", "name": "태왕아너스로뎀플러스", "address": "대구광역시 북구 칠성동2가 89-1", "lat": 35.878818, "lng": 128.596198, "htype": "오피스텔", "buildYear": 2016, "minDep": 500, "maxDep": 500, "minMon": 50, "maxMon": 50, "avgMon": 50, "minArea": 27.2, "maxArea": 27.2, "dealCount": 1, "latestYm": "2026.10", "source": "molit"}, {"id": "molit_27230_2", "campusId": "knu", "name": "침산화성파크드림", "address": "대구광역시 북구 침산동 1761", "lat": 35.89204, "lng": 128.5895, "htype": "오피스텔", "buildYear": 2017, "minDep": 100, "maxDep": 500, "minMon": 40, "maxMon": 53, "avgMon": 49, "minArea": 29.9, "maxArea": 29.9, "dealCount": 13, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_27230_4", "campusId": "knu", "name": "침산태왕아너스로뎀", "address": "대구광역시 북구 침산동 385-10", "lat": 35.893586, "lng": 128.586682, "htype": "오피스텔", "buildYear": 2013, "minDep": 500, "maxDep": 5000, "minMon": 33, "maxMon": 55, "avgMon": 48, "minArea": 32.4, "maxArea": 32.4, "dealCount": 7, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_27230_8", "campusId": "knu", "name": "명성푸르지오", "address": "대구광역시 북구 침산동 269-10", "lat": 35.891009, "lng": 128.587085, "htype": "오피스텔", "buildYear": 2006, "minDep": 500, "maxDep": 1500, "minMon": 45, "maxMon": 55, "avgMon": 52, "minArea": 44.4, "maxArea": 44.4, "dealCount": 3, "latestYm": "2026.10", "source": "molit"}, {"id": "molit_27230_7", "campusId": "knu", "name": "M-CITY", "address": "대구광역시 북구 칠성동1가 153-4", "lat": 35.875649, "lng": 128.60522, "htype": "빌라·연립", "buildYear": 2012, "minDep": 300, "maxDep": 300, "minMon": 30, "maxMon": 30, "avgMon": 30, "minArea": 25.9, "maxArea": 25.9, "dealCount": 3, "latestYm": "2026.11", "source": "molit"}, {"id": "molit_27230_9", "campusId": "knu", "name": "(497-1)", "address": "대구광역시 북구 태전동 497-1", "lat": 35.923413, "lng": 128.545948, "htype": "오피스텔", "buildYear": 2004, "minDep": 300, "maxDep": 300, "minMon": 33, "maxMon": 35, "avgMon": 34, "minArea": 31.4, "maxArea": 31.4, "dealCount": 2, "latestYm": "2026.11", "source": "molit"}];
+  function getMergedBuildingsForCampus() {
+    const userBldgs = buildings.filter(b => inCampus(b.campusId));
+    const userKeys = new Set(userBldgs.map(b => `${b.name}|${b.campusId}`));
+    const molitBldgs = MOLIT_SEED_PINS
+      .filter(p => inCampus(p.campusId) && !userKeys.has(`${p.name}|${p.campusId}`))
+      .map(p => ({ ...p, isMolitOnly: true }));
+    return [...userBldgs, ...molitBldgs];
+  }
+  function findAnyBuilding(bldgId) {
+    return buildings.find(x => x.id === bldgId) || MOLIT_SEED_PINS.find(x => x.id === bldgId) || null;
+  }
   let selectedMapBldgId = null;
 
   function parseBuildingRentParts(rentStr) {
@@ -3390,8 +3420,21 @@
     const topKws = Object.entries(kwCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
     const latestRev = list.length ? [...list].sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))[0] : null;
     if (!parts.length) {
+      if (b && b.source === 'molit') {
+        const monLbl = b.minMon === b.maxMon ? `${fmtShortMan(b.minMon)}만` : `${fmtShortMan(b.minMon)}~${fmtShortMan(b.maxMon)}만`;
+        const depLbl = b.minDep === b.maxDep ? `보증금 ${fmtShortMan(b.minDep)}만` : `보증금 ${fmtShortMan(b.minDep)}~${fmtShortMan(b.maxDep)}만`;
+        return {
+          cnt, avgScore, hasPrice: true, isMolit: true,
+          pillMain: b.minMon === b.maxMon ? `${fmtShortMan(b.minDep)}/${fmtShortMan(b.minMon)}` : monLbl,
+          pillSub: cnt ? `후기 ${cnt}` : `거래 ${b.dealCount}`,
+          rangeText: `${depLbl} · 월 ${monLbl}`,
+          subText: `국토부 실거래 ${b.dealCount}건 (${b.latestYm})${b.buildYear ? ` · ${b.buildYear}년식` : ''}`,
+          topKws, latestRev,
+          minMon: b.minMon, maxMon: b.maxMon, avgMon: b.avgMon, minDep: b.minDep, maxDep: b.maxDep
+        };
+      }
       return {
-        cnt, avgScore, hasPrice: false,
+        cnt, avgScore, hasPrice: false, isMolit: false,
         pillMain: cnt ? '가격 미등록' : '첫 후기',
         pillSub: cnt ? `후기 ${cnt}` : '',
         rangeText: cnt ? '임대 조건 미등록' : '아직 등록된 후기가 없어요',
@@ -3432,7 +3475,7 @@
 
   function buildPricePinHTML(b, rs, isSelected) {
     const info = getBuildingPriceSummary(b, rs);
-    const cls = `jt-price-pin${info.hasPrice ? '' : ' muted'}${isSelected ? ' on' : ''}`;
+    const cls = `jt-price-pin${info.isMolit ? ' molit' : (info.hasPrice ? '' : ' muted')}${isSelected ? ' on' : ''}`;
     return `<button type="button" class="${cls}" data-pin-bid="${esc(b.id)}"><span>${esc(info.pillMain)}</span>${info.pillSub ? `<span class="pin-cnt">${esc(info.pillSub)}</span>` : ''}</button>`;
   }
 
@@ -3459,10 +3502,12 @@
         </div>
         <button type="button" class="rmp-close" id="rmpCloseBtn" aria-label="닫기">×</button>
       </div>
-      <div class="rmp-price-row">
+      <div class="rmp-price-row" style="${info.isMolit ? 'color:#2563EB;' : ''}">
+        ${info.isMolit ? `<span class="bldg-src-badge" style="margin:0;">국토부 실거래</span>` : (info.cnt ? `<span class="bldg-src-badge rev" style="margin:0;">실거주 후기</span>` : '')}
         <span>${esc(info.rangeText)}</span>
         ${info.cnt ? `<span class="rmp-rating">평점 ${info.avgScore.toFixed(1)} · 후기 ${info.cnt}건</span>` : ''}
       </div>
+      ${info.isMolit && (b.buildYear || b.htype || b.minArea) ? `<div class="rmp-excerpt" style="color:var(--ink-3);">${esc([b.htype, b.buildYear ? `${b.buildYear}년식` : '', b.minArea ? `전용 ${b.minArea}${b.minArea!==b.maxArea?`~${b.maxArea}`:''}㎡` : '', `거래 ${b.dealCount}건`].filter(Boolean).join(' · '))}</div>` : ''}
       ${info.topKws.length ? `<div class="kw-top-row" style="margin:6px 0 0;">${info.topKws.slice(0, 2).map(([k, c]) => `<span class="kw-top-badge ${REVIEW_NEG_KWS.has(k)?'neg':''}" style="font-size:10.5px;padding:2px 6px;">${esc(k)} ${c}</span>`).join('')}</div>` : ''}
       ${excerpt ? `<div class="rmp-excerpt">${esc(excerpt)}</div>` : ''}
       <div class="rmp-actions">
@@ -3493,7 +3538,7 @@
         btn.onclick = () => { revTypeFilter = btn.dataset.rtype; renderReviewsTab(); };
       });
     }
-    const baseList = buildings.filter(b => inCampus(b.campusId));
+    const baseList = getMergedBuildingsForCampus();
     const enriched = baseList.map(b => {
       const rs = reviews.filter(r => r.bldgId === b.id);
       const cnt = rs.length;
@@ -3501,7 +3546,7 @@
       const sound = cnt ? rs.reduce((s, r) => s + Number(r.sound||3), 0) / cnt : 0;
       const fee = cnt ? rs.reduce((s, r) => s + Number(r.fee||3), 0) / cnt : 0;
       const latest = cnt ? Math.max(...rs.map(r => Number(r.createdAt || 0))) : 0;
-      const tSet = new Set(rs.map(r => String(r.type || '').split(' · ')[0]));
+      const tSet = new Set(rs.map(r => String(r.type || '').split(' · ')[0])); if (b.htype) { tSet.add(b.htype === '빌라·연립' ? '투룸·빌라' : b.htype); }
       const priceInfo = getBuildingPriceSummary(b, rs);
       return { b, rs, cnt, avg, sound, fee, latest, tSet, priceInfo };
     }).filter(x => revTypeFilter === '전체' || x.tSet.has(revTypeFilter));
@@ -3525,7 +3570,7 @@
             <div style="min-width:0;flex:1;">
               <div class="bldg-name">${esc(b.name)}</div>
               <div class="bldg-addr">${esc(b.address)}</div>
-              <div class="bldg-sub-scores">${priceInfo.hasPrice ? `<span class="bldg-price-tag">${esc(priceInfo.pillMain)}</span>` : ''}${cnt ? `방음 ${sound.toFixed(1)} · 관리비 ${fee.toFixed(1)}` : '아직 작성된 후기가 없어요'}</div>
+              <div class="bldg-sub-scores">${priceInfo.isMolit ? `<span class="bldg-src-badge">실거래</span>` : ''}${priceInfo.hasPrice ? `<span class="bldg-price-tag" ${priceInfo.isMolit ? 'style="color:#2563EB;background:rgba(37,99,235,0.08);"' : ''}>${esc(priceInfo.pillMain)}</span>` : ''}${cnt ? `방음 ${sound.toFixed(1)} · 관리비 ${fee.toFixed(1)}` : (priceInfo.isMolit ? esc([b.htype, b.buildYear ? `${b.buildYear}년식` : '', `거래 ${b.dealCount}건`].filter(Boolean).join(' · ')) : '아직 작성된 후기가 없어요')}</div>
             </div>
             <div class="bldg-score">평점 ${cnt ? avg.toFixed(1) : '-'}<small>후기 ${cnt}건</small></div>
           </button>`).join('');
@@ -3646,7 +3691,7 @@
     }
   }
   function openBuildingSheet(bldgId) {
-    const b = buildings.find(x => x.id === bldgId);
+    const b = findAnyBuilding(bldgId);
     if (!b) return;
     const rs = reviews.filter(r => r.bldgId === b.id);
     const priceInfo = getBuildingPriceSummary(b, rs);
@@ -3664,14 +3709,14 @@
         <div class="sec-sub" style="margin-bottom:10px;">${esc(b.address)} · 평점 ${avg} (후기 ${rs.length}건)</div>
         ${(priceInfo.hasPrice || rs.length) ? `<div class="sheet-price-grid">
           <div class="sheet-price-box">
-            <small>실거주 월세 범위</small>
-            <strong class="${priceInfo.hasPrice ? 'acc' : ''}">${esc(priceInfo.hasPrice ? priceInfo.pillMain : '미등록')}</strong>
+            <small>${priceInfo.isMolit ? '국토부 실거래 월세' : '실거주 월세 범위'}</small>
+            <strong style="${priceInfo.isMolit ? 'color:#2563EB;' : (priceInfo.hasPrice ? 'color:var(--accent);' : '')}">${esc(priceInfo.hasPrice ? priceInfo.pillMain : '미등록')}</strong>
             ${priceInfo.subText ? `<small style="margin-top:2px;">${esc(priceInfo.subText)}</small>` : ''}
           </div>
           <div class="sheet-price-box">
-            <small>거주자 평점 · 후기</small>
-            <strong>${avg}점 · ${rs.length}건</strong>
-            ${priceInfo.hasPrice && priceInfo.minDep !== null ? `<small style="margin-top:2px;">보증금 ${fmtShortMan(priceInfo.minDep)}${priceInfo.minDep!==priceInfo.maxDep?`~${fmtShortMan(priceInfo.maxDep)}`:''}만</small>` : ''}
+            <small>${rs.length ? '거주자 평점 · 후기' : '건물 기본 정보'}</small>
+            <strong>${rs.length ? `${avg}점 · ${rs.length}건` : esc(b.buildYear ? `${b.buildYear}년식 · ${b.htype || '건물'}` : (b.htype || '실거주 후기 대기'))}</strong>
+            ${priceInfo.hasPrice && priceInfo.minDep !== null ? `<small style="margin-top:2px;">보증금 ${fmtShortMan(priceInfo.minDep)}${priceInfo.minDep!==priceInfo.maxDep?`~${fmtShortMan(priceInfo.maxDep)}`:''}만${b.minArea ? ` · 전용 ${b.minArea}㎡` : ''}</small>` : ''}
           </div>
         </div>` : ''}
         ${topKws.length ? `<div class="kw-top-row">${topKws.map(([k, cnt]) => `<span class="kw-top-badge ${REVIEW_NEG_KWS.has(k) ? 'neg' : ''}">${esc(k)} ${cnt}</span>`).join('')}</div>` : ''}
