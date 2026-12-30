@@ -3498,6 +3498,7 @@ let MOLIT_SEED_PINS = [];
       if (__molitCacheIds.has(r.id)) return;
       __molitCacheIds.add(r.id);
       MOLIT_SEED_PINS.push({
+        ...r,
         id: r.id,
         campusId: r.campusId || r.campus_id || '',
         name: r.name || '건물',
@@ -3506,10 +3507,10 @@ let MOLIT_SEED_PINS = [];
         built: r.built || null,
         minArea: Number(r.minArea ?? r.min_area ?? 0),
         maxArea: Number(r.maxArea ?? r.max_area ?? 0),
-        depMin: Number(r.depMin ?? r.dep_min ?? 0),
-        depMax: Number(r.depMax ?? r.dep_max ?? 0),
-        monMin: Number(r.monMin ?? r.mon_min ?? 0),
-        monMax: Number(r.monMax ?? r.mon_max ?? 0),
+        depositMin: Number(r.depositMin ?? r.depMin ?? r.dep_min ?? 0),
+        depositMax: Number(r.depositMax ?? r.depMax ?? r.dep_max ?? 0),
+        rentMin: Number(r.rentMin ?? r.monMin ?? r.mon_min ?? 0),
+        rentMax: Number(r.rentMax ?? r.monMax ?? r.mon_max ?? 0),
         dealCount: Number(r.dealCount ?? r.deal_count ?? 1),
         lat, lng,
         exactCoord: true,
@@ -3530,7 +3531,7 @@ let MOLIT_SEED_PINS = [];
         if (mergeMolitRows(data) > 0 && activeTab === 'reviews') {
           if (revKakaoMap) renderKakaoLayer(getMergedBuildingsForCampus());
           else if (revMapObj) renderLeafletLayer();
-          if (!mapVisible) renderReviewsTab();
+          renderReviewsTab();
         }
       }
     } catch {}
@@ -5087,6 +5088,7 @@ let MOLIT_SEED_PINS = [];
     if (document.visibilityState === 'visible' && !document.getElementById('modalRoot').classList.contains('open')) syncFromSupabase();
   }, 15000);
 })();
+  ensureMolitSeedLoaded();
 </script>
 </body>
 </html>
