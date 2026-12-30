@@ -402,9 +402,106 @@
     .bldg-score small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-3); }
 
     .map-box {
-      width: 100%; height: 220px; border-radius: 11px; overflow: hidden;
+      width: 100%; height: 290px; border-radius: 12px; overflow: hidden;
       border: 1px solid var(--line); background: var(--surface-subtle); margin-top: 10px; position: relative;
     }
+    .rev-map-wrap-rel { position: relative; }
+    .rev-map-legend {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-top: 7px; font-size: 11.5px; color: var(--ink-3);
+    }
+    .rev-map-empty-hint {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      z-index: 410; pointer-events: none;
+      background: rgba(255,255,255,0.94); border: 1px solid var(--line);
+      border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 700;
+      color: var(--ink-2); white-space: nowrap; box-shadow: 0 4px 14px rgba(15,23,42,0.08);
+    }
+    [data-theme="dark"] .rev-map-empty-hint {
+      background: rgba(24,28,32,0.92); color: var(--ink-1); border-color: rgba(255,255,255,0.14);
+    }
+    .jt-price-pin {
+      position: relative; display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 999px;
+      background: #fff; color: #111827; border: 1.5px solid #0F9F6E;
+      font-family: inherit; font-size: 11.5px; font-weight: 800; line-height: 1.15;
+      white-space: nowrap; cursor: pointer;
+      box-shadow: 0 3px 10px rgba(15,23,42,0.16);
+      transform: translate(-50%, -100%);
+      transition: transform .14s ease, background .14s ease, color .14s ease, box-shadow .14s ease;
+    }
+    .jt-price-pin::after {
+      content: ''; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%);
+      border-width: 6px 5px 0 5px; border-style: solid;
+      border-color: #0F9F6E transparent transparent transparent;
+    }
+    .jt-price-pin::before {
+      content: ''; position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%); z-index: 1;
+      border-width: 5px 4px 0 4px; border-style: solid;
+      border-color: #fff transparent transparent transparent;
+    }
+    .jt-price-pin .pin-cnt {
+      font-size: 10.5px; font-weight: 700; color: #0F9F6E;
+      padding-left: 4px; border-left: 1px solid rgba(15,159,110,0.28);
+    }
+    .jt-price-pin.muted {
+      border-color: #9CA3AF; color: #374151; font-weight: 700;
+    }
+    .jt-price-pin.muted::after { border-color: #9CA3AF transparent transparent transparent; }
+    .jt-price-pin.muted .pin-cnt { color: #6B7280; border-left-color: rgba(107,114,128,0.28); }
+    .jt-price-pin.on {
+      background: #0F9F6E; color: #fff; border-color: #0B7A54;
+      transform: translate(-50%, -100%) scale(1.08);
+      box-shadow: 0 6px 16px rgba(15,159,110,0.38); z-index: 900;
+    }
+    .jt-price-pin.on::after { border-color: #0B7A54 transparent transparent transparent; }
+    .jt-price-pin.on::before { border-color: #0F9F6E transparent transparent transparent; }
+    .jt-price-pin.on .pin-cnt { color: rgba(255,255,255,0.92); border-left-color: rgba(255,255,255,0.35); }
+    .leaflet-div-icon.jt-pin-wrap { background: transparent !important; border: none !important; overflow: visible !important; }
+    .rev-map-preview {
+      position: absolute; left: 10px; right: 10px; bottom: 10px; z-index: 450;
+      background: var(--surface); border: 1px solid var(--line); border-radius: 13px;
+      padding: 12px 13px; box-shadow: 0 10px 26px rgba(15,23,42,0.18);
+      animation: jtPreviewUp .16s ease-out;
+    }
+    @keyframes jtPreviewUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .rmp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .rmp-name { font-size: 14.5px; font-weight: 800; color: var(--ink-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rmp-addr { font-size: 11.5px; color: var(--ink-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rmp-close {
+      border: 0; background: var(--surface-subtle); color: var(--ink-2);
+      width: 24px; height: 24px; border-radius: 999px; font-size: 14px; font-weight: 700;
+      cursor: pointer; flex-shrink: 0; display: grid; place-items: center; line-height: 1;
+    }
+    .rmp-price-row {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      margin-top: 8px; font-size: 12.5px; font-weight: 800; color: var(--accent);
+    }
+    .rmp-rating {
+      display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px;
+      background: rgba(15,159,110,0.10); color: var(--accent); font-size: 11.5px; font-weight: 800;
+    }
+    .rmp-excerpt {
+      margin-top: 6px; font-size: 12px; color: var(--ink-2);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .rmp-actions { display: flex; gap: 7px; margin-top: 10px; }
+    .rmp-actions .btn { height: 34px; font-size: 12.5px; flex: 1; }
+    .bldg-price-tag {
+      display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 800;
+      color: var(--accent); background: rgba(15,159,110,0.09); border-radius: 6px;
+      padding: 2px 6px; margin-right: 5px;
+    }
+    .sheet-price-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;
+    }
+    .sheet-price-box {
+      border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px;
+      background: var(--surface-subtle);
+    }
+    .sheet-price-box small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-3); }
+    .sheet-price-box strong { display: block; font-size: 14px; font-weight: 800; color: var(--ink-1); margin-top: 2px; }
+    .sheet-price-box strong.acc { color: var(--accent); }
 
     /* Profile list rows */
     .menu-row {
@@ -1065,7 +1162,15 @@
         <button type="button" class="btn btn-ghost" id="toggleMapBtn" style="height:32px;padding:0 11px;font-size:12.5px;">지도 보기</button>
       </div>
       <div id="revMapWrap" class="hidden">
-        <div id="revMapBox" class="map-box"></div>
+        <div class="rev-map-wrap-rel">
+          <div id="revMapBox" class="map-box"></div>
+          <div id="revMapEmptyHint" class="rev-map-empty-hint hidden">아직 등록된 건물이 없어요 · 위에서 검색해 첫 핀을 추가해 보세요</div>
+          <div id="revMapPreview" class="rev-map-preview hidden"></div>
+        </div>
+        <div class="rev-map-legend">
+          <span id="revMapLegendText">가격 핀을 누르면 월세 범위와 후기 요약이 열려요</span>
+          <span>실거주 후기 기준</span>
+        </div>
       </div>
     </section>
     <div class="rev-filter-bar">
@@ -3253,6 +3358,130 @@
     document.getElementById('cmpConfirmBtn').onclick = closeModal;
   }
 
+  let selectedMapBldgId = null;
+
+  function parseBuildingRentParts(rentStr) {
+    if (!rentStr) return null;
+    const nums = String(rentStr).replace(/,/g, '').match(/\d+(?:\.\d+)?/g);
+    if (!nums || !nums.length) return null;
+    if (nums.length >= 2) {
+      const dep = parseFloat(nums[0]);
+      const mon = parseFloat(nums[1]);
+      const fee = nums.length >= 3 ? parseFloat(nums[2]) : 0;
+      if (isFinite(mon) && mon >= 0 && mon < 1000) return { dep: isFinite(dep) ? dep : null, mon, fee: isFinite(fee) ? fee : 0 };
+    }
+    const only = parseFloat(nums[0]);
+    if (isFinite(only) && only > 0 && only < 500) return { dep: null, mon: only, fee: 0 };
+    return null;
+  }
+
+  function fmtShortMan(n) {
+    const v = Math.round(Number(n) * 10) / 10;
+    return Number.isInteger(v) ? String(v) : v.toFixed(1);
+  }
+
+  function getBuildingPriceSummary(b, rs) {
+    const list = Array.isArray(rs) ? rs : reviews.filter(r => r.bldgId === b.id);
+    const cnt = list.length;
+    const avgScore = cnt ? list.reduce((s, r) => s + (r.sound + r.bug + r.fee + r.safe) / 4, 0) / cnt : 0;
+    const parts = list.map(r => parseBuildingRentParts(r.rent)).filter(Boolean);
+    const kwCounts = {};
+    list.forEach(r => (r.keywords || []).forEach(k => { kwCounts[k] = (kwCounts[k] || 0) + 1; }));
+    const topKws = Object.entries(kwCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const latestRev = list.length ? [...list].sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0))[0] : null;
+    if (!parts.length) {
+      return {
+        cnt, avgScore, hasPrice: false,
+        pillMain: cnt ? '가격 미등록' : '첫 후기',
+        pillSub: cnt ? `후기 ${cnt}` : '',
+        rangeText: cnt ? '임대 조건 미등록' : '아직 등록된 후기가 없어요',
+        subText: '',
+        topKws, latestRev,
+        minMon: null, maxMon: null, avgMon: null, minDep: null, maxDep: null
+      };
+    }
+    const mons = parts.map(p => p.mon).sort((a, b) => a - b);
+    const deps = parts.map(p => p.dep).filter(d => d !== null && isFinite(d)).sort((a, b) => a - b);
+    const minMon = mons[0], maxMon = mons[mons.length - 1];
+    const avgMon = mons.reduce((s, v) => s + v, 0) / mons.length;
+    const minDep = deps.length ? deps[0] : null;
+    const maxDep = deps.length ? deps[deps.length - 1] : null;
+    const avgDep = deps.length ? deps.reduce((s, v) => s + v, 0) / deps.length : null;
+    let pillMain = '';
+    if (minMon === maxMon) {
+      pillMain = minDep !== null && minDep === maxDep
+        ? `${fmtShortMan(minDep)}/${fmtShortMan(minMon)}`
+        : `월 ${fmtShortMan(minMon)}만`;
+    } else {
+      pillMain = `${fmtShortMan(minMon)}~${fmtShortMan(maxMon)}만`;
+    }
+    const monLabel = minMon === maxMon ? `월 ${fmtShortMan(minMon)}만` : `월 ${fmtShortMan(minMon)}~${fmtShortMan(maxMon)}만`;
+    const depLabel = minDep !== null
+      ? (minDep === maxDep ? `보증금 ${fmtShortMan(minDep)}만` : `보증금 ${fmtShortMan(minDep)}~${fmtShortMan(maxDep)}만`)
+      : '';
+    return {
+      cnt, avgScore, hasPrice: true,
+      pillMain,
+      pillSub: `후기 ${cnt}`,
+      rangeText: depLabel ? `${depLabel} · ${monLabel}` : monLabel,
+      subText: parts.length >= 2 && avgDep !== null ? `평균 ${fmtShortMan(avgDep)}/${fmtShortMan(avgMon)}` : (parts.length >= 2 ? `평균 월 ${fmtShortMan(avgMon)}만` : ''),
+      topKws, latestRev,
+      minMon, maxMon, avgMon, minDep, maxDep
+    };
+  }
+
+  function buildPricePinHTML(b, rs, isSelected) {
+    const info = getBuildingPriceSummary(b, rs);
+    const cls = `jt-price-pin${info.hasPrice ? '' : ' muted'}${isSelected ? ' on' : ''}`;
+    return `<button type="button" class="${cls}" data-pin-bid="${esc(b.id)}"><span>${esc(info.pillMain)}</span>${info.pillSub ? `<span class="pin-cnt">${esc(info.pillSub)}</span>` : ''}</button>`;
+  }
+
+  function renderMapPreview(b) {
+    const panel = document.getElementById('revMapPreview');
+    if (!panel) return;
+    if (!b) {
+      selectedMapBldgId = null;
+      panel.classList.add('hidden');
+      panel.innerHTML = '';
+      document.querySelectorAll('.jt-price-pin.on').forEach(el => el.classList.remove('on'));
+      return;
+    }
+    selectedMapBldgId = b.id;
+    const rs = reviews.filter(r => r.bldgId === b.id);
+    const info = getBuildingPriceSummary(b, rs);
+    const excerptRaw = info.latestRev ? (info.latestRev.pros || info.latestRev.cons || '') : '';
+    const excerpt = excerptRaw ? (info.latestRev.pros ? `장점: ${excerptRaw}` : `단점: ${excerptRaw}`) : '';
+    panel.innerHTML = `
+      <div class="rmp-head">
+        <div style="min-width:0;flex:1;">
+          <div class="rmp-name">${esc(b.name)}</div>
+          <div class="rmp-addr">${esc(b.address)}</div>
+        </div>
+        <button type="button" class="rmp-close" id="rmpCloseBtn" aria-label="닫기">×</button>
+      </div>
+      <div class="rmp-price-row">
+        <span>${esc(info.rangeText)}</span>
+        ${info.cnt ? `<span class="rmp-rating">평점 ${info.avgScore.toFixed(1)} · 후기 ${info.cnt}건</span>` : ''}
+      </div>
+      ${info.topKws.length ? `<div class="kw-top-row" style="margin:6px 0 0;">${info.topKws.slice(0, 2).map(([k, c]) => `<span class="kw-top-badge ${REVIEW_NEG_KWS.has(k)?'neg':''}" style="font-size:10.5px;padding:2px 6px;">${esc(k)} ${c}</span>`).join('')}</div>` : ''}
+      ${excerpt ? `<div class="rmp-excerpt">${esc(excerpt)}</div>` : ''}
+      <div class="rmp-actions">
+        <button type="button" class="btn btn-primary" id="rmpOpenSheetBtn">상세 · 후기 보기</button>
+        <button type="button" class="btn btn-ghost" id="rmpWriteRevBtn">후기 쓰기</button>
+      </div>
+    `;
+    panel.classList.remove('hidden');
+    document.querySelectorAll('.jt-price-pin').forEach(el => {
+      el.classList.toggle('on', el.dataset.pinBid === b.id);
+    });
+    const closeBtn = document.getElementById('rmpCloseBtn');
+    if (closeBtn) closeBtn.onclick = e => { e.stopPropagation(); renderMapPreview(null); };
+    const openBtn = document.getElementById('rmpOpenSheetBtn');
+    if (openBtn) openBtn.onclick = e => { e.stopPropagation(); openBuildingSheet(b.id); };
+    const writeBtn = document.getElementById('rmpWriteRevBtn');
+    if (writeBtn) writeBtn.onclick = e => { e.stopPropagation(); openReviewWriteModal(b); };
+  }
+
   function renderReviewsTab() {
     renderRevRecentBar();
     renderRevRentBanner();
@@ -3273,7 +3502,8 @@
       const fee = cnt ? rs.reduce((s, r) => s + Number(r.fee||3), 0) / cnt : 0;
       const latest = cnt ? Math.max(...rs.map(r => Number(r.createdAt || 0))) : 0;
       const tSet = new Set(rs.map(r => String(r.type || '').split(' · ')[0]));
-      return { b, rs, cnt, avg, sound, fee, latest, tSet };
+      const priceInfo = getBuildingPriceSummary(b, rs);
+      return { b, rs, cnt, avg, sound, fee, latest, tSet, priceInfo };
     }).filter(x => revTypeFilter === '전체' || x.tSet.has(revTypeFilter));
 
     if (revSort === 'avg') enriched.sort((a, b) => b.avg - a.avg || b.cnt - a.cnt);
@@ -3290,12 +3520,12 @@
     if (!enriched.length) {
       el.innerHTML = `<div class="empty-wrap"><div class="empty-title">${baseList.length ? '선택한 유형의 건물이 아직 없어요' : '등록된 건물이 아직 없어요'}</div><div class="empty-sub">${baseList.length ? '다른 주거 유형을 눌러 확인해 보세요.' : '위에서 주소나 건물 이름을 검색해 첫 후기를 남겨 보세요.'}</div></div>`;
     } else {
-      el.innerHTML = enriched.map(({ b, cnt, avg, sound, fee }) => `
+      el.innerHTML = enriched.map(({ b, cnt, avg, sound, fee, priceInfo }) => `
           <button type="button" class="bldg-row" data-bid="${esc(b.id)}">
             <div style="min-width:0;flex:1;">
               <div class="bldg-name">${esc(b.name)}</div>
               <div class="bldg-addr">${esc(b.address)}</div>
-              ${cnt ? `<div class="bldg-sub-scores">방음 ${sound.toFixed(1)} · 관리비 ${fee.toFixed(1)}</div>` : ''}
+              <div class="bldg-sub-scores">${priceInfo.hasPrice ? `<span class="bldg-price-tag">${esc(priceInfo.pillMain)}</span>` : ''}${cnt ? `방음 ${sound.toFixed(1)} · 관리비 ${fee.toFixed(1)}` : '아직 작성된 후기가 없어요'}</div>
             </div>
             <div class="bldg-score">평점 ${cnt ? avg.toFixed(1) : '-'}<small>후기 ${cnt}건</small></div>
           </button>`).join('');
@@ -3310,23 +3540,62 @@
     revMapRendering = true;
     try {
       const c = curCampus();
+      const emptyHint = document.getElementById('revMapEmptyHint');
+      if (emptyHint) emptyHint.classList.toggle('hidden', list.length > 0);
+      const legendTxt = document.getElementById('revMapLegendText');
+      if (legendTxt) {
+        const priceCnt = list.filter(b => getBuildingPriceSummary(b).hasPrice).length;
+        legendTxt.textContent = list.length
+          ? `건물 ${list.length}곳 (가격 확인 ${priceCnt}곳) · 핀을 눌러 요약 보기`
+          : '위에서 주소·건물 검색으로 첫 가격 핀을 등록해 보세요';
+      }
+      if (selectedMapBldgId && !list.some(b => b.id === selectedMapBldgId)) {
+        renderMapPreview(null);
+      }
       const ok = await ensureKakao();
       if (ok && window.kakao?.maps) {
         if (!revKakaoMap) {
           if (revMapObj) { try { revMapObj.remove(); } catch {} revMapObj = null; revLeafletMarkers = []; }
           box.innerHTML = '';
           revKakaoMap = new window.kakao.maps.Map(box, { center: new window.kakao.maps.LatLng(c.lat, c.lng), level: 5 });
+          window.kakao.maps.event.addListener(revKakaoMap, 'click', () => renderMapPreview(null));
         }
         revKakaoMarkers.forEach(mk => mk.setMap(null));
         revKakaoMarkers = list.map(b => {
-          const mk = new window.kakao.maps.Marker({ position: new window.kakao.maps.LatLng(b.lat, b.lng), map: revKakaoMap });
-          window.kakao.maps.event.addListener(mk, 'click', () => openBuildingSheet(b.id));
-          return mk;
+          const rs = reviews.filter(r => r.bldgId === b.id);
+          const wrap = document.createElement('div');
+          wrap.innerHTML = buildPricePinHTML(b, rs, selectedMapBldgId === b.id);
+          const btnEl = wrap.firstElementChild;
+          if (btnEl) {
+            btnEl.addEventListener('click', e => {
+              e.stopPropagation();
+              renderMapPreview(b);
+            });
+          }
+          const ov = new window.kakao.maps.CustomOverlay({
+            position: new window.kakao.maps.LatLng(b.lat, b.lng),
+            content: wrap,
+            yAnchor: 0,
+            xAnchor: 0,
+            clickable: true
+          });
+          ov.setMap(revKakaoMap);
+          return ov;
         });
         const refreshKakao = () => {
           if (!revKakaoMap) return;
           revKakaoMap.relayout();
-          revKakaoMap.setCenter(new window.kakao.maps.LatLng(c.lat, c.lng));
+          if (revMapCampusId !== c.id) {
+            if (list.length >= 2) {
+              const bnds = new window.kakao.maps.LatLngBounds();
+              list.forEach(b => bnds.extend(new window.kakao.maps.LatLng(b.lat, b.lng)));
+              revKakaoMap.setBounds(bnds, 48, 48, 72, 48);
+            } else if (list.length === 1) {
+              revKakaoMap.setCenter(new window.kakao.maps.LatLng(list[0].lat, list[0].lng));
+            } else {
+              revKakaoMap.setCenter(new window.kakao.maps.LatLng(c.lat, c.lng));
+            }
+          }
         };
         requestAnimationFrame(refreshKakao);
         setTimeout(refreshKakao, 120);
@@ -3338,13 +3607,35 @@
           box.innerHTML = '';
           revMapObj = L.map(box).setView([c.lat, c.lng], 14);
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '' }).addTo(revMapObj);
+          revMapObj.on('click', () => renderMapPreview(null));
         }
         revLeafletMarkers.forEach(mk => { try { revMapObj.removeLayer(mk); } catch {} });
-        revLeafletMarkers = list.map(b => L.marker([b.lat, b.lng]).addTo(revMapObj).on('click', () => openBuildingSheet(b.id)));
+        revLeafletMarkers = list.map(b => {
+          const rs = reviews.filter(r => r.bldgId === b.id);
+          const icon = L.divIcon({
+            className: 'jt-pin-wrap',
+            html: buildPricePinHTML(b, rs, selectedMapBldgId === b.id),
+            iconSize: [0, 0],
+            iconAnchor: [0, 0]
+          });
+          return L.marker([b.lat, b.lng], { icon }).addTo(revMapObj).on('click', e => {
+            if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
+            renderMapPreview(b);
+          });
+        });
         const refreshLeaf = () => {
           if (!revMapObj) return;
           revMapObj.invalidateSize();
-          if (revMapCampusId !== c.id) revMapObj.setView([c.lat, c.lng], 14);
+          if (revMapCampusId !== c.id) {
+            if (list.length >= 2) {
+              const bnds = L.latLngBounds(list.map(b => [b.lat, b.lng]));
+              revMapObj.fitBounds(bnds, { padding: [46, 46], maxZoom: 16 });
+            } else if (list.length === 1) {
+              revMapObj.setView([list[0].lat, list[0].lng], 15);
+            } else {
+              revMapObj.setView([c.lat, c.lng], 14);
+            }
+          }
         };
         requestAnimationFrame(refreshLeaf);
         setTimeout(refreshLeaf, 120);
@@ -3358,20 +3649,31 @@
     const b = buildings.find(x => x.id === bldgId);
     if (!b) return;
     const rs = reviews.filter(r => r.bldgId === b.id);
-    const avg = rs.length ? (rs.reduce((s, r) => s + (r.sound+r.bug+r.fee+r.safe)/4, 0) / rs.length).toFixed(1) : '-';
+    const priceInfo = getBuildingPriceSummary(b, rs);
+    const avg = rs.length ? priceInfo.avgScore.toFixed(1) : '-';
     const avgOf = k => rs.length ? (rs.reduce((s, r) => s + Number(r[k] || 3), 0) / rs.length) : 0;
     const scoreBar = (lbl, val) => `
       <div class="score-bar-item">
         <div class="score-bar-top"><span>${lbl}</span><b>${val.toFixed(1)}</b></div>
         <div class="score-bar-track"><div class="score-bar-fill" style="width:${Math.round((val/5)*100)}%;"></div></div>
       </div>`;
-    const kwCounts = {};
-    rs.forEach(r => (r.keywords || []).forEach(k => { kwCounts[k] = (kwCounts[k] || 0) + 1; }));
-    const topKws = Object.entries(kwCounts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const topKws = priceInfo.topKws;
     openModal({
       title: b.name,
       body: `
         <div class="sec-sub" style="margin-bottom:10px;">${esc(b.address)} · 평점 ${avg} (후기 ${rs.length}건)</div>
+        ${(priceInfo.hasPrice || rs.length) ? `<div class="sheet-price-grid">
+          <div class="sheet-price-box">
+            <small>실거주 월세 범위</small>
+            <strong class="${priceInfo.hasPrice ? 'acc' : ''}">${esc(priceInfo.hasPrice ? priceInfo.pillMain : '미등록')}</strong>
+            ${priceInfo.subText ? `<small style="margin-top:2px;">${esc(priceInfo.subText)}</small>` : ''}
+          </div>
+          <div class="sheet-price-box">
+            <small>거주자 평점 · 후기</small>
+            <strong>${avg}점 · ${rs.length}건</strong>
+            ${priceInfo.hasPrice && priceInfo.minDep !== null ? `<small style="margin-top:2px;">보증금 ${fmtShortMan(priceInfo.minDep)}${priceInfo.minDep!==priceInfo.maxDep?`~${fmtShortMan(priceInfo.maxDep)}`:''}만</small>` : ''}
+          </div>
+        </div>` : ''}
         ${topKws.length ? `<div class="kw-top-row">${topKws.map(([k, cnt]) => `<span class="kw-top-badge ${REVIEW_NEG_KWS.has(k) ? 'neg' : ''}">${esc(k)} ${cnt}</span>`).join('')}</div>` : ''}
         ${rs.length ? `<div class="score-grid-4">
           ${scoreBar('방음', avgOf('sound'))}
@@ -3886,7 +4188,7 @@
     mapOpen = !mapOpen;
     document.getElementById('revMapWrap').classList.toggle('hidden', !mapOpen);
     document.getElementById('toggleMapBtn').textContent = mapOpen ? '지도 닫기' : '지도 보기';
-    if (mapOpen) renderReviewsTab();
+    if (mapOpen) renderReviewsTab(); else renderMapPreview(null);
   };
 
   document.getElementById('myAuthBtn').onclick = openDistrictModal;
