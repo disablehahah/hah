@@ -4194,7 +4194,7 @@ let MOLIT_SEED_PINS = [];
   }
 
   function renderReviewsTab() {
-    document.body.classList.add('tab-reviews');
+    document.body.classList.toggle('tab-reviews', currentTab === 'reviews');
     const _fb = document.getElementById('fabBtn') || document.querySelector('.fab'); if (_fb) _fb.style.display = (currentTab === 'board') ? '' : 'none';
     renderRevRecentBar();
     renderRevRentBanner();
