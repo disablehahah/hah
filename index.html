@@ -1438,7 +1438,25 @@
       background: #FFFFFF; border-top: 1px solid var(--line);
     }
     html.dark #tab-board .load-more-btn { background: #15181E; }
-  </style>
+  
+  /* v65.15: 2-track residence verification & rights protection */
+  .rv-auth-box { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; background:var(--surface-subtle); }
+  .rv-auth-title { font-size:12.5px; font-weight:800; color:var(--ink); margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; }
+  .rv-auth-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
+  .rv-auth-tab { height:34px; border-radius:8px; border:1px solid var(--line); background:var(--surface); font-size:11.5px; font-weight:700; color:var(--ink-2); cursor:pointer; }
+  .rv-auth-tab.on { border-color:var(--accent); background:var(--accent-soft, #ECFDF5); color:var(--accent); }
+  .rv-auth-msg { font-size:11.5px; line-height:1.45; color:var(--ink-2); }
+  .rv-auth-msg.ok { color:#047857; font-weight:700; }
+  .rv-auth-msg.err { color:var(--danger); font-weight:700; }
+  .rv-vbadge { display:inline-flex; align-items:center; gap:3px; padding:2px 6px; border-radius:999px; font-size:10.5px; font-weight:800; vertical-align:middle; margin-left:4px; }
+  .rv-vbadge.gps { background:#DCFCE7; color:#166534; }
+  .rv-vbadge.proof { background:#FEF3C7; color:#92400E; }
+  .rv-vbadge.none { background:#F4F4F5; color:#71717A; }
+  .rv-filter-bar { display:flex; align-items:center; justify-content:space-between; padding:8px 0; font-size:12px; font-weight:700; color:var(--ink-2); }
+  .rv-pledge { display:flex; gap:8px; align-items:flex-start; font-size:11.5px; line-height:1.45; color:var(--ink-2); padding:8px 2px; cursor:pointer; }
+  .rv-pledge input { margin-top:2px; accent-color:var(--accent); }
+  .rv-blind-box { padding:10px 12px; border-radius:8px; background:var(--surface-subtle); font-size:12px; color:var(--ink-3); text-align:center; }
+</style>
 </head>
 <body>
 <div id="jtSplash" aria-label="집톡">
@@ -2193,8 +2211,8 @@
         bldg_addr: bldg.address, lat: Number(bldg.lat), lng: Number(bldg.lng),
         type: r.type, rent: r.rent || '',
         sound: r.sound, bug: r.bug, fee: r.fee, safe: r.safe,
-        pros: encodeReviewProsMeta(r.pros, r.keywords), cons: r.cons || '',
-        verified: !!verifiedRegion, ts: r.createdAt
+        pros: encodeReviewProsMeta(r.pros, r.keywords, r.verifyType || 'none', r.proofCode || '', r.authorKey || getReviewAuthorKey()), cons: r.cons || '',
+        verified: r.verifyType === 'gps' || r.verifyType === 'proof', ts: r.createdAt
       })
     });
   }
@@ -2240,17 +2258,120 @@
     if (p.cat === '공구' && p.ggPhoneOk) meta.ggPhoneOk = true;
     return Object.keys(meta).length ? `${clean}\n<!--jt:${JSON.stringify(meta)}-->` : clean;
   }
-  function parseReviewProsMeta(rawPros) {
-    const s = String(rawPros || '');
-    const m = s.match(/^\[kw:([^\]]*)\]\s*/);
-    if (!m) return { pros: s, keywords: [] };
-    const keywords = m[1].split('|').map(x => x.trim()).filter(x => REVIEW_KEYWORDS.includes(x));
-    return { pros: s.slice(m[0].length), keywords };
+  function getReviewAuthorKey() {
+    if (authSession?.user?.id) return 'u_' + String(authSession.user.id).replace(/[^a-zA-Z0-9]/g, '').slice(0, 12);
+    return '';
   }
-  function encodeReviewProsMeta(pros, keywords) {
+  function parseReviewProsMeta(rawPros) {
+    let s = String(rawPros || '');
+    let keywords = [], verifyType = 'none', proofCode = '', authorKey = '';
+    const mk = s.match(/^\[kw:([^\]]*)\]\s*/);
+    if (mk) {
+      keywords = mk[1].split('|').map(x => x.trim()).filter(x => REVIEW_KEYWORDS.includes(x));
+      s = s.slice(mk[0].length);
+    }
+    const mv = s.match(/^\[v:([a-z]+)(?:\|([^\]]+))?\]\s*/);
+    if (mv) {
+      verifyType = (mv[1] === 'gps' || mv[1] === 'proof') ? mv[1] : 'none';
+      proofCode = String(mv[2] || '').trim();
+      s = s.slice(mv[0].length);
+    }
+    const mu = s.match(/^\[u:([^\]]+)\]\s*/);
+    if (mu) {
+      authorKey = String(mu[1] || '').trim();
+      s = s.slice(mu[0].length);
+    }
+    return { pros: s, keywords, verifyType, proofCode, authorKey };
+  }
+  function encodeReviewProsMeta(pros, keywords, verifyType = 'none', proofCode = '', authorKey = '') {
     const kws = Array.isArray(keywords) ? keywords.filter(x => REVIEW_KEYWORDS.includes(x)) : [];
     const clean = String(pros || '').trim();
-    return kws.length ? `[kw:${kws.join('|')}] ${clean}`.trim() : clean;
+    const parts = [];
+    if (kws.length) parts.push(`[kw:${kws.join('|')}]`);
+    if (verifyType === 'gps') parts.push('[v:gps]');
+    else if (verifyType === 'proof') parts.push(`[v:proof|${String(proofCode || '').replace(/[\]\|]/g, '')}]`);
+    if (authorKey) parts.push(`[u:${String(authorKey).replace(/[\]\|]/g, '')}]`);
+    return parts.length ? `${parts.join(' ')} ${clean}`.trim() : clean;
+  }
+  function hasUnitNumberLeak(text) {
+    return /\b\d{2,4}\s*호\b|\b\d{1,3}동\s*\d{2,4}\b/.test(String(text || ''));
+  }
+  async function sha256HexFromFile(file) {
+    const buf = await file.arrayBuffer();
+    const digest = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  async function stripExifPreviewDataUrl(file) {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const maxW = 960;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(img.width * scale));
+        cv.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = cv.getContext('2d');
+        ctx.drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        resolve(cv.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); resolve(''); };
+      img.src = url;
+    });
+  }
+  async function checkAndSaveProofHash(hash, bldgId, proofCode) {
+    const local = load('jt_proof_hashes_v1', {});
+    if (local[hash]) return { dup: true, where: 'local' };
+    if (IS_WEB) {
+      try {
+        const rows = await sbReq(`jt_proof_hashes?select=hash&hash=eq.${encodeURIComponent(hash)}&limit=1`);
+        if (Array.isArray(rows) && rows.length > 0) return { dup: true, where: 'server' };
+      } catch {}
+    }
+    local[hash] = { bldgId, proofCode, ts: Date.now() };
+    save('jt_proof_hashes_v1', local);
+    if (IS_WEB) {
+      sbReq('jt_proof_hashes', {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify({ hash, bldg_id: bldgId, proof_code: proofCode, created_at: Date.now() })
+      }).catch(() => {});
+    }
+    return { dup: false };
+  }
+  function getRevReportsMap() { return load('jt_rev_reports_v1', {}); }
+  function reportReviewById(revId) {
+    const map = getRevReportsMap();
+    const cur = map[revId] || { count: 0, mine: false };
+    if (cur.mine) { showToast('이미 신고한 후기입니다.'); return cur.count; }
+    cur.count += 1; cur.mine = true;
+    map[revId] = cur;
+    save('jt_rev_reports_v1', map);
+    showToast(cur.count >= 3 ? '신고가 누적되어 임시 블라인드 처리됐어요.' : '후기 신고가 접수됐어요.');
+    return cur.count;
+  }
+  function openRightsTakedownModal(b) {
+    const subject = `[집톡 권리침해·게시중단 요청] ${b.name}`;
+    const bodyTxt = `요청 대상 건물: ${b.name} (${b.address || ''})\n운영자 문의 이메일: dmddo7788@gmail.com\n\n소유주·관리자 본인 확인 자료와 요청 사유(허위사실·명예훼손·개인정보 노출 등)를 보내주시면 검토 후 임시조치(게시 중단) 처리해 드립니다.`;
+    openModal({
+      title: '권리침해 · 게시중단 요청',
+      body: `
+        <div style="font-size:13px;line-height:1.6;color:var(--ink-2);white-space:pre-line;background:var(--surface-subtle);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;user-select:text;-webkit-user-select:text;">${esc(bodyTxt)}</div>
+        <div class="sec-sub">정보통신망법 임시조치 안내 기준에 따라 접수됩니다.</div>
+      `,
+      foot: `<div class="btn-row" style="margin:0;width:100%;">
+        <button type="button" class="btn btn-ghost" id="rtCopyMailBtn">이메일 복사</button>
+        <button type="button" class="btn btn-primary" id="rtCloseBtn">확인</button>
+      </div>`
+    });
+    document.getElementById('rtCopyMailBtn').onclick = () => {
+      const m = 'dmddo7788@gmail.com';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(m).then(() => showToast('이메일을 복사했어요: ' + m)).catch(() => showToast('접수 이메일: ' + m));
+      } else showToast('접수 이메일: ' + m);
+    };
+    document.getElementById('rtCloseBtn').onclick = closeModal;
   }
   function getRentCompareBadge(rentStr, campusId) {
     if (!rentStr) return null;
@@ -2381,7 +2502,7 @@
           id: r.id, bldgId: r.bldg_id, campusId: r.campus_id, type: r.type || r.house_type || '원룸',
           rent: r.rent || '', sound: Number(r.sound||3), bug: Number(r.bug||3),
           fee: Number(r.fee||3), safe: Number(r.safe||3),
-          pros: parseReviewProsMeta(r.pros).pros, keywords: parseReviewProsMeta(r.pros).keywords, cons: r.cons || '', createdAt: Number(r.ts || r.created_at || Date.now())
+          pros: parseReviewProsMeta(r.pros).pros, keywords: parseReviewProsMeta(r.pros).keywords, verifyType: parseReviewProsMeta(r.pros).verifyType, proofCode: parseReviewProsMeta(r.pros).proofCode, authorKey: parseReviewProsMeta(r.pros).authorKey, verified: !!r.verified, cons: r.cons || '', createdAt: Number(r.ts || r.created_at || Date.now())
         });
       });
       buildings = [...bMap.values()];
@@ -4675,15 +4796,54 @@ let MOLIT_SEED_PINS = [];
           ${scoreBar('관리비', avgOf('fee'))}
           ${scoreBar('치안·접근', avgOf('safe'))}
         </div>` : ''}
-        <div class="btn-row" style="margin:0 0 14px;">
+        <div class="btn-row" style="margin:0 0 8px;">
           <button type="button" class="btn btn-accent" id="sheetWriteRevBtn">이 건물 후기 작성</button>
           <button type="button" class="btn btn-ghost" id="sheetShareBldgBtn">건물 링크 공유</button>
         </div>
-        ${rs.length ? rs.map(r => `
+        ${rs.length ? `<div class="rv-filter-bar">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="sheetVerifiedOnlyChk" style="accent-color:var(--accent);" />
+            <span>거주 인증 후기만 보기</span>
+          </label>
+          <span class="sec-sub" id="sheetRevCountLbl">${rs.length}건</span>
+        </div>` : ''}
+        <div id="sheetRevListBox"></div>
+        <div style="text-align:center;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);">
+          <button type="button" id="sheetRightsBtn" style="background:none;border:none;color:var(--ink-3);font-size:11.5px;text-decoration:underline;cursor:pointer;">권리침해 · 게시중단 요청</button>
+        </div>
+      `,
+      foot: `<button type="button" class="btn btn-ghost" id="sheetOkBtn" style="width:100%;">확인</button>`
+    });
+    const renderSheetRevItems = (onlyVerified) => {
+      const box = document.getElementById('sheetRevListBox');
+      const cntLbl = document.getElementById('sheetRevCountLbl');
+      if (!box) return;
+      const repMap = getRevReportsMap();
+      const filtered = onlyVerified ? rs.filter(r => r.verifyType === 'gps' || r.verifyType === 'proof' || r.verified) : rs;
+      if (cntLbl) cntLbl.textContent = `${filtered.length}건`;
+      if (!filtered.length) {
+        box.innerHTML = `<div class="sec-sub" style="text-align:center;padding:20px 0;">${onlyVerified ? '아직 거주 인증된 후기가 없어요.' : '첫 실거주 후기를 남겨 보세요!'}</div>`;
+        return;
+      }
+      box.innerHTML = filtered.map(r => {
+        const rep = repMap[r.id] || { count: 0, mine: false };
+        if (rep.count >= 3) {
+          return `<div style="padding:12px 0;border-top:1px solid var(--line);"><div class="rv-blind-box">신고가 누적되어 임시 블라인드 처리된 후기입니다.</div></div>`;
+        }
+        const vt = r.verifyType || (r.verified ? 'gps' : 'none');
+        const vBadge = vt === 'gps'
+          ? '<span class="rv-vbadge gps">현 거주 인증</span>'
+          : (vt === 'proof'
+            ? '<span class="rv-vbadge proof">과거 거주 인증(검수대기)</span>'
+            : '<span class="rv-vbadge none">위치 미인증</span>');
+        return `
           <div style="padding:12px 0;border-top:1px solid var(--line);">
-            <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">
-              <strong>${esc(r.type)} · 평점 ${((r.sound+r.bug+r.fee+r.safe)/4).toFixed(1)}</strong>
-              <span class="sec-sub">${relTime(r.createdAt)}</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:4px;gap:6px;">
+              <div><strong>${esc(r.type)} · 평점 ${((r.sound+r.bug+r.fee+r.safe)/4).toFixed(1)}</strong>${vBadge}</div>
+              <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+                <span class="sec-sub">${relTime(r.createdAt)}</span>
+                <button type="button" data-rev-rep="${esc(r.id)}" style="background:none;border:none;color:var(--ink-3);font-size:11px;cursor:pointer;padding:0;">${rep.mine ? '신고됨' : '신고'}</button>
+              </div>
             </div>
             <div class="rev-score-chips">
               <span class="rev-score-chip">방음 ${r.sound}</span>
@@ -4695,17 +4855,32 @@ let MOLIT_SEED_PINS = [];
             ${(r.keywords && r.keywords.length) ? `<div class="kw-top-row" style="margin:4px 0 6px;">${r.keywords.map(k => `<span class="kw-top-badge ${REVIEW_NEG_KWS.has(k)?'neg':''}" style="font-size:11px;padding:2px 6px;">${esc(k)}</span>`).join('')}</div>` : ''}
             ${r.pros ? `<div style="font-size:13px;color:var(--social);margin-bottom:2px;">장점: ${esc(r.pros)}</div>` : ''}
             ${r.cons ? `<div style="font-size:13px;color:var(--danger);">단점: ${esc(r.cons)}</div>` : ''}
-          </div>
-        `).join('') : '<div class="sec-sub" style="text-align:center;padding:20px 0;">첫 실거주 후기를 남겨 보세요!</div>'}
-      `,
-      foot: `<button type="button" class="btn btn-ghost" id="sheetOkBtn" style="width:100%;">확인</button>`
-    });
+          </div>`;
+      }).join('');
+      box.querySelectorAll('[data-rev-rep]').forEach(btn => {
+        btn.onclick = () => {
+          reportReviewById(btn.dataset.revRep);
+          renderSheetRevItems(!!document.getElementById('sheetVerifiedOnlyChk')?.checked);
+        };
+      });
+    };
+    renderSheetRevItems(false);
+    document.getElementById('sheetVerifiedOnlyChk')?.addEventListener('change', (e) => renderSheetRevItems(!!e.target.checked));
+    document.getElementById('sheetRightsBtn').onclick = () => openRightsTakedownModal(b);
     document.getElementById('sheetWriteRevBtn').onclick = () => openReviewWriteModal(b);
     document.getElementById('sheetShareBldgBtn').onclick = () => shareDeepLink({ tab: 'reviews', bldg: b.id, campus: b.campusId }, `[집톡] ${b.name} 실거주 후기`);
     document.getElementById('sheetOkBtn').onclick = closeModal;
   }
   function openReviewWriteModal(b) {
+    if (!isAuthed()) {
+      showToast('후기 작성은 로그인 후 이용할 수 있어요.');
+      showOnboard(1);
+      return;
+    }
     let selKws = [];
+    let rvVerifyType = 'none';
+    let rvProofCode = 'JT-' + String(Math.floor(1000 + Math.random() * 9000));
+    let rvProofHash = '';
     openModal({
       title: '찐후기 작성',
       full: true,
@@ -4724,6 +4899,28 @@ let MOLIT_SEED_PINS = [];
             <button type="button" class="btn btn-accent" id="rvAddrSearchGo" style="flex-shrink:0;">검색</button>
           </div>
           <div id="rvAddrSearchRes"></div>
+        </div>
+        <div class="rv-auth-box">
+          <div class="rv-auth-title">
+            <span>거주 인증 (선택 · 신뢰도 배지 표시)</span>
+            <span id="rvAuthBadgePreview" class="rv-vbadge none">위치 미인증</span>
+          </div>
+          <div class="rv-auth-tabs">
+            <button type="button" class="rv-auth-tab on" data-rv-auth="none">미인증 작성</button>
+            <button type="button" class="rv-auth-tab" data-rv-auth="gps">현 거주 GPS</button>
+            <button type="button" class="rv-auth-tab" data-rv-auth="proof">과거 거주 증빙</button>
+          </div>
+          <div id="rvAuthPanelNone" class="rv-auth-msg">인증 없이도 작성할 수 있지만 후기 카드에 <b>위치 미인증</b>으로 표시됩니다.</div>
+          <div id="rvAuthPanelGps" class="hidden">
+            <button type="button" class="btn btn-ghost" id="rvGpsVerifyBtn" style="width:100%;height:36px;font-size:12px;margin-bottom:6px;">현재 위치로 반경 300m 인증하기</button>
+            <div id="rvGpsVerifyMsg" class="rv-auth-msg">건물 반경 300m 이내이거나 인증된 우리 아파트와 일치하면 즉시 <b>현 거주 인증</b> 배지가 붙어요.</div>
+          </div>
+          <div id="rvAuthPanelProof" class="hidden">
+            <div class="rv-auth-msg" style="margin-bottom:6px;">배민·쿠팡 과거 주문내역 또는 관리비 고지서(<b>이름·상세 호수 가림 필수</b>)를 올려주세요. 1회용 검수 코드: <b id="rvProofCodeLbl"></b></div>
+            <input type="file" id="rvProofFileInp" accept="image/*" style="width:100%;font-size:12px;margin-bottom:6px;" />
+            <div id="rvProofPreviewWrap" class="hidden" style="margin-bottom:6px;"><img id="rvProofPreviewImg" style="max-width:100%;max-height:140px;border-radius:8px;border:1px solid var(--line);" alt="EXIF 제거된 미리보기" /></div>
+            <div id="rvProofMsg" class="rv-auth-msg">브라우저에서 <b>SHA-256 해시</b>로 동일 이미지 재사용을 차단하며, EXIF 위치 메타데이터를 자동 제거합니다. 검수 확인 후 원본 이미지는 즉시 삭제됩니다.</div>
+          </div>
         </div>
         <div class="btn-row" style="margin:0 0 12px;">
           <div class="field" style="margin:0;"><label>주거 유형</label>
@@ -4751,7 +4948,10 @@ let MOLIT_SEED_PINS = [];
         <div class="field"><label>장점</label><textarea class="textarea" id="rvPros" style="min-height:70px;" placeholder="채광, 집주인 응대, 주변 편의시설 등"></textarea></div>
         <div class="field"><label>단점</label><textarea class="textarea" id="rvCons" style="min-height:70px;" placeholder="소음, 단열, 결로 등 (호수·연락처 자동 차단)"></textarea></div>
       `,
-      foot: `<button type="button" class="btn btn-primary" id="rvSubmitBtn" style="width:100%;height:44px;">후기 등록</button>`
+      foot: `<div style="width:100%;">
+        <label class="rv-pledge"><input type="checkbox" id="rvPledgeChk" /><span>실제 거주 경험에 기반하며 허위 사실·비방 작성 시 법적 책임이 따름에 동의합니다.</span></label>
+        <button type="button" class="btn btn-primary" id="rvSubmitBtn" style="width:100%;height:44px;">후기 등록</button>
+      </div>`
     });
     const rvRentInp = document.getElementById('rvRent');
     const rvRentCmpWrap = document.getElementById('rvRentCmpWrap');
@@ -4812,19 +5012,100 @@ let MOLIT_SEED_PINS = [];
     };
     document.getElementById('rvAddrSearchGo').onclick = runRvAddrSearch;
     document.getElementById('rvAddrSearchInput').onkeydown = e => { if (e.key === 'Enter') runRvAddrSearch(); };
+    const proofCodeLbl = document.getElementById('rvProofCodeLbl');
+    if (proofCodeLbl) proofCodeLbl.textContent = rvProofCode;
+    const setRvAuthTab = (mode) => {
+      rvVerifyType = mode;
+      document.querySelectorAll('[data-rv-auth]').forEach(btn => btn.classList.toggle('on', btn.dataset.rvAuth === mode));
+      document.getElementById('rvAuthPanelNone')?.classList.toggle('hidden', mode !== 'none');
+      document.getElementById('rvAuthPanelGps')?.classList.toggle('hidden', mode !== 'gps');
+      document.getElementById('rvAuthPanelProof')?.classList.toggle('hidden', mode !== 'proof');
+      const bp = document.getElementById('rvAuthBadgePreview');
+      if (bp) {
+        bp.className = 'rv-vbadge ' + (mode === 'gps' ? 'gps' : (mode === 'proof' ? 'proof' : 'none'));
+        bp.textContent = mode === 'gps' ? '현 거주 인증' : (mode === 'proof' ? '과거 거주 인증(대기)' : '위치 미인증');
+      }
+    };
+    document.querySelectorAll('[data-rv-auth]').forEach(btn => {
+      btn.onclick = () => setRvAuthTab(btn.dataset.rvAuth);
+    });
+    let rvGpsVerifiedOk = false;
+    document.getElementById('rvGpsVerifyBtn')?.addEventListener('click', async () => {
+      const msg = document.getElementById('rvGpsVerifyMsg');
+      if (msg) { msg.className = 'rv-auth-msg'; msg.textContent = '현재 위치를 확인하는 중...'; }
+      if (myApt && b.name && (b.name.includes(myApt) || myApt.includes(b.name))) {
+        rvGpsVerifiedOk = true;
+        if (msg) { msg.className = 'rv-auth-msg ok'; msg.textContent = `인증된 우리 아파트(${myApt})와 일치해 현 거주 인증이 부여됐어요!`; }
+        return;
+      }
+      try {
+        const pos = await getFreshPosition();
+        const d = distKm(pos.coords.latitude, pos.coords.longitude, Number(b.lat), Number(b.lng));
+        if (Number.isFinite(d) && d <= 0.3) {
+          rvGpsVerifiedOk = true;
+          if (msg) { msg.className = 'rv-auth-msg ok'; msg.textContent = `건물에서 약 ${Math.round(d*1000)}m 이내로 확인돼 현 거주 인증이 부여됐어요!`; }
+        } else {
+          rvGpsVerifiedOk = false;
+          if (msg) { msg.className = 'rv-auth-msg err'; msg.textContent = `현재 위치가 건물에서 약 ${Number.isFinite(d) ? Math.round(d*1000)+'m' : '멀리'} 떨어져 있어요(300m 이내 필요). 과거 거주 증빙 탭을 이용해 주세요.`; }
+        }
+      } catch (err) {
+        rvGpsVerifiedOk = false;
+        if (msg) { msg.className = 'rv-auth-msg err'; msg.textContent = formatGpsErr(err, 'review'); }
+      }
+    });
+    document.getElementById('rvProofFileInp')?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      const msg = document.getElementById('rvProofMsg');
+      const wrap = document.getElementById('rvProofPreviewWrap');
+      const img = document.getElementById('rvProofPreviewImg');
+      if (!file) return;
+      try {
+        const h = await sha256HexFromFile(file);
+        const chk = await checkAndSaveProofHash(h, b.id, rvProofCode);
+        if (chk.dup) {
+          rvProofHash = '';
+          if (msg) { msg.className = 'rv-auth-msg err'; msg.textContent = '이미 등록된 동일 증빙 이미지입니다(도용 방지). 다른 캡처를 사용해 주세요.'; }
+          e.target.value = '';
+          wrap?.classList.add('hidden');
+          return;
+        }
+        rvProofHash = h;
+        const safeDataUrl = await stripExifPreviewDataUrl(file);
+        if (safeDataUrl && img && wrap) { img.src = safeDataUrl; wrap.classList.remove('hidden'); }
+        if (msg) { msg.className = 'rv-auth-msg ok'; msg.textContent = `중복 없음·EXIF 제거 완료 (${rvProofCode} / 해시 ${h.slice(0,8)}...). 검수 후 원본은 즉시 삭제됩니다.`; }
+      } catch {
+        rvProofHash = '';
+        if (msg) { msg.className = 'rv-auth-msg err'; msg.textContent = '이미지를 읽지 못했어요. 다시 선택해 주세요.'; }
+      }
+    });
     document.getElementById('rvSubmitBtn').onclick = () => {
       const pros = document.getElementById('rvPros').value.trim();
       const cons = document.getElementById('rvCons').value.trim();
       const warn = document.getElementById('rvWarn');
-      if (!pros && !cons) { warn.textContent = '장점이나 단점을 한 줄 이상 적어 주세요.'; warn.classList.remove('hidden'); return; }
+      const pledge = document.getElementById('rvPledgeChk');
+      if (!pledge || !pledge.checked) { warn.textContent = '사실 기반 작성 및 법적 책임 동의에 체크해 주세요.'; warn.classList.remove('hidden'); return; }
+      if ((pros + cons).length < 15) { warn.textContent = '장점·단점을 합쳐 최소 15자 이상 작성해 주세요.'; warn.classList.remove('hidden'); return; }
+      if (hasUnitNumberLeak(pros + ' ' + cons)) { warn.textContent = '특정 동·호수 노출 방지를 위해 호수 정보(예: 302호)는 빼고 적어 주세요.'; warn.classList.remove('hidden'); return; }
       const pii = detectPII(pros + ' ' + cons);
       if (pii) { warn.textContent = pii; warn.classList.remove('hidden'); return; }
+      if (rvVerifyType === 'gps' && !rvGpsVerifiedOk) { warn.textContent = '현 거주 GPS 인증 버튼을 먼저 완료하거나 다른 인증 방식을 선택해 주세요.'; warn.classList.remove('hidden'); return; }
+      if (rvVerifyType === 'proof' && !rvProofHash) { warn.textContent = '과거 거주 증빙 이미지를 먼저 업로드하거나 다른 인증 방식을 선택해 주세요.'; warn.classList.remove('hidden'); return; }
+      const aKey = getReviewAuthorKey();
+      const myLog = load('jt_my_rev_log_v1', []);
+      const dupMine = reviews.some(x => x.bldgId === b.id && ((aKey && x.authorKey === aKey) || myLog.some(l => l.bldgId === b.id && l.authorKey === aKey)));
+      if (dupMine) { warn.textContent = '같은 건물에는 계정당 후기를 1건만 작성할 수 있어요.'; warn.classList.remove('hidden'); return; }
+      const now = Date.now();
+      const myRecent = myLog.filter(l => !aKey || l.authorKey === aKey);
+      if (myRecent.some(l => now - l.ts < 5 * 60 * 1000)) { warn.textContent = '도배 방지를 위해 5분 후에 다시 작성해 주세요.'; warn.classList.remove('hidden'); return; }
+      const dayAgo = now - 24 * 60 * 60 * 1000;
+      if (myRecent.filter(l => l.ts >= dayAgo).length >= 3) { warn.textContent = '하루 최대 3건까지만 후기를 작성할 수 있어요.'; warn.classList.remove('hidden'); return; }
       if (!buildings.some(x => x.id === b.id)) {
         buildings.unshift({ id: b.id, campusId: curCampus().id, name: b.name, address: b.address, lat: b.lat, lng: b.lng });
         save('jt_addr_bldgs', buildings);
       }
+      const finalVerifyType = rvVerifyType === 'gps' && rvGpsVerifiedOk ? 'gps' : (rvVerifyType === 'proof' && rvProofHash ? 'proof' : 'none');
       const r = {
-        id: 'rv_' + Date.now() + '_' + Math.random().toString(36).slice(2,6),
+        id: 'rv_' + now + '_' + Math.random().toString(36).slice(2,6),
         bldgId: b.id, campusId: curCampus().id,
         type: (() => { const t = document.getElementById('rvType').value; const st = document.getElementById('rvStay')?.value || ''; return st ? `${t} · ${st}` : t; })(),
         rent: document.getElementById('rvRent').value.trim(),
@@ -4832,11 +5113,19 @@ let MOLIT_SEED_PINS = [];
         bug: Number(document.getElementById('rvBug').value),
         fee: Number(document.getElementById('rvFee').value),
         safe: Number(document.getElementById('rvSafe').value),
-        pros, keywords: [...selKws], cons, createdAt: Date.now()
+        pros, keywords: [...selKws], cons,
+        verifyType: finalVerifyType,
+        proofCode: finalVerifyType === 'proof' ? rvProofCode : '',
+        authorKey: aKey,
+        verified: finalVerifyType !== 'none',
+        createdAt: now
       };
       reviews.unshift(r); save('jt_addr_reviews', reviews);
+      myLog.push({ bldgId: b.id, authorKey: aKey, ts: now });
+      save('jt_my_rev_log_v1', myLog.slice(-50));
       sbInsertReview(r, b);
-      closeModal(); renderReviewsTab(); renderMyTab(); showToast('건물 후기가 등록됐어요!');
+      closeModal(); renderReviewsTab(); renderMyTab();
+      showToast(finalVerifyType === 'proof' ? `검수 대기 후기가 등록됐어요 (${rvProofCode})` : '건물 후기가 등록됐어요!');
     };
   }
   async function openPinPickModal() {
