@@ -7,7 +7,7 @@
   <link rel="manifest" href="manifest.json" />
   <title>집톡</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="kakao-config.js?v=65.10"></script>
+  <script src="kakao-config.js?v=65.11"></script>
   <style>
     :root {
       --bg: #FAF9F6;
@@ -5241,33 +5241,28 @@ let MOLIT_SEED_PINS = [];
   function hideOnboard() {
     document.getElementById('jtOnboard')?.classList.add('hidden');
   }
-  async function startOAuth(provider) {
+  function startOAuth(provider) {
     const err = document.getElementById('obErr1');
     if (!IS_WEB) {
       showToast('웹 브라우저에서 소셜 로그인이 가능합니다.');
       if (err) { err.textContent = '웹 브라우저에서 소셜 로그인이 가능합니다.'; err.classList.remove('hidden'); }
       return;
     }
-    try {
-      const sRes = await fetch(`${SB_URL}/auth/v1/settings`, { headers: { apikey: SB_KEY } });
-      if (sRes.ok) {
-        const sJson = await sRes.json();
-        if (!(sJson?.external && sJson.external[provider])) {
-          showToast(`${provider === 'kakao' ? '카카오' : 'Google'} 로그인이 점검 중이에요. 이메일로 시작해 주세요.`);
-          setObEmailMode('signup');
-          showOnboard('email');
-          return;
-        }
-      }
-    } catch {
-      showToast('로그인 서버 연결을 확인하지 못했어요. 이메일로 시도해 주세요.');
-      setObEmailMode('signup');
-      showOnboard('email');
-      return;
+    const btn = document.getElementById(provider === 'kakao' ? 'obKakaoBtn' : 'obGoogleBtn');
+    const origText = btn ? btn.textContent : '';
+    if (btn) {
+      btn.disabled = true;
+      btn.style.opacity = '0.7';
+      btn.textContent = provider === 'kakao' ? '카카오로 이동 중...' : 'Google로 이동 중...';
     }
     const redirect = encodeURIComponent(location.origin + location.pathname);
-    const extraScope = provider === 'kakao' ? '&scope=profile_nickname+profile_image' : '';
+    const extraScope = provider === 'kakao'
+      ? '&scope=profile_nickname+profile_image'
+      : '&prompt=select_account';
     location.href = `${SB_URL}/auth/v1/authorize?provider=${provider}${extraScope}&redirect_to=${redirect}`;
+    setTimeout(() => {
+      if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.textContent = origText; }
+    }, 6000);
   }
   document.getElementById('obKakaoBtn')?.addEventListener('click', () => startOAuth('kakao'));
   document.getElementById('obGoogleBtn')?.addEventListener('click', () => startOAuth('google'));
@@ -5440,6 +5435,7 @@ let MOLIT_SEED_PINS = [];
           authSession.provider = r.data.app_metadata?.provider || 'oauth';
           save('jt_auth_session_v1', authSession);
           sbUpsertProfile();
+          if (typeof renderHeader === 'function') renderHeader();
           renderMyTab();
         }
       });
