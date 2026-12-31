@@ -3971,7 +3971,7 @@ let MOLIT_SEED_PINS = [];
     setMolitLoading(true, '주변 실거래 불러오는 중...');
     try {
       // 1) Supabase 캐시 테이블(jt_molit_cache) 우선 조회
-      const q = `jt_molit_cache?select=*&exact_coord=eq.true&lat=gte.${swLat.toFixed(4)}&lat=lte.${neLat.toFixed(4)}&lng=gte.${swLng.toFixed(4)}&lng=lte.${neLng.toFixed(4)}&limit=120`;
+      const q = `jt_molit_cache?select=*&exact_coord=eq.true&lat=gte.${swLat.toFixed(4)}&lat=lte.${neLat.toFixed(4)}&lng=gte.${swLng.toFixed(4)}&lng=lte.${neLng.toFixed(4)}&limit=300`;
       const rows = await sbReq(q);
       if (Array.isArray(rows) && rows.length > 0) {
         if (mergeMolitRows(rows) > 0) {
@@ -3981,7 +3981,8 @@ let MOLIT_SEED_PINS = [];
         return;
       }
 
-      // 2) 캐시 미스 & 카카오맵 로드됨 → 현재 중심 시·군·구 코드로 Edge Function(molit-sync) 호출
+      // 2) 캐시 미스 → 카카오맵 지오코더 또는 Leaflet(reverseGeocodeKr)으로 시·군·구 판별 후 Edge Function(molit-sync) 호출
+      let sggCode = '', sggName = '';
       if (window.kakao?.maps?.services && revKakaoMap) {
         const center = revKakaoMap.getCenter();
         const geocoder = new window.kakao.maps.services.Geocoder();
@@ -3993,22 +3994,30 @@ let MOLIT_SEED_PINS = [];
           });
         });
         if (bInfo?.code && String(bInfo.code).length >= 5) {
-          const sggCode = String(bInfo.code).slice(0, 5);
-          const sggName = `${bInfo.region_1depth_name || ''} ${bInfo.region_2depth_name || ''}`.trim();
-          const fnKey = `fn-${sggCode}`;
-          if (!__molitFetchedBounds.has(fnKey)) {
-            __molitFetchedBounds.add(fnKey);
-            const fnRes = await fetch(`${SB_URL}/functions/v1/molit-sync`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
-              body: JSON.stringify({ sggCode, sggName })
-            }).catch(() => null);
-            if (fnRes && fnRes.ok) {
-              const json = await fnRes.json().catch(() => null);
-              if (json?.items?.length && mergeMolitRows(json.items) > 0) {
-                if (revKakaoMap) renderKakaoLayer(getMergedBuildingsForCampus());
-                else if (revMapObj) renderLeafletLayer();
-              }
+          sggCode = String(bInfo.code).slice(0, 5);
+          sggName = `${bInfo.region_1depth_name || ''} ${bInfo.region_2depth_name || ''}`.trim();
+        }
+      } else if (revMapObj) {
+        const c = revMapObj.getCenter();
+        const geo = await reverseGeocodeKr(c.lat, c.lng);
+        if (geo && (geo.sido || geo.sigungu)) {
+          sggName = `${geo.sido || ''} ${geo.sigungu || ''}`.trim();
+        }
+      }
+      if (sggCode || sggName) {
+        const fnKey = `fn-${sggCode || sggName}`;
+        if (!__molitFetchedBounds.has(fnKey)) {
+          __molitFetchedBounds.add(fnKey);
+          const fnRes = await fetch(`${SB_URL}/functions/v1/molit-sync`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
+            body: JSON.stringify({ sggCode, sggName })
+          }).catch(() => null);
+          if (fnRes && fnRes.ok) {
+            const json = await fnRes.json().catch(() => null);
+            if (json?.items?.length && mergeMolitRows(json.items) > 0) {
+              if (revKakaoMap) renderKakaoLayer(getMergedBuildingsForCampus());
+              else if (revMapObj) renderLeafletLayer();
             }
           }
         }
@@ -4327,7 +4336,7 @@ let MOLIT_SEED_PINS = [];
     const legendTxt = document.getElementById('revMapLegendText');
     if (legendTxt) {
       legendTxt.textContent = inView.length
-        ? (level >= 6
+        ? (level >= 5
           ? `화면 내 건물 ${inView.length}곳 · 숫자를 눌러 확대하세요`
           : `화면 내 건물 ${inView.length}곳 · 핀을 눌러 요약 보기`)
         : '지도를 옮기거나 전국 지역으로 이동해 보세요';
@@ -4395,7 +4404,13 @@ let MOLIT_SEED_PINS = [];
     }
 
     // Close view: crisp individual rounded price pins (capped to keep smooth 60fps)
-    const drawItems = inView.slice(0, 80);
+    const _sortPinPriority = (a, b) => {
+      const ar = reviews.some(r => r.bldgId === a.id) ? 1 : 0;
+      const br = reviews.some(r => r.bldgId === b.id) ? 1 : 0;
+      if (br !== ar) return br - ar;
+      return Number(b.dealCount || 0) - Number(a.dealCount || 0);
+    };
+    const drawItems = [...inView].sort(_sortPinPriority).slice(0, 160);
     drawItems.forEach(b => {
       const rs = reviews.filter(r => r.bldgId === b.id);
       const wrap = document.createElement('div');
@@ -4493,7 +4508,12 @@ let MOLIT_SEED_PINS = [];
       return;
     }
 
-    inView.slice(0, 80).forEach(b => {
+    [...inView].sort((a, b) => {
+      const ar = reviews.some(r => r.bldgId === a.id) ? 1 : 0;
+      const br = reviews.some(r => r.bldgId === b.id) ? 1 : 0;
+      if (br !== ar) return br - ar;
+      return Number(b.dealCount || 0) - Number(a.dealCount || 0);
+    }).slice(0, 160).forEach(b => {
       const rs = reviews.filter(r => r.bldgId === b.id);
       const icon = L.divIcon({ className: 'jt-pin-wrap', html: buildPricePinHTML(b, rs, selectedMapBldgId === b.id), iconSize: [0, 0], iconAnchor: [0, 0] });
       revLeafletMarkers.push(L.marker([b.lat, b.lng], { icon }).addTo(revMapObj).on('click', e => {
