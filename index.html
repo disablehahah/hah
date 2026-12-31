@@ -2214,7 +2214,12 @@
     let meta = {};
     try { meta = JSON.parse(m[1]) || {}; } catch { meta = {}; }
     const poll = (meta.poll && Array.isArray(meta.poll.opts) && meta.poll.opts.length >= 2)
-      ? { opts: meta.poll.opts.slice(0, 4).map(x => String(x || '').trim()).filter(Boolean), multi: !!meta.poll.multi }
+      ? {
+          opts: meta.poll.opts.slice(0, 4).map(x => String(x || '').trim()).filter(Boolean),
+          multi: !!meta.poll.multi,
+          counts: Array.isArray(meta.poll.counts) ? meta.poll.counts.slice(0, 4).map(n => Number(n || 0)) : undefined,
+          voters: meta.poll.voters !== undefined ? meta.poll.voters : undefined
+        }
       : null;
     return {
       body: s.slice(0, m.index).trimEnd(),
@@ -2228,6 +2233,8 @@
     const meta = {};
     if (p.poll && Array.isArray(p.poll.opts) && p.poll.opts.length >= 2) {
       meta.poll = { opts: p.poll.opts.slice(0, 4), multi: !!p.poll.multi };
+      if (Array.isArray(p.poll.counts)) meta.poll.counts = p.poll.counts.slice(0, 4).map(n => Number(n || 0));
+      if (p.poll.voters !== undefined) meta.poll.voters = p.poll.voters;
     }
     if (p.cat === '공구' && p.ggNotice) meta.ggNotice = String(p.ggNotice).trim();
     if (p.cat === '공구' && p.ggPhoneOk) meta.ggPhoneOk = true;
@@ -2349,6 +2356,18 @@
       pRows.forEach(r => merged.set(r.id, mapPostRow(r, localMap.get(r.id))));
       posts.forEach(p => { if (!merged.has(p.id) && myPostIds[p.id]) merged.set(p.id, p); });
       posts = [...merged.values()].sort((a, b) => b.createdAt - a.createdAt);
+      let pollChanged = false;
+      posts.forEach(p => {
+        if (p.poll && (Array.isArray(p.poll.counts) || p.poll.voters !== undefined)) {
+          const prev = pollTallies[p.id] || { counts: p.poll.opts.map(() => 0), voters: 0 };
+          pollTallies[p.id] = {
+            counts: Array.isArray(p.poll.counts) ? p.poll.counts : prev.counts,
+            voters: p.poll.voters !== undefined ? p.poll.voters : prev.voters
+          };
+          pollChanged = true;
+        }
+      });
+      if (pollChanged) save('jt_poll_tallies_v2', pollTallies);
       save('jt_c_posts', posts); changed = true;
     }
     if (Array.isArray(rRows)) {
@@ -2371,10 +2390,14 @@
     }
     if (Array.isArray(cRows)) {
       const grouped = {};
+      let cmtLikeChanged = false;
       cRows.forEach(c => {
+        const srvLikes = parseCmtLikeMeta(c.body);
+        if (srvLikes !== null) { cmtLikeCnts[c.id] = srvLikes; cmtLikeChanged = true; }
         if (!grouped[c.post_id]) grouped[c.post_id] = [];
-        grouped[c.post_id].push({ id: c.id, author: c.author_tag || c.author || '익명', text: c.body, createdAt: Number(c.ts || c.created_at || Date.now()) });
+        grouped[c.post_id].push({ id: c.id, author: c.author_tag || c.author || '익명', text: stripCmtLikeMeta(c.body), createdAt: Number(c.ts || c.created_at || Date.now()) });
       });
+      if (cmtLikeChanged) save('jt_cmt_like_cnts_v2', cmtLikeCnts);
       Object.keys(comments).forEach(pid => { if (!grouped[pid]) grouped[pid] = comments[pid]; });
       comments = grouped;
       save('jt_c_comments', comments); changed = true;
@@ -3881,20 +3904,33 @@ let MOLIT_SEED_PINS = [];
       if (r.exact_coord === false) return;
       if (__molitCacheIds.has(r.id)) return;
       __molitCacheIds.add(r.id);
+      const normMinDep = Number(r.minDep ?? r.depositMin ?? r.depMin ?? r.dep_min ?? 0);
+      const normMaxDep = Number(r.maxDep ?? r.depositMax ?? r.depMax ?? r.dep_max ?? normMinDep);
+      const normMinMon = Number(r.minMon ?? r.rentMin ?? r.monMin ?? r.mon_min ?? 0);
+      const normMaxMon = Number(r.maxMon ?? r.rentMax ?? r.monMax ?? r.mon_max ?? normMinMon);
       MOLIT_SEED_PINS.push({
         ...r,
         id: r.id,
         campusId: r.campusId || r.campus_id || '',
         name: r.name || '건물',
-        addr: r.addr || '',
+        address: r.address || r.addr || '',
+        addr: r.addr || r.address || '',
+        source: 'molit',
         htype: r.htype || '빌라·연립',
-        built: r.built || null,
+        built: r.built || r.buildYear || r.build_year || null,
+        buildYear: r.buildYear || r.build_year || r.built || null,
+        latestYm: r.latestYm || r.latest_ym || '',
         minArea: Number(r.minArea ?? r.min_area ?? 0),
         maxArea: Number(r.maxArea ?? r.max_area ?? 0),
-        depositMin: Number(r.depositMin ?? r.depMin ?? r.dep_min ?? 0),
-        depositMax: Number(r.depositMax ?? r.depMax ?? r.dep_max ?? 0),
-        rentMin: Number(r.rentMin ?? r.monMin ?? r.mon_min ?? 0),
-        rentMax: Number(r.rentMax ?? r.monMax ?? r.mon_max ?? 0),
+        minDep: normMinDep,
+        maxDep: normMaxDep,
+        minMon: normMinMon,
+        maxMon: normMaxMon,
+        avgMon: Number(r.avgMon ?? r.avg_mon ?? Math.round((normMinMon + normMaxMon) / 2)),
+        depositMin: normMinDep,
+        depositMax: normMaxDep,
+        rentMin: normMinMon,
+        rentMax: normMaxMon,
         dealCount: Number(r.dealCount ?? r.deal_count ?? 1),
         lat, lng,
         exactCoord: true,
@@ -3917,7 +3953,7 @@ let MOLIT_SEED_PINS = [];
       }
     } catch {} finally {
       __molitSeedLoading = false;
-      if (activeTab === 'reviews') {
+      if (currentTab === 'reviews') {
         if (revKakaoMap) renderKakaoLayer(getMergedBuildingsForCampus());
         else if (revMapObj) renderLeafletLayer();
         renderReviewsTab();
@@ -4035,7 +4071,7 @@ let MOLIT_SEED_PINS = [];
       g.lngSum += b.lng;
     });
     return [...map.values()].map(g => {
-      const cp = CAMPUSES.find(x => x.id === g.cid);
+      const cp = allCampuses().find(x => x.id === g.cid);
       return {
         cid: g.cid,
         name: cp ? cp.name.replace(/\s*\(.+\)/, '') : g.cid,
@@ -5124,11 +5160,12 @@ let MOLIT_SEED_PINS = [];
       document.getElementById('addrSearchBtn').click();
     } catch (err) { st.textContent = formatGpsErr(err, 'review'); }
   };
+  window.toast = showToast;
   const _inlineAdd = document.getElementById('inlineAddBldgBtn');
   if (_inlineAdd) _inlineAdd.onclick = () => {
-    const inp = document.getElementById('addrSearchInput');
+    const inp = document.getElementById('addrQuery');
     if (inp) { inp.focus(); inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-    toast('위 검색창에 주소나 건물 이름을 입력해 보세요');
+    showToast('위 검색창에 주소나 건물 이름을 입력해 보세요');
   };
   document.getElementById('toggleMapBtn').onclick = () => {
     mapOpen = !mapOpen;
@@ -5369,9 +5406,10 @@ let MOLIT_SEED_PINS = [];
         expires_at: Math.floor(Date.now() / 1000) + (r.data.expires_in || 3600),
         user: r.data.user
       };
-      saveAuth();
-      await fetchMyProfile();
-      refreshAccountUI();
+      save('jt_auth_session_v1', authSession);
+      sbUpsertProfile();
+      renderHeader();
+      renderMyTab();
       showToast(obEmailMode === 'signup' ? '가입 완료! 동네 위치를 인증해 주세요.' : '로그인되었습니다.');
       showOnboard(2);
       return;
@@ -5389,7 +5427,7 @@ let MOLIT_SEED_PINS = [];
         const hit = allCampuses().find(c => !c.isAll && (c.name.includes(geo.sigungu) || (geo.dong && c.name.includes(geo.dong))));
         if (hit) {
           verifiedCampusId = hit.id; currentCampusId = hit.id; verifiedRegion = `${geo.sigungu} ${geo.dong}`.trim();
-          save('jt_campus_v3', currentCampusId); save('jt_verified_campus', verifiedCampusId); save('jt_verified_region', verifiedRegion);
+          save('jt_campus_v3', currentCampusId); save('jt_verified_campus_v3', verifiedCampusId); save('jt_verified_region_v3', verifiedRegion);
           document.getElementById('obGpsRegion').textContent = hit.name;
           msg.textContent = `인증 완료 (${verifiedRegion})`;
           renderAll();
@@ -5397,7 +5435,7 @@ let MOLIT_SEED_PINS = [];
           return;
         }
         verifiedRegion = `${geo.sigungu} ${geo.dong}`.trim();
-        save('jt_verified_region', verifiedRegion);
+        save('jt_verified_region_v3', verifiedRegion);
         document.getElementById('obGpsRegion').textContent = verifiedRegion;
         msg.textContent = '위치 확인 완료. 다음 단계로 넘어가세요.';
         return;
@@ -5502,7 +5540,7 @@ let MOLIT_SEED_PINS = [];
     let hits = [];
     // 1) Local CAMPUSES match
     const qLow = q.toLowerCase();
-    CAMPUSES.filter(c => (c.name + ' ' + (c.sub || '')).toLowerCase().includes(qLow)).slice(0, 3).forEach(c => {
+    allCampuses().filter(c => !c.isAll && (c.name + ' ' + (c.sub || '')).toLowerCase().includes(qLow)).slice(0, 3).forEach(c => {
       hits.push({ title: c.name, sub: c.sub || '집톡 주요 지역', lat: c.lat, lng: c.lng });
     });
 
