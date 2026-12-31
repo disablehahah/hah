@@ -1439,7 +1439,7 @@
     }
     html.dark #tab-board .load-more-btn { background: #15181E; }
   
-  /* v65.15: 2-track residence verification & rights protection */
+  /* v65.16: 2-track residence verification & rights protection */
   .rv-auth-box { border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px; background:var(--surface-subtle); }
   .rv-auth-title { font-size:12.5px; font-weight:800; color:var(--ink); margin-bottom:8px; display:flex; align-items:center; justify-content:space-between; }
   .rv-auth-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px; }
@@ -4136,9 +4136,44 @@ let MOLIT_SEED_PINS = [];
           }).catch(() => null);
           if (fnRes && fnRes.ok) {
             const json = await fnRes.json().catch(() => null);
-            if (json?.items?.length && mergeMolitRows(json.items) > 0) {
-              if (revKakaoMap) renderKakaoLayer(getMergedBuildingsForCampus());
-              else if (revMapObj) renderLeafletLayer();
+            if (json?.items?.length) {
+              const readyItems = [];
+              const needGeo = [];
+              let geoCache = {};
+              try { geoCache = JSON.parse(localStorage.getItem("jt_geocode_cache_v1") || "{}"); } catch {}
+              for (const it of json.items) {
+                const latN = Number(it.lat), lngN = Number(it.lng);
+                if (Number.isFinite(latN) && Number.isFinite(lngN) && latN !== 0 && lngN !== 0) {
+                  readyItems.push(it);
+                } else if (it.addr && geoCache[it.addr]) {
+                  readyItems.push({ ...it, lat: geoCache[it.addr].lat, lng: geoCache[it.addr].lng, exact_coord: true });
+                } else if (it.addr) {
+                  needGeo.push(it);
+                }
+              }
+              if (needGeo.length > 0 && window.kakao?.maps?.services) {
+                const gc = new window.kakao.maps.services.Geocoder();
+                const targets = needGeo.slice(0, 45);
+                const resolved = await Promise.all(targets.map(it => new Promise(resolve => {
+                  gc.addressSearch(it.addr, (res, status) => {
+                    if (status === window.kakao.maps.services.Status.OK && res && res[0]) {
+                      const pt = { lat: Number(res[0].y), lng: Number(res[0].x) };
+                      if (Number.isFinite(pt.lat) && Number.isFinite(pt.lng)) {
+                        geoCache[it.addr] = pt;
+                        resolve({ ...it, lat: pt.lat, lng: pt.lng, exact_coord: true });
+                        return;
+                      }
+                    }
+                    resolve(null);
+                  });
+                })));
+                try { localStorage.setItem("jt_geocode_cache_v1", JSON.stringify(geoCache)); } catch {}
+                for (const r of resolved) if (r) readyItems.push(r);
+              }
+              if (readyItems.length > 0 && mergeMolitRows(readyItems) > 0) {
+                if (revKakaoMap) renderKakaoLayer(getMergedBuildingsForCampus());
+                else if (revMapObj) renderLeafletLayer();
+              }
             }
           }
         }
