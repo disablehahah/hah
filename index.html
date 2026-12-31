@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0F9F6E" />
   <link rel="manifest" href="manifest.json" />
-  <title>집톡</title>
+  <title>집톡 프로토타입</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <style>
     :root {
@@ -1440,19 +1440,19 @@
   </style>
 </head>
 <body>
-<div id="jtSplash" aria-label="집톡">
+<div id="jtSplash" aria-label="집톡 프로토타입">
   <svg class="sp-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="64" height="64" rx="18" fill="#0F9F6E"/>
     <path d="M17 31.5L32 19L47 31.5V45C47 46.1 46.1 47 45 47H19C17.9 47 17 46.1 17 45V31.5Z" fill="#FFFFFF"/>
     <rect x="28" y="36" width="8" height="11" rx="2" fill="#0F9F6E"/>
   </svg>
-  <div class="sp-word">집톡</div>
+  <div class="sp-word">집톡 프로토타입</div>
   <div class="sp-sub">jiptalk</div>
 </div>
 
 <div id="jtOnboard" class="hidden" aria-label="집톡 시작하기">
   <div class="ob-top">
-    <span class="ob-brand">집톡</span>
+    <span class="ob-brand">집톡 프로토타입</span>
     <div class="ob-steps">
       <span class="ob-dot on" id="obDot1"></span>
       <span class="ob-dot" id="obDot2"></span>
@@ -4195,7 +4195,7 @@ let MOLIT_SEED_PINS = [];
 
   function renderReviewsTab() {
     document.body.classList.add('tab-reviews');
-    const _fb = document.getElementById('fabBtn') || document.querySelector('.fab'); if (_fb) _fb.style.display = 'none';
+    const _fb = document.getElementById('fabBtn') || document.querySelector('.fab'); if (_fb) _fb.style.display = (currentTab === 'board') ? '' : 'none';
     renderRevRecentBar();
     renderRevRentBanner();
     const typeStrip = document.getElementById('revTypeStrip');
