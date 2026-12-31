@@ -1,6 +1,6 @@
 {
-  "name": "집톡 프로토타입",
-  "short_name": "집톡 프로토타입",
+  "name": "집톡",
+  "short_name": "집톡",
   "description": "우리 동네 소통 · 실거주 후기 커뮤니티",
   "start_url": "./",
   "display": "standalone",
