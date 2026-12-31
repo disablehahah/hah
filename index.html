@@ -1681,13 +1681,13 @@
       <div><div class="menu-label">이용약관 · 커뮤니티 원칙</div><div class="menu-sub">개인정보·외부 링크 자동 차단 안내</div></div>
       <span style="color:var(--ink-3);">›</span>
     </button>
-    <a class="menu-row" href="mailto:dmddo7788@gmail.com?subject=%5B%EC%A7%91%ED%86%A1%5D%20%EB%AC%B8%EC%9D%98" style="text-decoration:none;color:inherit;">
+    <button class="menu-row" id="menuContactBtn" type="button" onclick="(function(){const m='dmddo7788@gmail.com';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(m).then(function(){if(window.toast)toast('이메일 주소를 복사했어요: '+m);}).catch(function(){if(window.toast)toast('문의 이메일: '+m);});}else if(window.toast){toast('문의 이메일: '+m);}})()">
       <div>
         <div class="menu-label">문의하기</div>
-        <div class="menu-sub" style="user-select:text;-webkit-user-select:text;">dmddo7788@gmail.com · 오류 제보 및 건의</div>
+        <div class="menu-sub" style="user-select:text;-webkit-user-select:text;">dmddo7788@gmail.com · 눌러서 복사</div>
       </div>
       <span style="color:var(--ink-3);">›</span>
-    </a>
+    </button>
     <button type="button" class="menu-row" id="resetDataBtn">
       <div><div class="menu-label" style="color:var(--danger);">기기 데이터 초기화</div><div class="menu-sub">이 기기에 저장된 설정·초안 비우기</div></div>
       <span style="color:var(--ink-3);">›</span>
@@ -3855,6 +3855,7 @@
 
 let MOLIT_SEED_PINS = [];
   let __molitSeedLoaded = false;
+  let __molitSeedLoading = false;
   const __molitFetchedBounds = new Set();
   const __molitCacheIds = new Set();
   let __molitLoadingCount = 0;
@@ -3907,17 +3908,21 @@ let MOLIT_SEED_PINS = [];
   async function ensureMolitSeedLoaded() {
     if (__molitSeedLoaded || !IS_WEB) return;
     __molitSeedLoaded = true;
+    __molitSeedLoading = true;
     try {
       const res = await fetch('molit_seed.json', { cache: 'default' });
       if (res.ok) {
         const data = await res.json();
-        if (mergeMolitRows(data) > 0 && activeTab === 'reviews') {
-          if (revKakaoMap) renderKakaoLayer(getMergedBuildingsForCampus());
-          else if (revMapObj) renderLeafletLayer();
-          renderReviewsTab();
-        }
+        mergeMolitRows(data);
       }
-    } catch {}
+    } catch {} finally {
+      __molitSeedLoading = false;
+      if (activeTab === 'reviews') {
+        if (revKakaoMap) renderKakaoLayer(getMergedBuildingsForCampus());
+        else if (revMapObj) renderLeafletLayer();
+        renderReviewsTab();
+      }
+    }
   }
 
   async function fetchMolitForViewport(swLat, swLng, neLat, neLng) {
@@ -4234,6 +4239,10 @@ let MOLIT_SEED_PINS = [];
     }
     const el = document.getElementById('bldgList');
     if (!enriched.length) {
+      if (__molitSeedLoading && !baseList.length) {
+        el.innerHTML = `<div class="empty-wrap"><div class="empty-title">실거래 데이터를 불러오는 중이에요...</div><div class="empty-sub">잠시만 기다려 주세요.</div></div>`;
+        return;
+      }
       el.innerHTML = `<div class="empty-wrap"><div class="empty-title">${baseList.length ? `${esc(revTypeFilter)} 거래가 아직 없어요` : '이 지역 실거래가 아직 없어요'}</div><div class="empty-sub">${baseList.length ? '전체 보기에서 이 동네 건물들을 바로 확인할 수 있어요.' : '주소나 건물 이름을 검색해 직접 등록할 수 있어요.'}</div>${baseList.length ? `<button type="button" class="empty-reset-btn" onclick="window.__resetRevType && window.__resetRevType()">전체 보기</button>` : ''}</div>`;
     } else {
       el.innerHTML = enriched.map(({ b, cnt, avg, sound, fee, priceInfo }) => `
