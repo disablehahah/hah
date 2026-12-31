@@ -1114,8 +1114,330 @@
     .rev-map-stat-pill .sep { width: 3px; height: 3px; border-radius: 999px; background: #9CA3AF; }
     .rev-map-stat-pill.hidden { display: none; }
     
+
+    /* ===== v65.6 Finished Board UI (Blind/Everytime-grade polish, #0F9F6E system) ===== */
+    #tab-board {
+      background: #F4F3EF;
+      min-height: calc(100vh - 54px - var(--nav-h));
+      padding-bottom: 18px;
+    }
+    html.dark #tab-board {
+      background: #0D1014;
+    }
+    #tab-board .board-bar {
+      position: sticky; top: 54px; z-index: 35;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px 8px;
+      display: flex; flex-direction: column; gap: 9px;
+      box-shadow: 0 1px 0 rgba(0,0,0,0.02);
+    }
+    html.dark #tab-board .board-bar {
+      background: #15181E;
+      box-shadow: none;
+    }
+    #tab-board .cat-strip {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; scrollbar-width: none; padding-bottom: 1px;
+    }
+    #tab-board .cat-strip::-webkit-scrollbar { display: none; }
+    #tab-board .cat-chip {
+      height: 31px; padding: 0 13px; border-radius: 999px;
+      font-size: 13px; font-weight: 600; letter-spacing: -0.015em;
+      color: var(--ink-2); background: #F4F3EF; border: 1px solid transparent;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    html.dark #tab-board .cat-chip {
+      background: #20242D; color: #AEB6C2;
+    }
+    #tab-board .cat-chip.on {
+      background: var(--accent); color: #FFFFFF; font-weight: 700;
+      box-shadow: 0 2px 6px rgba(15, 159, 110, 0.22);
+    }
+    html.dark #tab-board .cat-chip.on {
+      color: #091812;
+      box-shadow: none;
+    }
+    #tab-board .board-bar-row2 {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 0;
+    }
+    #tab-board .scope-toggle {
+      display: inline-flex; align-items: center; padding: 2.5px;
+      background: #F4F3EF; border-radius: 9px; border: 1px solid var(--line);
+    }
+    html.dark #tab-board .scope-toggle {
+      background: #20242D; border-color: #2B313C;
+    }
+    #tab-board .scope-btn {
+      height: 26px; padding: 0 10px; border-radius: 7px;
+      font-size: 11.5px; font-weight: 600; color: var(--ink-3);
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    #tab-board .scope-btn.on {
+      background: #FFFFFF; color: var(--ink); font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    html.dark #tab-board .scope-btn.on {
+      background: #2C323E; color: #F3F4F6;
+    }
+    #tab-board .bar-right {
+      display: inline-flex; align-items: center; gap: 2px;
+    }
+    #tab-board .sort-mini {
+      display: inline-flex; align-items: center; gap: 2px;
+      font-size: 12px; color: var(--ink-3); margin-right: 2px;
+    }
+    #tab-board .sort-mini button {
+      padding: 4px 6px; border-radius: 6px; font-weight: 600;
+    }
+    #tab-board .sort-mini button.on {
+      color: var(--accent); font-weight: 800; background: var(--accent-soft);
+    }
+    #tab-board .bar-divider {
+      width: 1px; height: 14px; background: var(--line-strong); margin: 0 3px;
+    }
+    #tab-board .search-drawer {
+      background: #FFFFFF; border-bottom: 1px solid var(--line); padding: 9px 14px;
+    }
+    html.dark #tab-board .search-drawer { background: #15181E; }
+    #tab-board .search-drawer input {
+      height: 38px; border-radius: 10px; background: #F4F3EF; border: 1px solid transparent;
+      font-size: 13.5px; padding: 0 13px;
+    }
+    html.dark #tab-board .search-drawer input { background: #20242D; color: #F3F4F6; }
+    #tab-board .search-drawer input:focus { background: #FFFFFF; border-color: var(--accent); }
+    html.dark #tab-board .search-drawer input:focus { background: #1B2029; }
+
+    /* Lurk banner */
+    .lurk-banner-v2 {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin: 10px 12px 0; padding: 9px 13px; border-radius: 11px;
+      background: var(--accent-soft); border: 1px solid rgba(15, 159, 110, 0.18);
+      color: var(--accent); font-size: 12px; font-weight: 700;
+    }
+    .lurk-banner-v2 button {
+      font-size: 11.5px; font-weight: 800; color: var(--accent);
+      padding: 3px 8px; border-radius: 999px; background: rgba(15, 159, 110, 0.12);
+    }
+
+    /* Upgraded HOT card */
+    #tab-board .hot-box {
+      margin: 10px 12px 0; padding: 11px 13px 6px;
+      border: 1px solid var(--line); border-radius: 14px;
+      background: #FFFFFF;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.035);
+    }
+    html.dark #tab-board .hot-box {
+      background: #171B22; box-shadow: none;
+    }
+    .hot-head {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 6px; padding-bottom: 7px; border-bottom: 1px solid var(--line);
+    }
+    .hot-head-left {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 12.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em;
+    }
+    .hot-head-sub {
+      font-size: 10.5px; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 2px 6px; border-radius: 999px;
+    }
+    #tab-board .hot-row {
+      display: flex; align-items: center; gap: 8px; width: 100%;
+      padding: 8px 2px; text-align: left;
+    }
+    #tab-board .hot-row + .hot-row { border-top: 1px dashed var(--line); }
+    .hot-rank {
+      flex-shrink: 0; width: 18px; text-align: center;
+      font-size: 13px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums;
+    }
+    .hot-cat-micro {
+      flex-shrink: 0; font-size: 11px; font-weight: 700; color: var(--ink-3);
+      background: #F4F3EF; padding: 1.5px 6px; border-radius: 5px;
+    }
+    html.dark .hot-cat-micro { background: #232832; color: #AEB6C2; }
+    #tab-board .hot-title {
+      flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+    .hot-stat {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px;
+      font-size: 11.5px; font-weight: 700; color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Post feed container */
+    #tab-board .post-list {
+      margin-top: 10px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    html.dark #tab-board .post-list {
+      background: #15181E;
+    }
+
+    /* Upgraded Post Card Row (v65.6) */
+    .jt-post-card {
+      width: 100%; display: flex; flex-direction: column; gap: 8px;
+      padding: 15px 16px 13px;
+      background: #FFFFFF; border-bottom: 1px solid var(--line);
+      text-align: left; transition: background 0.12s ease;
+    }
+    html.dark .jt-post-card { background: #15181E; }
+    .jt-post-card:last-child { border-bottom: 0; }
+    .jt-post-card:active { background: #F8F7F4; }
+    html.dark .jt-post-card:active { background: #1B2029; }
+
+    .jt-pc-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .jt-pc-badges {
+      display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0;
+    }
+    .jt-cat-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 7px;
+      border-radius: 5px; font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em;
+      background: #F1F2F4; color: #4E5968;
+    }
+    html.dark .jt-cat-pill { background: #232832; color: #C0C7D2; }
+    .jt-cat-pill.gonggu { background: #E7F7F0; color: #0C855C; }
+    html.dark .jt-cat-pill.gonggu { background: #102B21; color: #4ADE80; }
+    .jt-cat-pill.info { background: #EBF3FE; color: #1D5FBF; }
+    html.dark .jt-cat-pill.info { background: #13233A; color: #60A5FA; }
+    .jt-cat-pill.life { background: #EEF7F6; color: #0F6A63; }
+    html.dark .jt-cat-pill.life { background: #102927; color: #5EEAD4; }
+    .jt-cat-pill.social { background: #FFF4E5; color: #B45309; }
+    html.dark .jt-cat-pill.social { background: #2C2111; color: #FBBF24; }
+    .jt-state-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 6.5px;
+      border-radius: 5px; font-size: 10.5px; font-weight: 700;
+      background: var(--accent); color: #FFFFFF;
+    }
+    html.dark .jt-state-pill { color: #081812; }
+    .jt-state-pill.closed { background: #E5E7EB; color: #6B7280; }
+    html.dark .jt-state-pill.closed { background: #2A303B; color: #8B95A1; }
+    .jt-poll-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 6.5px;
+      border-radius: 5px; font-size: 10.5px; font-weight: 700;
+      background: #F3EEFF; color: #6D28D9;
+    }
+    html.dark .jt-poll-pill { background: #221938; color: #C4B5FD; }
+    .jt-new-dot {
+      width: 6px; height: 6px; border-radius: 999px; background: #E11D48; flex-shrink: 0;
+    }
+    .jt-pc-time {
+      flex-shrink: 0; font-size: 11.5px; color: var(--ink-3); font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .jt-pc-body-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 13px;
+    }
+    .jt-pc-text { flex: 1; min-width: 0; }
+    .jt-pc-title {
+      font-size: 15px; font-weight: 700; color: var(--ink);
+      line-height: 1.38; letter-spacing: -0.02em;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .jt-pc-title.closed { color: var(--ink-3); font-weight: 600; }
+    .jt-pc-excerpt {
+      margin-top: 4px; font-size: 13px; color: var(--ink-2);
+      line-height: 1.44; letter-spacing: -0.01em;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .jt-pc-thumb-wrap {
+      position: relative; width: 74px; height: 74px; flex-shrink: 0;
+      border-radius: 11px; overflow: hidden; border: 1px solid var(--line);
+      background: var(--surface-subtle);
+    }
+    .jt-pc-thumb-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .jt-pc-thumb-more {
+      position: absolute; right: 5px; bottom: 5px;
+      padding: 1px 6px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72); color: #FFFFFF;
+      font-size: 10px; font-weight: 700; line-height: 1.45;
+      backdrop-filter: blur(4px);
+    }
+
+    /* Group-buy inline mini card */
+    .jt-gg-strip {
+      margin-top: 7px; padding: 9px 11px; border-radius: 10px;
+      background: #F6FBF8; border: 1px solid #D9EEE3;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    html.dark .jt-gg-strip { background: #13221B; border-color: #214032; }
+    .jt-gg-strip.closed { background: #F5F5F4; border-color: var(--line); }
+    html.dark .jt-gg-strip.closed { background: #1C2027; border-color: #2B313C; }
+    .jt-gg-strip-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; font-weight: 700; color: var(--ink);
+    }
+    .jt-gg-bar {
+      width: 100%; height: 5px; border-radius: 99px;
+      background: rgba(15, 159, 110, 0.14); overflow: hidden;
+    }
+    .jt-gg-bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+    .jt-gg-strip.closed .jt-gg-bar-fill { background: var(--ink-3); }
+    .jt-gg-strip-meta {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      font-size: 11.5px; color: var(--ink-2); font-weight: 600;
+    }
+
+    .jt-pc-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 2px;
+    }
+    .jt-pc-author {
+      display: inline-flex; align-items: center; gap: 5px; min-width: 0;
+      font-size: 12px; color: var(--ink-3); font-weight: 500;
+    }
+    .jt-pc-apt {
+      color: var(--ink-2); font-weight: 700;
+      max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .jt-pc-dot { color: var(--line-strong); font-weight: 700; }
+    .jt-pc-stats {
+      display: inline-flex; align-items: center; gap: 11px; flex-shrink: 0;
+      font-size: 12px; font-weight: 600; color: var(--ink-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .jt-stat-item {
+      display: inline-flex; align-items: center; gap: 3.5px;
+    }
+    .jt-stat-item.liked { color: var(--accent); font-weight: 700; }
+    .jt-stat-item.cmt { color: var(--ink-2); }
+
+    /* Empty state card on board */
+    .jt-board-empty {
+      margin: 12px; padding: 48px 22px 44px;
+      background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }
+    html.dark .jt-board-empty { background: #15181E; box-shadow: none; }
+    .jt-empty-ico {
+      width: 48px; height: 48px; border-radius: 15px; margin: 0 auto 14px;
+      background: var(--accent-soft); color: var(--accent);
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .jt-empty-title {
+      font-size: 15.5px; font-weight: 800; color: var(--ink); letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    .jt-empty-sub {
+      font-size: 13px; color: var(--ink-3); line-height: 1.45; margin-bottom: 18px;
+    }
+
+    /* Cleaner load more */
+    #tab-board .load-more-btn {
+      width: 100%; height: 48px;
+      font-size: 13.5px; font-weight: 700; color: var(--ink-2);
+      background: #FFFFFF; border-top: 1px solid var(--line);
+    }
+    html.dark #tab-board .load-more-btn { background: #15181E; }
   </style>
-<script src="kakao-config.js"></script>
 </head>
 <body>
 <div id="jtSplash" aria-label="집톡">
@@ -1235,10 +1557,11 @@
             <button type="button" data-bsort="likes">공감</button>
             <button type="button" data-bsort="comments">댓글</button>
           </div>
-          <button type="button" class="icon-btn" id="refreshBoardBtn" aria-label="새로고침" style="width:28px;height:28px;">
+          <span class="bar-divider" aria-hidden="true"></span>
+          <button type="button" class="icon-btn" id="refreshBoardBtn" aria-label="새로고침" style="width:30px;height:30px;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
           </button>
-          <button type="button" class="icon-btn" id="searchToggleBtn" aria-label="검색" style="width:28px;height:28px;">
+          <button type="button" class="icon-btn" id="searchToggleBtn" aria-label="검색" style="width:30px;height:30px;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </button>
         </div>
@@ -2251,6 +2574,14 @@
     if (cat === '제보') return 'tag report';
     return 'tag';
   }
+  function jtCatPillClass(cat) {
+    if (cat === '공구') return 'jt-cat-pill gonggu';
+    if (cat === '정보') return 'jt-cat-pill info';
+    if (cat === '생활') return 'jt-cat-pill life';
+    if (cat === '친목') return 'jt-cat-pill social';
+    return 'jt-cat-pill';
+  }
+
   function renderBoard() {
     renderCatStrip();
     document.getElementById('scopeAptBtn').classList.toggle('on', feedScope === 'apt');
@@ -2266,25 +2597,39 @@
       return inCampus(p.campusId);
     });
 
-    // HOT 2-line summary
+    // HOT summary card (v65.6)
     const hotEl = document.getElementById('hotWrap');
     const lurkBanner = lurkCampusId ? `
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 14px 4px;padding:9px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;">
-        <span>다른 동네 눈팅 중 (읽기 전용)</span>
-        <button type="button" id="exitLurkBtn" style="font-size:11.5px;font-weight:800;color:var(--accent);text-decoration:underline;">내 동네로</button>
+      <div class="lurk-banner-v2">
+        <span>다른 동네 눈팅 중 · 읽기 전용</span>
+        <button type="button" id="exitLurkBtn">내 동네로</button>
       </div>` : '';
     const hotCandidates = [...base]
       .filter(p => (p.likes || 0) + (comments[p.id]?.length || 0) > 0)
       .sort((a, b) => ((b.likes||0)*2 + (comments[b.id]?.length||0)) - ((a.likes||0)*2 + (comments[a.id]?.length||0)))
       .slice(0, 2);
     if (hotCandidates.length && !searchQuery) {
-      hotEl.innerHTML = lurkBanner + `<div class="hot-box">${hotCandidates.map(p => `
-        <button type="button" class="hot-row" data-pid="${esc(p.id)}">
-          <span class="hot-badge">HOT</span>
-          <span class="hot-title">[${esc(p.cat)}] ${esc(p.title)}</span>
-          <span class="hot-meta">[${comments[p.id]?.length||0}]</span>
-        </button>
-      `).join('')}</div>`;
+      hotEl.innerHTML = lurkBanner + `
+        <div class="hot-box">
+          <div class="hot-head">
+            <span class="hot-head-left">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+              지금 뜨는 글
+            </span>
+            <span class="hot-head-sub">인기</span>
+          </div>
+          ${hotCandidates.map((p, idx) => `
+            <button type="button" class="hot-row" data-pid="${esc(p.id)}">
+              <span class="hot-rank">${idx + 1}</span>
+              <span class="hot-cat-micro">${esc(p.cat)}</span>
+              <span class="hot-title">${esc(p.title)}</span>
+              <span class="hot-stat">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                ${comments[p.id]?.length || 0}
+              </span>
+            </button>
+          `).join('')}
+        </div>`;
       hotEl.querySelectorAll('[data-pid]').forEach(btn => btn.onclick = () => openPostDetail(btn.dataset.pid));
     } else hotEl.innerHTML = lurkBanner;
     const exLurk = document.getElementById('exitLurkBtn');
@@ -2292,7 +2637,7 @@
       lurkCampusId = null;
       if (verifiedCampusId) currentCampusId = verifiedCampusId;
       ensureMolitSeedLoaded();
-  renderAll();
+      renderAll();
     };
 
     let list = [...base];
@@ -2315,14 +2660,20 @@
 
     const listEl = document.getElementById('postList');
     if (!list.length) {
+      listEl.style.background = 'transparent';
+      listEl.style.borderTop = '0';
+      listEl.style.borderBottom = '0';
       if (feedScope === 'apt') {
         listEl.innerHTML = `
-          <div class="empty-wrap" style="padding:56px 20px;text-align:center;">
-            <div class="empty-title" style="margin-bottom:4px;">${!aptNorm ? '우리 아파트를 먼저 찾아 주세요.' : '아직 등록된 글이 없어요'}</div>
-            <div class="sec-sub" style="margin-bottom:16px;">${!aptNorm ? 'GPS 자동 감지나 주소 검색으로 선택하면 입주민 글만 모아볼 수 있어요.' : `${esc(myApt)} 이웃들의 첫 소식을 기다리고 있어요.`}</div>
+          <div class="jt-board-empty">
+            <div class="jt-empty-ico" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 9h1m4 0h1m-6 4h1m4 0h1"/></svg>
+            </div>
+            <div class="jt-empty-title">${!aptNorm ? '우리 아파트를 먼저 찾아 주세요' : '아직 올라온 글이 없어요'}</div>
+            <div class="jt-empty-sub">${!aptNorm ? 'GPS 자동 감지나 주소 검색으로 선택하면\n입주민 글만 깔끔하게 모아볼 수 있어요.' : `${esc(myApt)} 이웃들의 첫 소식을 기다리고 있어요.`}</div>
             <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-              ${!aptNorm ? '<button type="button" class="btn btn-accent" id="setAptNowBtn">우리 아파트 찾기</button>' : ''}
-              <button type="button" class="btn btn-ghost" id="switchLocalNow">우리 동네 글 보기</button>
+              ${!aptNorm ? '<button type="button" class="btn btn-accent" id="setAptNowBtn" style="height:38px;padding:0 18px;border-radius:999px;font-size:13px;">우리 아파트 찾기</button>' : ''}
+              <button type="button" class="btn btn-ghost" id="switchLocalNow" style="height:38px;padding:0 16px;border-radius:999px;font-size:13px;">우리 동네 글 보기</button>
             </div>
           </div>`;
         const sa = document.getElementById('setAptNowBtn');
@@ -2332,18 +2683,22 @@
         return;
       }
       listEl.innerHTML = `
-        <div class="empty-wrap" style="padding:64px 24px;text-align:center;">
-          <div class="empty-icon-box" aria-hidden="true">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <div class="jt-board-empty">
+          <div class="jt-empty-ico" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           </div>
-          <div class="empty-title" style="margin-bottom:5px;">${searchQuery ? '찾으시는 이야기가 아직 없어요.' : '아직 등록된 글이 없습니다.'}</div>
-          <div class="sec-sub" style="margin-bottom:16px;">${searchQuery ? '다른 검색어로 찾아보세요.' : '동네 첫 소식이나 사진, 질문을 남겨 보세요.'}</div>
-          ${searchQuery ? '' : `<button type="button" class="btn btn-primary" id="emptyWriteBtn" style="height:36px;padding:0 16px;font-size:13px;border-radius:999px;">첫 글 쓰기</button>`}
+          <div class="jt-empty-title">${searchQuery ? '찾으시는 글이 아직 없어요' : '아직 올라온 글이 없어요'}</div>
+          <div class="jt-empty-sub">${searchQuery ? '다른 검색어로 다시 찾아보세요.' : '동네 소음, 관리비, 질문 같은 첫 이야기를 남겨 보세요.'}</div>
+          ${searchQuery ? '' : `<button type="button" class="btn btn-primary" id="emptyWriteBtn" style="height:38px;padding:0 20px;font-size:13.5px;font-weight:700;border-radius:999px;">첫 글 쓰기</button>`}
         </div>`;
       const ew = document.getElementById('emptyWriteBtn');
       if (ew) ew.onclick = () => openComposeModal({ presetCat: WRITE_CATS.includes(boardCat) ? boardCat : '자유' });
       return;
     }
+
+    listEl.style.background = '';
+    listEl.style.borderTop = '';
+    listEl.style.borderBottom = '';
 
     const nowMs = Date.now();
     listEl.innerHTML = list.map(p => {
@@ -2352,40 +2707,58 @@
       const isNew = (nowMs - Number(p.createdAt || 0)) < 86400000;
       const isGonggu = p.cat === '공구';
       const gs = isGonggu ? (p.gongguStatus || '모집중') : '';
-      const bracketCls = isGonggu ? (gs === '마감' ? 'cat-bracket closed' : 'cat-bracket gonggu') : (p.cat === '정보' ? 'cat-bracket info' : 'cat-bracket');
       const pPhotos = parsePostPhotos(p.photo);
       const excerpt = String(p.body || '').replace(/\s+/g, ' ').trim();
+      const ggPct = (p.ggMax > 0) ? Math.min(100, Math.round(((p.ggJoined || 0) / p.ggMax) * 100)) : 0;
+      const lastSeat = isGonggu && p.ggMax > 0 && gs !== '마감' && (p.ggMax - (p.ggJoined || 0) === 1);
       return `
-        <button type="button" class="post-row" data-pid="${esc(p.id)}">
-          <div class="post-main">
-            <div class="post-title-line">
-              <span class="${bracketCls}">[${esc(p.cat)}]</span>
-              ${isGonggu ? `<span class="gonggu-state ${gs==='마감'?'closed':''}">${esc(gs)}</span>` : ''}
-              ${p.poll ? `<span class="tag-poll">투표</span>` : ''}
-              <span class="post-title" style="${gs==='마감'?'color:var(--ink-3);':''}">${esc(p.title)}</span>
-              ${cCnt > 0 ? `<span class="post-cmt-inline">[${cCnt}]</span>` : ''}
-              ${isNew ? `<span class="badge-new" aria-label="새 글">N</span>` : ''}
+        <button type="button" class="jt-post-card" data-pid="${esc(p.id)}">
+          <div class="jt-pc-top">
+            <div class="jt-pc-badges">
+              <span class="${jtCatPillClass(p.cat)}">${esc(p.cat)}</span>
+              ${isGonggu ? `<span class="jt-state-pill ${gs==='마감'?'closed':''}">${esc(gs)}</span>` : ''}
+              ${lastSeat ? `<span class="gg-last-seat">1자리 남음</span>` : ''}
+              ${p.poll ? `<span class="jt-poll-pill">투표</span>` : ''}
+              ${isNew ? `<span class="jt-new-dot" aria-label="새 글"></span>` : ''}
             </div>
-            ${excerpt && !isGonggu ? `<div class="post-excerpt">${esc(excerpt)}</div>` : ''}
-            ${isGonggu && (p.ggPrice || p.ggMax > 0 || p.ggPlace) ? `
-              <div class="gg-row-bar">
-                ${p.ggMax > 0 ? `<span class="gg-row-pill ${gs==='마감'?'closed':''}">${p.ggJoined||0}/${p.ggMax}명</span>` : ''}
-                ${p.ggMax > 0 && gs !== '마감' && (p.ggMax - (p.ggJoined||0) === 1) ? `<span class="gg-last-seat">1자리 남음</span>` : ''}
-                ${p.ggPhoneOk ? `<span class="gg-phone-tag">연락처 확인됨</span>` : ''}
-                ${p.ggPrice ? `<span>1인 ${esc(p.ggPrice)}</span>` : ''}
-                ${p.ggPlace ? `<span>· ${esc(p.ggPlace)}</span>` : ''}
-              </div>` : ''}
-            <div class="post-meta">
-              ${p.apt ? `<span class="m-loc">${esc(p.apt)}</span><span>·</span>` : ''}
+            <span class="jt-pc-time">${relTime(p.createdAt)}</span>
+          </div>
+          <div class="jt-pc-body-row">
+            <div class="jt-pc-text">
+              <div class="jt-pc-title ${gs==='마감'?'closed':''}">${esc(p.title)}</div>
+              ${excerpt && !isGonggu ? `<div class="jt-pc-excerpt">${esc(excerpt)}</div>` : ''}
+              ${isGonggu && (p.ggPrice || p.ggMax > 0 || p.ggPlace) ? `
+                <div class="jt-gg-strip ${gs==='마감'?'closed':''}">
+                  <div class="jt-gg-strip-top">
+                    <span>${p.ggMax > 0 ? `모집 ${p.ggJoined||0}/${p.ggMax}명` : '공동구매'}</span>
+                    ${p.ggPrice ? `<span style="color:var(--accent);">1인 ${esc(p.ggPrice)}</span>` : ''}
+                  </div>
+                  ${p.ggMax > 0 ? `<div class="jt-gg-bar"><div class="jt-gg-bar-fill" style="width:${ggPct}%;"></div></div>` : ''}
+                  <div class="jt-gg-strip-meta">
+                    ${p.ggPlace ? `<span>${esc(p.ggPlace)}</span>` : ''}
+                    ${p.ggPhoneOk ? `<span class="gg-phone-tag">연락처 확인됨</span>` : ''}
+                  </div>
+                </div>` : ''}
+            </div>
+            ${pPhotos.length > 0 ? `<div class="jt-pc-thumb-wrap"><img src="${pPhotos[0]}" alt="" loading="lazy" />${pPhotos.length > 1 ? `<span class="jt-pc-thumb-more">+${pPhotos.length - 1}</span>` : ''}</div>` : ''}
+          </div>
+          <div class="jt-pc-foot">
+            <div class="jt-pc-author">
+              ${p.apt ? `<span class="jt-pc-apt">${esc(p.apt)}</span><span class="jt-pc-dot">·</span>` : ''}
               <span>${esc(p.author || '익명')}</span>
-              <span>·</span>
-              <span>${relTime(p.createdAt)}</span>
-              <span>·</span>
-              <span class="m-like">${isLiked?'<b>공감</b>':'공감'} ${p.likes||0}</span>
-              ${pPhotos.length > 0 ? `<span>·</span><span class="post-has-photo-meta"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>${pPhotos.length}</span>` : ''}
+            </div>
+            <div class="jt-pc-stats">
+              <span class="jt-stat-item ${isLiked?'liked':''}">
+                <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="${isLiked?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                ${p.likes || 0}
+              </span>
+              <span class="jt-stat-item ${cCnt>0?'cmt':''}">
+                <svg width="13.5" height="13.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                ${cCnt}
+              </span>
+              ${pPhotos.length > 0 ? `<span class="jt-stat-item"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>${pPhotos.length}</span>` : ''}
             </div>
           </div>
-          ${pPhotos.length > 0 ? `<div class="post-thumb-wrap"><img class="post-thumb" src="${pPhotos[0]}" alt="" loading="lazy" />${pPhotos.length > 1 ? `<span class="post-thumb-more">+${pPhotos.length - 1}</span>` : ''}</div>` : ''}
         </button>`;
     }).join('') + (hasMorePosts && !searchQuery ? `<button type="button" class="load-more-btn" id="loadMoreBtn">더보기</button>` : '');
     listEl.querySelectorAll('[data-pid]').forEach(btn => btn.onclick = () => openPostDetail(btn.dataset.pid));
@@ -4541,7 +4914,7 @@ let MOLIT_SEED_PINS = [];
   // Tab switching
   function switchTab(tab) {
     document.body.classList.toggle('tab-reviews', tab === 'reviews');
-    const _fb2 = document.getElementById('fabBtn') || document.querySelector('.fab'); if (_fb2) _fb2.style.display = (tab === 'home') ? '' : 'none';
+    const _fb2 = document.getElementById('fabBtn') || document.querySelector('.fab'); if (_fb2) _fb2.style.display = (tab === 'board') ? '' : 'none';
     currentTab = tab;
     document.getElementById('tab-board').classList.toggle('hidden', tab !== 'board');
     document.getElementById('tab-reviews').classList.toggle('hidden', tab !== 'reviews');
