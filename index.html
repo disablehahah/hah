@@ -7,6 +7,7 @@
   <link rel="manifest" href="manifest.json" />
   <title>집톡</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="kakao-config.js?v=65.10"></script>
   <style>
     :root {
       --bg: #FAF9F6;
@@ -4505,7 +4506,7 @@ let MOLIT_SEED_PINS = [];
       if (window.L) {
         if (!revMapObj) {
           box.innerHTML = '';
-          revMapObj = L.map(box).setView([c.lat, c.lng], 14);
+          revMapObj = L.map(box, { zoomControl: false }).setView([c.lat, c.lng], 14);
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '' }).addTo(revMapObj);
           revMapObj.on('click', () => renderMapPreview(null));
           revMapObj.on('moveend zoomend', () => {
