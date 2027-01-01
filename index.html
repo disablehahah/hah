@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://kauth.kakao.com" crossorigin />
   <link rel="preconnect" href="https://accounts.google.com" crossorigin />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="kakao-config.js?v=65.18"></script>
+  <script src="kakao-config.js?v=65.19"></script>
   <style>
     :root {
       --bg: #FAF9F6;
@@ -1757,6 +1757,172 @@
       letter-spacing: -0.02em !important;
     }
 
+  
+    /* ===== v65.19 Compact HOT Strip + Threaded Comment/Reply UI ===== */
+    #tab-board .hot-compact-wrap {
+      margin: 10px 12px 2px;
+      background: #FFFFFF;
+      border: 1px solid rgba(15,23,42,0.06);
+      border-radius: 12px;
+      padding: 2px 12px;
+      box-shadow: 0 1px 2px rgba(15,23,42,0.025);
+    }
+    html.dark #tab-board .hot-compact-wrap {
+      background: #151921; border-color: #232833; box-shadow: none;
+    }
+    .hot-compact-row {
+      width: 100%; display: flex; align-items: center; gap: 7px;
+      height: 36px; text-align: left;
+    }
+    .hot-compact-row + .hot-compact-row {
+      border-top: 1px solid #F1F2F4;
+    }
+    html.dark .hot-compact-row + .hot-compact-row { border-top-color: #212630; }
+    .hot-compact-badge {
+      flex-shrink: 0; font-size: 10px; font-weight: 800; letter-spacing: 0.02em;
+      color: var(--accent); background: rgba(15,159,110,0.11);
+      padding: 2px 6px; border-radius: 5px;
+    }
+    .hot-compact-title {
+      flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; color: #1F2937;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -0.015em;
+    }
+    html.dark .hot-compact-title { color: #E5E7EB; }
+    .hot-compact-meta {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px;
+      font-size: 11px; font-weight: 700; color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Threaded Comment & Reply UI */
+    .cmt-list { margin-top: 6px; display: flex; flex-direction: column; gap: 8px; }
+    .cmt-item-v19 {
+      padding: 12px 13px 10px;
+      border-radius: 13px;
+      background: #FFFFFF;
+      border: 1px solid rgba(15,23,42,0.06);
+      position: relative;
+    }
+    html.dark .cmt-item-v19 {
+      background: #171B23; border-color: #242A36;
+    }
+    .cmt-item-v19.best {
+      background: #F0FDF7;
+      border-color: rgba(15,159,110,0.28);
+    }
+    html.dark .cmt-item-v19.best {
+      background: #0F231B; border-color: rgba(15,159,110,0.35);
+    }
+    .cmt-item-v19.reply {
+      margin-left: 26px;
+      background: #F3F4F6;
+      border-color: transparent;
+      padding: 10px 12px 9px;
+      border-radius: 12px;
+    }
+    html.dark .cmt-item-v19.reply {
+      background: #1C212B; border-color: transparent;
+    }
+    .cmt-reply-hook {
+      position: absolute;
+      left: -17px; top: 10px;
+      width: 11px; height: 11px;
+      border-left: 1.8px solid #CBD5E1;
+      border-bottom: 1.8px solid #CBD5E1;
+      border-bottom-left-radius: 4px;
+    }
+    html.dark .cmt-reply-hook { border-color: #3B4454; }
+    .cmt-v19-head {
+      display: flex; align-items: center; gap: 7px; margin-bottom: 5px;
+    }
+    .cmt-v19-avatar {
+      width: 22px; height: 22px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; flex-shrink: 0;
+    }
+    .cmt-item-v19.reply .cmt-v19-avatar {
+      width: 19px; height: 19px; font-size: 9.5px;
+    }
+    .cmt-v19-author {
+      font-size: 12.5px; font-weight: 700; color: #111827;
+      display: inline-flex; align-items: center; gap: 4px;
+    }
+    html.dark .cmt-v19-author { color: #F3F4F6; }
+    .cmt-v19-time {
+      font-size: 11px; color: #9CA3AF; font-weight: 500;
+    }
+    .cmt-v19-body {
+      font-size: 13.5px; color: #1F2937; line-height: 1.5;
+      white-space: pre-wrap; word-break: break-word;
+      padding-left: 29px;
+    }
+    html.dark .cmt-v19-body { color: #E5E7EB; }
+    .cmt-item-v19.reply .cmt-v19-body {
+      padding-left: 26px; font-size: 13px;
+    }
+    .cmt-mention {
+      color: var(--accent); font-weight: 700;
+      background: rgba(15,159,110,0.09);
+      padding: 0 5px; border-radius: 4px; margin-right: 4px;
+      font-size: 12px;
+    }
+    .cmt-v19-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 8px; padding-left: 29px;
+    }
+    .cmt-item-v19.reply .cmt-v19-foot {
+      padding-left: 26px; margin-top: 6px;
+    }
+    .cmt-v19-actions {
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .cmt-chip-btn {
+      display: inline-flex; align-items: center; gap: 3px;
+      height: 24px; padding: 0 8px; border-radius: 999px;
+      background: #F3F4F6; color: #4B5563;
+      font-size: 11px; font-weight: 600;
+    }
+    .cmt-item-v19.reply .cmt-chip-btn {
+      background: rgba(255,255,255,0.85);
+    }
+    html.dark .cmt-chip-btn {
+      background: #232934; color: #AEB6C2;
+    }
+    html.dark .cmt-item-v19.reply .cmt-chip-btn {
+      background: #252C38;
+    }
+    .cmt-chip-btn.on {
+      background: rgba(15,159,110,0.12); color: var(--accent); font-weight: 700;
+    }
+    .cmt-v19-more {
+      font-size: 11px; font-weight: 600; color: #9CA3AF; padding: 2px 4px;
+    }
+    .cmt-v19-more.del { color: #E11D48; }
+
+    /* Polished sticky comment input bar */
+    .cmt-input-bar input {
+      border-radius: 999px !important;
+      padding: 0 15px !important;
+      background: #F3F4F6 !important;
+      border: 1px solid transparent !important;
+      font-size: 13px !important;
+    }
+    html.dark .cmt-input-bar input {
+      background: #1C212B !important; color: #F3F4F6 !important;
+    }
+    .cmt-input-bar input:focus {
+      background: #FFFFFF !important;
+      border-color: var(--accent) !important;
+    }
+    .cmt-input-bar button[type="submit"] {
+      border-radius: 999px !important;
+      background: var(--accent) !important;
+      color: #FFFFFF !important;
+      font-weight: 700 !important;
+      padding: 0 16px !important;
+      height: 40px !important;
+    }
+
   </style>
 </head>
 <body>
@@ -3053,33 +3219,20 @@
     const hotCandidates = [...base]
       .filter(p => (p.likes || 0) + (comments[p.id]?.length || 0) > 0)
       .sort((a, b) => ((b.likes||0)*2 + (comments[b.id]?.length||0)) - ((a.likes||0)*2 + (comments[a.id]?.length||0)))
-      .slice(0, 5);
+      .slice(0, 2);
     if (hotCandidates.length && !searchQuery) {
       hotEl.innerHTML = lurkBanner + `
-        <div class="hot-box-v18">
-          <div class="hot-v18-head">
-            <span class="hot-v18-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-              지금 뜨는 글
-            </span>
-            <span class="hot-v18-tag">실시간 TOP ${hotCandidates.length}</span>
-          </div>
-          <div class="hot-carousel">
-            ${hotCandidates.map((p, idx) => `
-              <button type="button" class="hot-slide" data-pid="${esc(p.id)}">
-                <div class="hot-slide-top">
-                  <span class="hot-slide-rank">BEST ${idx + 1}</span>
-                  <span class="${jtCatPillClass(p.cat)}">${esc(p.cat)}</span>
-                </div>
-                <div class="hot-slide-subject">${esc(p.title)}</div>
-                <div class="hot-slide-foot">
-                  <span>좋아요 ${p.likes || 0}</span>
-                  <span>댓글 ${comments[p.id]?.length || 0}</span>
-                  <span style="margin-left:auto;">${relTime(p.createdAt)}</span>
-                </div>
-              </button>
-            `).join('')}
-          </div>
+        <div class="hot-compact-wrap">
+          ${hotCandidates.map((p, idx) => `
+            <button type="button" class="hot-compact-row" data-pid="${esc(p.id)}">
+              <span class="hot-compact-badge">HOT ${idx + 1}</span>
+              <span class="hot-compact-title">${esc(p.title)}</span>
+              <span class="hot-compact-meta">
+                <svg width="11.5" height="11.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                ${comments[p.id]?.length || 0}
+              </span>
+            </button>
+          `).join('')}
         </div>`;
       hotEl.querySelectorAll('[data-pid]').forEach(btn => btn.onclick = () => openPostDetail(btn.dataset.pid));
     } else hotEl.innerHTML = lurkBanner;
@@ -3640,18 +3793,34 @@
       const isBest = bestId && c.id === bestId;
       const clCnt = Number(cmtLikeCnts[c.id] || 0);
       const clOn = !!myCmtLikes[c.id];
+      const cleanBody = stripCmtLikeMeta(c.text);
+      const repMatch = cleanBody.match(/^@(\S+)\s+([\s\S]*)$/);
+      const isReply = !!repMatch;
+      const bodyHtml = repMatch
+        ? `<span class="cmt-mention">@${esc(repMatch[1])}</span>${esc(repMatch[2])}`
+        : esc(cleanBody);
+      const pal = [['#ECFDF5','#059669'],['#EFF6FF','#2563EB'],['#FEF3C7','#D97706'],['#F3E8FF','#7C3AED'],['#FCE7F3','#DB2777']];
+      let ah = 0; for (let i = 0; i < cleanAuth.length; i++) ah = (ah * 31 + cleanAuth.charCodeAt(i)) >>> 0;
+      const [avBg, avFg] = pal[ah % pal.length];
       return `
-      <div class="cmt-item ${isBest ? 'best' : ''}">
-        <div class="cmt-top">
-          <span class="cmt-author">${isBest ? '<span class="best-badge">BEST</span>' : ''}${esc(cleanAuth)}${isWriter ? '<span class="author-tag">글쓴이</span>' : ''}</span>
-          <span class="cmt-act-row">
-            <span class="cmt-time">${relTime(c.createdAt)}</span>
-            <button type="button" class="cmt-like-btn ${clOn ? 'on' : ''}" data-like-cm="${esc(c.id)}">공감${clCnt > 0 ? ` ${clCnt}` : ''}</button>
-            <button type="button" class="cmt-mini-btn" data-reply-to="${esc(cleanAuth)}">답글</button>
-            ${isMyCm ? `<button type="button" class="cmt-mini-btn" data-del-cm="${esc(c.id)}" style="color:var(--danger);">삭제</button>` : `<button type="button" class="cmt-mini-btn" data-report-cm="${esc(c.id)}" style="color:var(--ink-3);">신고</button>`}
-          </span>
+      <div class="cmt-item-v19 ${isBest ? 'best' : ''} ${isReply ? 'reply' : ''}">
+        ${isReply ? '<span class="cmt-reply-hook" aria-hidden="true"></span>' : ''}
+        <div class="cmt-v19-head">
+          <span class="cmt-v19-avatar" style="background:${avBg};color:${avFg};">${esc(cleanAuth.slice(0,1))}</span>
+          <span class="cmt-v19-author">${isBest ? '<span class="best-badge">BEST</span>' : ''}${esc(cleanAuth)}${isWriter ? '<span class="author-tag">글쓴이</span>' : ''}</span>
+          <span class="cmt-v19-time">${relTime(c.createdAt)}</span>
         </div>
-        <div class="cmt-text">${esc(stripCmtLikeMeta(c.text))}</div>
+        <div class="cmt-v19-body">${bodyHtml}</div>
+        <div class="cmt-v19-foot">
+          <div class="cmt-v19-actions">
+            <button type="button" class="cmt-chip-btn ${clOn ? 'on' : ''}" data-like-cm="${esc(c.id)}">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="${clOn?'currentColor':'none'}" stroke="currentColor" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              공감${clCnt > 0 ? ` ${clCnt}` : ''}
+            </button>
+            <button type="button" class="cmt-chip-btn" data-reply-to="${esc(cleanAuth)}">답글</button>
+          </div>
+          ${isMyCm ? `<button type="button" class="cmt-v19-more del" data-del-cm="${esc(c.id)}">삭제</button>` : `<button type="button" class="cmt-v19-more" data-report-cm="${esc(c.id)}">신고</button>`}
+        </div>
       </div>`;
     }).join('') : '<div class="sec-sub" style="padding:18px 0;text-align:center;">등록된 댓글이 없습니다.</div>';
     listEl.querySelectorAll('[data-like-cm]').forEach(btn => {
