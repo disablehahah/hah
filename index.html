@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://kauth.kakao.com" crossorigin />
   <link rel="preconnect" href="https://accounts.google.com" crossorigin />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="kakao-config.js?v=65.19"></script>
+  <script src="kakao-config.js?v=65.20"></script>
   <style>
     :root {
       --bg: #FAF9F6;
@@ -2104,7 +2104,6 @@
           </div>
           <div id="revMapLoadingPill" class="hidden" style="position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:450;padding:5px 12px;border-radius:999px;background:rgba(15,23,42,0.84);color:#fff;font-size:11.5px;font-weight:700;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,0.18);">주변 실거래 불러오는 중...</div>
           <div id="revMapBox" class="map-box"></div>
-          <button type="button" id="revMapRecenterBtn" class="rev-map-recenter hidden">핀 한눈에</button>
           <div id="revMapEmptyHint" class="rev-map-empty-hint hidden">아직 등록된 건물이 없어요 · 위에서 검색해 첫 핀을 추가해 보세요</div>
           <div id="revMapStatPill" class="rev-map-stat-pill hidden"></div>
           <div id="revMapPreview" class="rev-map-preview hidden"></div>
@@ -2439,8 +2438,45 @@
       return { ok: false, status: 0, data: { msg: '네트워크 오류로 인증 서버에 연결하지 못했습니다.' } };
     }
   }
+  let __authRefreshPromise = null;
+  async function ensureFreshAuth() {
+    if (!IS_WEB || !authSession?.refresh_token) return false;
+    const nowSec = Math.floor(Date.now() / 1000);
+    const exp = Number(authSession.expires_at || 0);
+    if (exp > nowSec + 300) return true;
+    if (__authRefreshPromise) return __authRefreshPromise;
+    __authRefreshPromise = (async () => {
+      try {
+        const res = await fetch(`${SB_URL}/auth/v1/token?grant_type=refresh_token`, {
+          method: 'POST',
+          headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ refresh_token: authSession.refresh_token })
+        });
+        if (!res.ok) return false;
+        const data = await res.json().catch(() => ({}));
+        if (data.access_token) {
+          authSession = {
+            ...authSession,
+            access_token: data.access_token,
+            refresh_token: data.refresh_token || authSession.refresh_token,
+            expires_at: Number(data.expires_at || (nowSec + Number(data.expires_in || 3600))),
+            user: data.user || authSession.user
+          };
+          save('jt_auth_session_v1', authSession);
+          return true;
+        }
+        return false;
+      } catch {
+        return false;
+      } finally {
+        __authRefreshPromise = null;
+      }
+    })();
+    return __authRefreshPromise;
+  }
   async function sbUpsertProfile() {
     if (!isPhoneAuthed()) return;
+    await ensureFreshAuth();
     await sbReq('jt_profiles', {
       method: 'POST',
       headers: {
@@ -2457,6 +2493,7 @@
   }
   async function sbSyncGongguMember(postId, status) {
     if (!isPhoneAuthed()) return;
+    await ensureFreshAuth();
     await sbReq('jt_gonggu_members', {
       method: 'POST',
       headers: {
@@ -2807,14 +2844,37 @@
     }
     return { dup: false };
   }
+  function parseRevReportMeta(rawCons) {
+    const m = String(rawCons || '').match(/<!--rep:(\d+)-->\s*$/);
+    return m ? Number(m[1]) : 0;
+  }
+  function stripRevReportMeta(rawCons) {
+    return String(rawCons || '').replace(/\n?<!--rep:\d+-->\s*$/g, '').trim();
+  }
   function getRevReportsMap() { return load('jt_rev_reports_v1', {}); }
   function reportReviewById(revId) {
     const map = getRevReportsMap();
     const cur = map[revId] || { count: 0, mine: false };
     if (cur.mine) { showToast('이미 신고한 후기입니다.'); return cur.count; }
-    cur.count += 1; cur.mine = true;
+    const targetRev = reviews.find(x => x.id === revId);
+    const srvBase = Math.max(Number(cur.count || 0), Number(targetRev?.reportCount || 0));
+    cur.count = srvBase + 1;
+    cur.mine = true;
     map[revId] = cur;
     save('jt_rev_reports_v1', map);
+    if (targetRev) {
+      targetRev.reportCount = cur.count;
+      save('jt_addr_reviews', reviews);
+      if (IS_WEB) {
+        const cleanCons = stripRevReportMeta(targetRev.cons);
+        const packedCons = cleanCons ? `${cleanCons}\n<!--rep:${cur.count}-->` : `<!--rep:${cur.count}-->`;
+        sbReq(`jt_reviews?id=eq.${encodeURIComponent(revId)}`, {
+          method: 'PATCH',
+          headers: { Prefer: 'return=minimal' },
+          body: JSON.stringify({ cons: packedCons })
+        }).catch(() => {});
+      }
+    }
     showToast(cur.count >= 3 ? '신고가 누적되어 임시 블라인드 처리됐어요.' : '후기 신고가 접수됐어요.');
     return cur.count;
   }
@@ -2969,9 +3029,22 @@
           id: r.id, bldgId: r.bldg_id, campusId: r.campus_id, type: r.type || r.house_type || '원룸',
           rent: r.rent || '', sound: Number(r.sound||3), bug: Number(r.bug||3),
           fee: Number(r.fee||3), safe: Number(r.safe||3),
-          pros: parseReviewProsMeta(r.pros).pros, keywords: parseReviewProsMeta(r.pros).keywords, verifyType: parseReviewProsMeta(r.pros).verifyType, proofCode: parseReviewProsMeta(r.pros).proofCode, authorKey: parseReviewProsMeta(r.pros).authorKey, verified: !!r.verified, cons: r.cons || '', createdAt: Number(r.ts || r.created_at || Date.now())
+          pros: parseReviewProsMeta(r.pros).pros, keywords: parseReviewProsMeta(r.pros).keywords, verifyType: parseReviewProsMeta(r.pros).verifyType, proofCode: parseReviewProsMeta(r.pros).proofCode, authorKey: parseReviewProsMeta(r.pros).authorKey, verified: !!r.verified, cons: stripRevReportMeta(r.cons || ''), reportCount: parseRevReportMeta(r.cons || ''), createdAt: Number(r.ts || r.created_at || Date.now())
         });
       });
+      const rRepMap = getRevReportsMap();
+      let rRepChanged = false;
+      rMap.forEach((rv, rid) => {
+        if (rv.reportCount > 0) {
+          const cur = rRepMap[rid] || { count: 0, mine: false };
+          if (rv.reportCount > Number(cur.count || 0)) {
+            cur.count = rv.reportCount;
+            rRepMap[rid] = cur;
+            rRepChanged = true;
+          }
+        }
+      });
+      if (rRepChanged) save('jt_rev_reports_v1', rRepMap);
       buildings = [...bMap.values()];
       reviews = [...rMap.values()].sort((a, b) => b.createdAt - a.createdAt);
       save('jt_addr_bldgs', buildings); save('jt_addr_reviews', reviews); changed = true;
@@ -5242,41 +5315,6 @@ let MOLIT_SEED_PINS = [];
       revMapRendering = false;
     }
   }
-  function openReviewWritePicker() {
-    const inp = document.getElementById('revSearchInput') || document.querySelector('#tabReviews input[type="search"]');
-    const localList = getMergedBuildingsForCampus().slice(0, 8);
-    openModal({
-      title: '어느 건물의 후기를 쓸까요?',
-      body: `
-        <div class="sec-sub" style="margin-bottom:10px;">아래 건물을 바로 고르거나, 검색창에서 주소·건물명을 찾아 후기를 작성할 수 있어요.</div>
-        <button type="button" class="btn btn-primary" id="rwpSearchBtn" style="width:100%;height:42px;margin-bottom:10px;">주소 · 건물명으로 검색하기</button>
-        <div style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;">
-          ${localList.length ? localList.map(b => `
-            <button type="button" class="menu-row" data-rwp-id="${esc(b.id)}" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;">
-              <div>
-                <div class="menu-label" style="font-size:13.5px;">${esc(b.name)}</div>
-                <div class="menu-sub" style="font-size:11.5px;">${esc(b.addr || '')}</div>
-              </div>
-              <span style="color:var(--accent,#0F9F6E);font-size:12px;font-weight:700;flex-shrink:0;">후기 쓰기 ›</span>
-            </button>
-          `).join('') : '<div class="sec-sub" style="padding:12px 0;text-align:center;">검색 버튼으로 건물을 찾아 바로 후기를 작성해 보세요.</div>'}
-        </div>
-      `,
-      foot: `<button type="button" class="btn btn-ghost" style="width:100%;" onclick="closeModal()">닫기</button>`
-    });
-    document.getElementById('rwpSearchBtn')?.addEventListener('click', () => {
-      closeModal();
-      setTimeout(() => { inp?.focus(); inp?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100);
-    });
-    document.querySelectorAll('[data-rwp-id]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const bid = btn.dataset.rwpId;
-        closeModal();
-        if (typeof openAddReviewModal === 'function') openAddReviewModal(bid);
-        else openBuildingSheet(bid);
-      });
-    });
-  }
   function openBuildingSheet(bldgId) {
     const b = findAnyBuilding(bldgId);
     if (!b) return;
@@ -6298,7 +6336,8 @@ let MOLIT_SEED_PINS = [];
       const at = hp.get('access_token');
       if (!at) return false;
       const rt = hp.get('refresh_token') || '';
-      authSession = { access_token: at, refresh_token: rt, user: { id: 'oauth_pending' }, provider: 'oauth' };
+      const expAt = Number(hp.get('expires_at') || 0) || (Math.floor(Date.now() / 1000) + Number(hp.get('expires_in') || 3600));
+      authSession = { access_token: at, refresh_token: rt, expires_at: expAt, user: { id: 'oauth_pending' }, provider: 'oauth' };
       save('jt_auth_session_v1', authSession);
       history.replaceState(null, '', location.pathname + location.search);
       sbAuthReq('user').then(r => {
@@ -6318,6 +6357,7 @@ let MOLIT_SEED_PINS = [];
 
   // Boot + splash fadeout (~0.78s) + Service Worker
   const oauthReturned = parseOAuthCallback();
+  if (!oauthReturned && authSession?.refresh_token) ensureFreshAuth();
   applyTheme();
   renderAll();
   switchTab(currentTab);
