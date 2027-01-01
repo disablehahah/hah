@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://kauth.kakao.com" crossorigin />
   <link rel="preconnect" href="https://accounts.google.com" crossorigin />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="kakao-config.js?v=65.17"></script>
+  <script src="kakao-config.js?v=65.18"></script>
   <style>
     :root {
       --bg: #FAF9F6;
@@ -1459,7 +1459,305 @@
   .rv-pledge { display:flex; gap:8px; align-items:flex-start; font-size:11.5px; line-height:1.45; color:var(--ink-2); padding:8px 2px; cursor:pointer; }
   .rv-pledge input { margin-top:2px; accent-color:var(--accent); }
   .rv-blind-box { padding:10px 12px; border-radius:8px; background:var(--surface-subtle); font-size:12px; color:var(--ink-3); text-align:center; }
-</style>
+
+    /* ===== v65.18 Final Board UI (Editorial native community polish) ===== */
+    #tab-board {
+      background: #F3F4F6 !important;
+      padding-bottom: 88px !important;
+    }
+    html.dark #tab-board { background: #0B0D11 !important; }
+
+    #tab-board .board-bar {
+      position: sticky; top: 54px; z-index: 35;
+      background: rgba(255,255,255,0.96) !important;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid #E5E7EB !important;
+      padding: 0 !important;
+      gap: 0 !important;
+      box-shadow: none !important;
+    }
+    html.dark #tab-board .board-bar {
+      background: rgba(18,21,27,0.96) !important;
+      border-bottom-color: #232833 !important;
+    }
+
+    #tab-board .cat-strip {
+      display: flex; align-items: stretch; gap: 2px;
+      padding: 0 10px !important;
+      border-bottom: 1px solid #F1F2F4;
+      overflow-x: auto; scrollbar-width: none;
+    }
+    html.dark #tab-board .cat-strip { border-bottom-color: #1F242E; }
+    #tab-board .cat-strip::-webkit-scrollbar { display: none; }
+
+    #tab-board .cat-chip {
+      position: relative;
+      height: 44px !important;
+      padding: 0 12px !important;
+      border-radius: 0 !important;
+      background: transparent !important;
+      border: 0 !important;
+      box-shadow: none !important;
+      font-size: 14px !important;
+      font-weight: 500 !important;
+      color: #6B7280 !important;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.14s ease;
+    }
+    html.dark #tab-board .cat-chip {
+      background: transparent !important;
+      color: #8B95A1 !important;
+    }
+    #tab-board .cat-chip.on {
+      background: transparent !important;
+      color: #111827 !important;
+      font-weight: 800 !important;
+      box-shadow: none !important;
+    }
+    html.dark #tab-board .cat-chip.on {
+      color: #F9FAFB !important;
+    }
+    #tab-board .cat-chip.on::after {
+      content: "";
+      position: absolute; left: 10px; right: 10px; bottom: 0;
+      height: 2.5px; border-radius: 999px;
+      background: var(--accent);
+    }
+
+    #tab-board .board-bar-row2 {
+      padding: 8px 14px !important;
+      background: #F9FAFB !important;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    html.dark #tab-board .board-bar-row2 { background: #101318 !important; }
+
+    #tab-board .scope-toggle {
+      padding: 2px !important;
+      background: #ECEEF2 !important;
+      border: 0 !important;
+      border-radius: 999px !important;
+    }
+    html.dark #tab-board .scope-toggle { background: #1C212A !important; }
+    #tab-board .scope-btn {
+      height: 26px !important;
+      padding: 0 11px !important;
+      border-radius: 999px !important;
+      font-size: 11.5px !important;
+      font-weight: 600 !important;
+      color: #6B7280 !important;
+    }
+    #tab-board .scope-btn.on {
+      background: #FFFFFF !important;
+      color: #111827 !important;
+      font-weight: 700 !important;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08) !important;
+    }
+    html.dark #tab-board .scope-btn.on {
+      background: #2B313D !important;
+      color: #F9FAFB !important;
+    }
+
+    #tab-board .sort-mini button {
+      font-size: 11.5px !important;
+      padding: 4px 7px !important;
+      border-radius: 999px !important;
+      color: #6B7280 !important;
+      font-weight: 500 !important;
+    }
+    #tab-board .sort-mini button.on {
+      background: rgba(15,159,110,0.11) !important;
+      color: var(--accent) !important;
+      font-weight: 700 !important;
+    }
+
+    /* HOT Horizontal Carousel (v65.18) */
+    #tab-board .hot-box-v18 {
+      margin: 12px 0 4px;
+    }
+    .hot-v18-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 16px 8px;
+    }
+    .hot-v18-title {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 13px; font-weight: 800; color: #111827; letter-spacing: -0.02em;
+    }
+    html.dark .hot-v18-title { color: #F3F4F6; }
+    .hot-v18-tag {
+      font-size: 10.5px; font-weight: 700; color: var(--accent);
+      background: rgba(15,159,110,0.10); padding: 2px 7px; border-radius: 999px;
+    }
+    .hot-carousel {
+      display: flex; gap: 10px;
+      overflow-x: auto; scrollbar-width: none;
+      padding: 0 12px 6px;
+      scroll-snap-type: x mandatory;
+    }
+    .hot-carousel::-webkit-scrollbar { display: none; }
+    .hot-slide {
+      flex: 0 0 248px;
+      scroll-snap-align: start;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 15px;
+      background: #FFFFFF;
+      border: 1px solid rgba(15,23,42,0.06);
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+      display: flex; flex-direction: column; gap: 7px;
+      transition: transform 0.12s ease;
+    }
+    html.dark .hot-slide {
+      background: #161A22; border-color: #252B36; box-shadow: none;
+    }
+    .hot-slide:active { transform: scale(0.985); }
+    .hot-slide-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .hot-slide-rank {
+      font-size: 10.5px; font-weight: 800; color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+    .hot-slide-subject {
+      font-size: 13.5px; font-weight: 700; color: #111827;
+      line-height: 1.38; letter-spacing: -0.02em;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      min-height: 37px;
+    }
+    html.dark .hot-slide-subject { color: #F3F4F6; }
+    .hot-slide-foot {
+      display: flex; align-items: center; gap: 10px;
+      font-size: 11px; font-weight: 600; color: #6B7280;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Post feed: crisp separated cards */
+    #tab-board .post-list {
+      margin-top: 8px !important;
+      padding: 0 12px !important;
+      background: transparent !important;
+      border: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 9px !important;
+    }
+    .jt-post-card {
+      border-radius: 16px !important;
+      border: 1px solid rgba(15,23,42,0.055) !important;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.03) !important;
+      padding: 15px 15px 13px !important;
+      gap: 9px !important;
+      background: #FFFFFF !important;
+      transition: transform 0.1s ease, background 0.12s ease !important;
+    }
+    html.dark .jt-post-card {
+      background: #151921 !important;
+      border-color: #232833 !important;
+      box-shadow: none !important;
+    }
+    .jt-post-card:active {
+      transform: scale(0.992);
+      background: #F9FAFB !important;
+    }
+    html.dark .jt-post-card:active { background: #1B2029 !important; }
+
+    .jt-new-pill {
+      display: inline-flex; align-items: center; height: 18px; padding: 0 5.5px;
+      border-radius: 4px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.02em;
+      background: #FFE4E6; color: #E11D48;
+    }
+    html.dark .jt-new-pill { background: #36131C; color: #FB7185; }
+
+    .jt-pc-title {
+      font-size: 15.5px !important;
+      font-weight: 700 !important;
+      line-height: 1.38 !important;
+      letter-spacing: -0.025em !important;
+      color: #111827 !important;
+    }
+    html.dark .jt-pc-title { color: #F9FAFB !important; }
+    .jt-pc-title.closed { color: #9CA3AF !important; }
+
+    .jt-pc-excerpt {
+      margin-top: 4px !important;
+      font-size: 13px !important;
+      color: #4B5563 !important;
+      line-height: 1.48 !important;
+    }
+    html.dark .jt-pc-excerpt { color: #9CA3AF !important; }
+
+    .jt-pc-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid #F3F4F6;
+      margin-top: 1px;
+    }
+    html.dark .jt-pc-foot { border-top-color: #1F242E; }
+
+    .jt-pc-author {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11.5px; font-weight: 600; color: #6B7280;
+      min-width: 0;
+    }
+    html.dark .jt-pc-author { color: #9CA3AF; }
+    .jt-avatar-dot {
+      width: 20px; height: 20px; border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; flex-shrink: 0;
+    }
+    .jt-pc-apt {
+      color: #374151; font-weight: 700;
+      max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    html.dark .jt-pc-apt { color: #D1D5DB; }
+
+    .jt-pc-stats {
+      display: inline-flex; align-items: center; gap: 9px;
+      flex-shrink: 0;
+    }
+    .jt-stat-item {
+      display: inline-flex; align-items: center; gap: 3px;
+      font-size: 11.5px; font-weight: 600; color: #6B7280;
+      font-variant-numeric: tabular-nums;
+    }
+    .jt-stat-item.liked { color: #E11D48; font-weight: 700; }
+    .jt-stat-item.cmt { color: var(--accent); font-weight: 700; }
+
+    .load-more-btn {
+      margin: 4px 0 8px !important;
+      height: 42px !important;
+      border-radius: 12px !important;
+      background: #FFFFFF !important;
+      border: 1px solid #E5E7EB !important;
+      font-size: 13px !important; font-weight: 700 !important;
+      color: #374151 !important;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+    }
+    html.dark .load-more-btn {
+      background: #151921 !important;
+      border-color: #232833 !important;
+      color: #D1D5DB !important;
+    }
+
+    #tab-board .jt-board-empty {
+      margin: 18px 0;
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 1px solid rgba(15,23,42,0.05);
+      padding: 44px 20px;
+    }
+    html.dark #tab-board .jt-board-empty {
+      background: #151921; border-color: #232833;
+    }
+
+    .fab {
+      box-shadow: 0 6px 20px rgba(15,159,110,0.34), 0 2px 6px rgba(0,0,0,0.08) !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.02em !important;
+    }
+
+  </style>
 </head>
 <body>
 <div id="jtSplash" aria-label="집톡">
@@ -2755,28 +3053,33 @@
     const hotCandidates = [...base]
       .filter(p => (p.likes || 0) + (comments[p.id]?.length || 0) > 0)
       .sort((a, b) => ((b.likes||0)*2 + (comments[b.id]?.length||0)) - ((a.likes||0)*2 + (comments[a.id]?.length||0)))
-      .slice(0, 2);
+      .slice(0, 5);
     if (hotCandidates.length && !searchQuery) {
       hotEl.innerHTML = lurkBanner + `
-        <div class="hot-box">
-          <div class="hot-head">
-            <span class="hot-head-left">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+        <div class="hot-box-v18">
+          <div class="hot-v18-head">
+            <span class="hot-v18-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
               지금 뜨는 글
             </span>
-            <span class="hot-head-sub">인기</span>
+            <span class="hot-v18-tag">실시간 TOP ${hotCandidates.length}</span>
           </div>
-          ${hotCandidates.map((p, idx) => `
-            <button type="button" class="hot-row" data-pid="${esc(p.id)}">
-              <span class="hot-rank">${idx + 1}</span>
-              <span class="hot-cat-micro">${esc(p.cat)}</span>
-              <span class="hot-title">${esc(p.title)}</span>
-              <span class="hot-stat">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-                ${comments[p.id]?.length || 0}
-              </span>
-            </button>
-          `).join('')}
+          <div class="hot-carousel">
+            ${hotCandidates.map((p, idx) => `
+              <button type="button" class="hot-slide" data-pid="${esc(p.id)}">
+                <div class="hot-slide-top">
+                  <span class="hot-slide-rank">BEST ${idx + 1}</span>
+                  <span class="${jtCatPillClass(p.cat)}">${esc(p.cat)}</span>
+                </div>
+                <div class="hot-slide-subject">${esc(p.title)}</div>
+                <div class="hot-slide-foot">
+                  <span>좋아요 ${p.likes || 0}</span>
+                  <span>댓글 ${comments[p.id]?.length || 0}</span>
+                  <span style="margin-left:auto;">${relTime(p.createdAt)}</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
         </div>`;
       hotEl.querySelectorAll('[data-pid]').forEach(btn => btn.onclick = () => openPostDetail(btn.dataset.pid));
     } else hotEl.innerHTML = lurkBanner;
@@ -2867,7 +3170,7 @@
               ${isGonggu ? `<span class="jt-state-pill ${gs==='마감'?'closed':''}">${esc(gs)}</span>` : ''}
               ${lastSeat ? `<span class="gg-last-seat">1자리 남음</span>` : ''}
               ${p.poll ? `<span class="jt-poll-pill">투표</span>` : ''}
-              ${isNew ? `<span class="jt-new-dot" aria-label="새 글"></span>` : ''}
+              ${isNew ? `<span class="jt-new-pill">NEW</span>` : ''}
             </div>
             <span class="jt-pc-time">${relTime(p.createdAt)}</span>
           </div>
@@ -2892,6 +3195,13 @@
           </div>
           <div class="jt-pc-foot">
             <div class="jt-pc-author">
+              ${(() => {
+                const aName = String(p.author || '익명');
+                const pal = [['#ECFDF5','#059669'],['#EFF6FF','#2563EB'],['#FEF3C7','#D97706'],['#F3E8FF','#7C3AED'],['#FCE7F3','#DB2777']];
+                let h = 0; for (let i = 0; i < aName.length; i++) h = (h * 31 + aName.charCodeAt(i)) >>> 0;
+                const [bg, fg] = pal[h % pal.length];
+                return `<span class="jt-avatar-dot" style="background:${bg};color:${fg};">${esc(aName.slice(0,1))}</span>`;
+              })()}
               ${p.apt ? `<span class="jt-pc-apt">${esc(p.apt)}</span><span class="jt-pc-dot">·</span>` : ''}
               <span>${esc(p.author || '익명')}</span>
             </div>
