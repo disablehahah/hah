@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jiptalk-v65-19';
+const CACHE_NAME = 'jiptalk-v65-20';
 const SHELL = ['./', './index.html', './manifest.json'];
 
 self.addEventListener('install', (e) => {
