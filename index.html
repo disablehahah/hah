@@ -6,8 +6,11 @@
   <meta name="theme-color" content="#0F9F6E" />
   <link rel="manifest" href="manifest.json" />
   <title>집톡</title>
+  <link rel="preconnect" href="https://herxppjfthlixhfqybfy.supabase.co" crossorigin />
+  <link rel="preconnect" href="https://kauth.kakao.com" crossorigin />
+  <link rel="preconnect" href="https://accounts.google.com" crossorigin />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <script src="kakao-config.js?v=65.11"></script>
+  <script src="kakao-config.js?v=65.17"></script>
   <style>
     :root {
       --bg: #FAF9F6;
@@ -5845,10 +5848,15 @@ let MOLIT_SEED_PINS = [];
     if (deepPostId && posts.some(x => x.id === deepPostId)) openPostDetail(deepPostId);
     else if (deepBldgId && buildings.some(x => x.id === deepBldgId)) openBuildingSheet(deepBldgId);
   });
-  setTimeout(() => {
+  if (oauthReturned) {
     const sp = document.getElementById('jtSplash');
     if (sp) sp.classList.add('done');
-  }, 780);
+  } else {
+    setTimeout(() => {
+      const sp = document.getElementById('jtSplash');
+      if (sp) sp.classList.add('done');
+    }, 780);
+  }
   if (IS_WEB && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
